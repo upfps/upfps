@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System};
 use tauri::{AppHandle, Emitter, Manager};
 
+use crate::i18n::{tk, tr};
 use crate::processes::{self, ClosedApp};
 use crate::winsettings::{self, Change, TweakStatus};
 use crate::winutil;
@@ -36,7 +37,7 @@ const DEFAULT_GAMES: &[(&str, &str)] = &[
     ("overwatch", "Overwatch 2"),
     ("rainbowsix", "Rainbow Six Siege"),
     ("rainbowsix_vulkan", "Rainbow Six Siege"),
-    ("worldoftanks", "Мир танков / World of Tanks"),
+    ("worldoftanks", tk("Мир танков / World of Tanks")),
     ("aces", "War Thunder"),
     ("stalker2-win64-shipping", "S.T.A.L.K.E.R. 2"),
     ("deadbydaylight-win64-shipping", "Dead by Daylight"),
@@ -236,7 +237,7 @@ impl GameMode {
             }
             out.push(GameEntry {
                 key: key.to_string(),
-                name: name.to_string(),
+                name: tr(name).to_string(),
                 custom: false,
             });
         }
@@ -254,7 +255,7 @@ impl GameMode {
                         .iter()
                         .any(|(k2, n2)| n2 == n && removed.contains(k2))
             })
-            .map(|(k, n)| (k.to_string(), n.to_string()))
+            .map(|(k, n)| (k.to_string(), tr(n).to_string()))
             .collect();
         for g in &settings.custom_games {
             map.insert(g.key.clone(), g.name.clone());
@@ -354,7 +355,7 @@ pub fn enable(app: &AppHandle, trigger: Trigger) -> Result<(), String> {
     let _op = gm
         .op
         .lock()
-        .map_err(|_| "игровой режим занят".to_string())?;
+        .map_err(|_| tr("игровой режим занят").to_string())?;
     let (stage, games, mut created) = {
         let st = gm.state.lock().unwrap();
         if st.session.is_some() {
@@ -380,7 +381,7 @@ pub fn enable(app: &AppHandle, trigger: Trigger) -> Result<(), String> {
             .map(|g| g.key.clone())
             .collect(),
         Err(e) => {
-            warnings.push(format!("не удалось получить список программ: {e}"));
+            warnings.push(crate::trf!("не удалось получить список программ: {e}", e));
             Vec::new()
         }
     };
@@ -390,7 +391,7 @@ pub fn enable(app: &AppHandle, trigger: Trigger) -> Result<(), String> {
         match processes::kill_for_game(app, &keys) {
             Ok((r, apps)) => (Some(r), apps),
             Err(e) => {
-                warnings.push(format!("не удалось закрыть программы: {e}"));
+                warnings.push(crate::trf!("не удалось закрыть программы: {e}", e));
                 (None, Vec::new())
             }
         }
@@ -405,12 +406,12 @@ pub fn enable(app: &AppHandle, trigger: Trigger) -> Result<(), String> {
         .map(|r| (r.closed_names.clone(), r.freed_bytes))
         .unwrap_or_default();
     if let Some(r) = killed.as_ref().filter(|r| !r.failed_names.is_empty()) {
-        let why = if r.access_denied {
-            " — нужны права администратора"
+        let names = r.failed_names.join(", ");
+        warnings.push(if r.access_denied {
+            crate::trf!("не закрылись: {names} — нужны права администратора", names)
         } else {
-            ""
-        };
-        warnings.push(format!("не закрылись: {}{why}", r.failed_names.join(", ")));
+            crate::trf!("не закрылись: {names}", names)
+        });
     }
 
     let session = Session {
@@ -425,9 +426,12 @@ pub fn enable(app: &AppHandle, trigger: Trigger) -> Result<(), String> {
 
     let mut lines = Vec::new();
     if session.closed_names.is_empty() {
-        lines.push("Фоновых программ для закрытия не нашлось".to_string());
+        lines.push(tr("Фоновых программ для закрытия не нашлось").to_string());
     } else {
-        lines.push(format!("Закрыто: {}", session.closed_names.join(", ")));
+        lines.push(crate::trf!(
+            "Закрыто: {names}",
+            names = session.closed_names.join(", ")
+        ));
     }
     lines.extend(
         session
@@ -464,7 +468,7 @@ pub fn disable(app: &AppHandle, by_user: bool) -> Result<(), String> {
     let _op = gm
         .op
         .lock()
-        .map_err(|_| "игровой режим занят".to_string())?;
+        .map_err(|_| tr("игровой режим занят").to_string())?;
     let (session, relaunch) = {
         let mut st = gm.state.lock().unwrap();
         let Some(session) = st.session.clone() else {
@@ -480,7 +484,7 @@ pub fn disable(app: &AppHandle, by_user: bool) -> Result<(), String> {
     let mut warnings = winsettings::revert(&session.changes);
     let mut lines: Vec<String> = Vec::new();
     if !session.changes.is_empty() {
-        lines.push("Настройки Windows возвращены".into());
+        lines.push(tr("Настройки Windows возвращены").into());
     }
 
     if relaunch && !session.closed.is_empty() {
@@ -527,14 +531,20 @@ pub fn disable(app: &AppHandle, by_user: bool) -> Result<(), String> {
             }
         }
         if !opened.is_empty() {
-            lines.push(format!("Снова открыты: {}", opened.join(", ")));
+            lines.push(crate::trf!(
+                "Снова открыты: {names}",
+                names = opened.join(", ")
+            ));
         }
         if !failed.is_empty() {
-            warnings.push(format!("не удалось открыть: {}", failed.join(", ")));
+            warnings.push(crate::trf!(
+                "не удалось открыть: {names}",
+                names = failed.join(", ")
+            ));
         }
     }
     if lines.is_empty() {
-        lines.push("Возвращать было нечего".into());
+        lines.push(tr("Возвращать было нечего").into());
     }
 
     gm.save_session(None);
@@ -718,11 +728,11 @@ pub async fn game_add(app: AppHandle, path: String) -> Result<Status, String> {
             .map(|s| s.to_string_lossy().into_owned())
             .unwrap_or_default();
         if !ext_ok || stem.is_empty() {
-            return Err("Выбери файл игры .exe".to_string());
+            return Err(tr("Выбери файл игры .exe").to_string());
         }
         let key = stem.to_lowercase();
         if processes::is_protected_key(&key) {
-            return Err("Это системная программа, её нельзя считать игрой".to_string());
+            return Err(tr("Это системная программа, её нельзя считать игрой").to_string());
         }
         let gm = app.state::<GameMode>();
         {

@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { useEffect, useState } from "react";
 import { FPS_NOISE, getPc, type Benchmark, type PcInfo } from "../api";
+import { locale, t } from "../i18n";
 
 // Картинка 1200×675 (16:9 — так её целиком показывают Discord и Telegram), рисуем в 2 раза крупнее для чёткости.
 const W = 1200;
@@ -60,8 +61,8 @@ function signed(v: number): string {
 
 /** Что стояло в игре: «Максимум FPS» или свои настройки. «Свои» пишем, только если на другой стороне был уровень UpFPS. */
 function settingsNote(own: string | null, other: string | null): string {
-  if (own) return ` · «${own}»`;
-  return other ? " · свои настройки" : "";
+  if (own) return ` · ${t("«{preset}»", { preset: t(own) })}`;
+  return other ? ` · ${t("свои настройки")}` : "";
 }
 
 function fit(g: CanvasRenderingContext2D, text: string, font: (px: number) => string, px: number, max: number): number {
@@ -116,11 +117,11 @@ export async function drawCard(off: Benchmark, on: Benchmark, pc: PcInfo | null)
   g.fillStyle = C.text;
   g.fillText("UpFPS", PAD + 66, 83);
 
-  const date = new Date(Math.max(off.at, on.at)).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+  const date = new Date(Math.max(off.at, on.at)).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" });
   g.font = `400 20px ${BODY}`;
   g.fillStyle = C.t4;
   g.textAlign = "right";
-  g.fillText(date.replace(/\s*г\.$/, ""), W - PAD, 80);
+  g.fillText(date.replace(/\s*г\.$/, ""), W - PAD, 80); // i18n: нет — убираем «г.» из русской даты
   g.textAlign = "left";
 
   // Игра и компьютер.
@@ -131,7 +132,7 @@ export async function drawCard(off: Benchmark, on: Benchmark, pc: PcInfo | null)
     pc?.gpu && shortGpu(pc.gpu),
     pc?.cpu && shortCpu(pc.cpu),
     pc && pc.width > 0 && `${pc.width}×${pc.height}`,
-    pc && pc.hz > 0 && `${pc.hz} Гц`,
+    pc && pc.hz > 0 && t("{hz} Гц", { hz: pc.hz }),
   ]
     .filter(Boolean)
     .join("  ·  ");
@@ -151,7 +152,7 @@ export async function drawCard(off: Benchmark, on: Benchmark, pc: PcInfo | null)
     g.lineWidth = accent ? 1.5 : 1;
     g.strokeStyle = accent ? "rgba(184, 243, 74, 0.45)" : C.line;
     g.stroke();
-    g.font = `600 15px ${BODY}`;
+    fit(g, title, (px) => `600 ${px}px ${BODY}`, 15, colW - 56);
     g.fillStyle = accent ? C.accent : C.t4;
     g.fillText(title, x + 28, top + 40);
     fit(g, sub, (px) => `400 ${px}px ${BODY}`, 17, colW - 56);
@@ -172,8 +173,8 @@ export async function drawCard(off: Benchmark, on: Benchmark, pc: PcInfo | null)
     g.fillStyle = accent ? C.accent : C.t4;
     g.fill();
   };
-  column(PAD, off, "ДО", `без игрового режима${settingsNote(off.preset, on.preset)}`, false);
-  column(PAD + colW + 48, on, "ПОСЛЕ", `игровой режим UpFPS${settingsNote(on.preset, off.preset)}`, true);
+  column(PAD, off, t("ДО"), `${t("без игрового режима")}${settingsNote(off.preset, on.preset)}`, false);
+  column(PAD + colW + 48, on, t("ПОСЛЕ"), `${t("игровой режим UpFPS")}${settingsNote(on.preset, off.preset)}`, true);
   // Стрелка между колонками.
   const ax = PAD + colW + 24;
   const ay = top + colH / 2;
@@ -204,16 +205,17 @@ export async function drawCard(off: Benchmark, on: Benchmark, pc: PcInfo | null)
     g.fillStyle = C.t4;
     g.fillText(text, x, sy);
   };
-  label("СРЕДНИЙ FPS", PAD);
+  label(t("СРЕДНИЙ FPS"), PAD);
   g.font = `700 46px ${MONO}`;
   g.fillStyle = noise ? C.t2 : avg >= FPS_NOISE ? C.accent : avg <= -FPS_NOISE ? C.warn : C.t2;
   const main = noise ? "≈0%" : signed(avg);
   g.fillText(main, PAD, sy + 52);
   if (noise) {
     const mw = g.measureText(main).width;
-    g.font = `400 17px ${BODY}`;
+    const note = t("в пределах погрешности (до {n}%)", { n: FPS_NOISE });
+    fit(g, note, (px) => `400 ${px}px ${BODY}`, 17, colW + 24 - mw - 16);
     g.fillStyle = C.t3;
-    g.fillText(`в пределах погрешности (до ${FPS_NOISE}%)`, PAD + mw + 16, sy + 46);
+    g.fillText(note, PAD + mw + 16, sy + 46);
   }
   const x2 = PAD + colW + 48;
   label("1% LOW", x2);
@@ -221,13 +223,14 @@ export async function drawCard(off: Benchmark, on: Benchmark, pc: PcInfo | null)
   g.fillStyle = C.text;
   const lows = `${Math.round(off.low1Fps)} → ${Math.round(on.low1Fps)}`;
   g.fillText(lows, x2, sy + 50);
-  label("ЗАМЕР", x2 + 300);
+  label(t("ЗАМЕР"), x2 + 300);
   g.font = `500 20px ${MONO}`;
   g.fillStyle = C.t2;
-  g.fillText(`2 × ${Math.round((off.seconds + on.seconds) / 2)} с`, x2 + 300, sy + 30);
-  g.font = `400 15px ${BODY}`;
+  g.fillText(t("2 × {n} с", { n: Math.round((off.seconds + on.seconds) / 2) }), x2 + 300, sy + 30);
+  const how = t("PresentMon, в игре");
+  fit(g, how, (px) => `400 ${px}px ${BODY}`, 15, W - PAD - (x2 + 300));
   g.fillStyle = C.t4;
-  g.fillText("PresentMon, в игре", x2 + 300, sy + 52);
+  g.fillText(how, x2 + 300, sy + 52);
 
   // Подвал.
   g.strokeStyle = C.line;
@@ -238,7 +241,7 @@ export async function drawCard(off: Benchmark, on: Benchmark, pc: PcInfo | null)
   g.stroke();
   g.font = `400 17px ${BODY}`;
   g.fillStyle = C.t4;
-  g.fillText("Бесплатно · без регистрации · открытый код", PAD, H - 30);
+  g.fillText(t("Бесплатно · без регистрации · открытый код"), PAD, H - 30);
   g.font = `500 19px ${HEAD}`;
   g.fillStyle = C.accent;
   g.textAlign = "right";
@@ -248,7 +251,7 @@ export async function drawCard(off: Benchmark, on: Benchmark, pc: PcInfo | null)
 }
 
 const toBlob = (cv: HTMLCanvasElement) =>
-  new Promise<Blob>((ok, fail) => cv.toBlob((b) => (b ? ok(b) : fail(new Error("не удалось нарисовать"))), "image/png"));
+  new Promise<Blob>((ok, fail) => cv.toBlob((b) => (b ? ok(b) : fail(new Error(t("не удалось нарисовать")))), "image/png"));
 
 function fileName(b: Benchmark): string {
   const d = new Date(b.at);
@@ -285,9 +288,9 @@ export function ShareDialog({ off, on, onClose }: { off: Benchmark; on: Benchmar
     try {
       const bytes = new Uint8Array(await (await toBlob(canvas)).arrayBuffer());
       await invoke("fps_card_copy", bytes);
-      setMsg({ ok: true, text: "Скопировано. Вставь в Discord или Telegram: Ctrl+V." });
+      setMsg({ ok: true, text: t("Скопировано. Вставь в Discord или Telegram: Ctrl+V.") });
     } catch (e) {
-      setMsg({ ok: false, text: `Не удалось скопировать: ${e}. Сохрани картинку и отправь файлом.` });
+      setMsg({ ok: false, text: t("Не удалось скопировать: {error}. Сохрани картинку и отправь файлом.", { error: String(e) }) });
     }
   };
 
@@ -296,9 +299,9 @@ export function ShareDialog({ off, on, onClose }: { off: Benchmark; on: Benchmar
     try {
       const bytes = new Uint8Array(await (await toBlob(canvas)).arrayBuffer());
       const path = await invoke<string>("fps_card_save", bytes, { headers: { "x-name": fileName(on) } });
-      setMsg({ ok: true, text: `Сохранено: ${path}`, path });
+      setMsg({ ok: true, text: t("Сохранено: {path}", { path }), path });
     } catch (e) {
-      setMsg({ ok: false, text: `Не удалось сохранить: ${e}` });
+      setMsg({ ok: false, text: t("Не удалось сохранить: {error}", { error: String(e) }) });
     }
   };
 
@@ -306,29 +309,31 @@ export function ShareDialog({ off, on, onClose }: { off: Benchmark; on: Benchmar
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal card" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
-          <span className="eyebrow accent">Поделиться результатом</span>
+          <span className="eyebrow accent">{t("Поделиться результатом")}</span>
           <button className="link" onClick={onClose}>
-            Закрыть
+            {t("Закрыть")}
           </button>
         </div>
         {canvas ? (
-          <img className="share-preview" src={canvas.toDataURL("image/png")} alt="Карточка замера FPS" />
+          <img className="share-preview" src={canvas.toDataURL("image/png")} alt={t("Карточка замера FPS")} />
         ) : (
-          <div className="share-preview share-wait small dim">Рисую карточку…</div>
+          <div className="share-preview share-wait small dim">{t("Рисую карточку…")}</div>
         )}
         <span className="small dim">
-          На карточке — только твои замеры, без округлений в свою пользу. Разницу меньше {FPS_NOISE}% честно пишем как погрешность.
+          {t("На карточке — только твои замеры, без округлений в свою пользу. Разницу меньше {n}% честно пишем как погрешность.", {
+            n: FPS_NOISE,
+          })}
         </span>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
           <button className="btn primary" disabled={!canvas} onClick={copy}>
-            Скопировать картинку
+            {t("Скопировать картинку")}
           </button>
           <button className="btn" disabled={!canvas} onClick={save}>
-            Сохранить в «Изображения»
+            {t("Сохранить в «Изображения»")}
           </button>
           {msg?.path && (
             <button className="btn ghost" onClick={() => revealItemInDir(msg.path!)}>
-              Показать в папке
+              {t("Показать в папке")}
             </button>
           )}
         </div>

@@ -16,6 +16,7 @@ use tauri::{AppHandle, Manager};
 use winreg::RegKey;
 use winreg::enums::{HKEY_CURRENT_USER, KEY_READ, KEY_SET_VALUE};
 
+use crate::i18n::{tk, tr};
 use crate::{cs2, processes};
 
 const TL_KEY: &str = "minecraft.memory.ram3";
@@ -161,10 +162,10 @@ const BANNED: &[(&str, &str)] = &[
     ("chestesp", "ESP"),
     ("entityesp", "ESP"),
     ("playeresp", "ESP"),
-    ("wurst", "чит-клиент Wurst"),
-    ("meteorclient", "чит-клиент Meteor"),
-    ("liquidbounce", "чит-клиент LiquidBounce"),
-    ("aristois", "чит-клиент Aristois"),
+    ("wurst", tk("чит-клиент Wurst")),
+    ("meteorclient", tk("чит-клиент Meteor")),
+    ("liquidbounce", tk("чит-клиент LiquidBounce")),
+    ("aristois", tk("чит-клиент Aristois")),
 ];
 
 fn banned_what(name: &str) -> Option<&'static str> {
@@ -221,7 +222,7 @@ fn banned_in(dir: &Path) -> Vec<Banned> {
     let mut add = |kind: &'static str, name: String, path: PathBuf| {
         if let Some(what) = banned_what(&name) {
             out.push(Banned {
-                what,
+                what: tr(what),
                 kind,
                 name,
                 build: build.clone(),
@@ -275,13 +276,21 @@ fn banned_all() -> Vec<Banned> {
 /// Коротко для уведомления: «X-ray пак «Xray_Ultimate», мод FreeCam и ещё 2».
 fn banned_short(found: &[Banned]) -> String {
     let one = |b: &Banned| match b.kind {
-        "pack" => format!("{} пак «{}»", b.what, b.name.trim_end_matches(".zip")),
-        "shader" => format!("{} шейдеры «{}»", b.what, b.name.trim_end_matches(".zip")),
-        _ => format!("мод {} ({})", b.what, b.name),
+        "pack" => crate::trf!(
+            "{what} пак «{name}»",
+            what = b.what,
+            name = b.name.trim_end_matches(".zip")
+        ),
+        "shader" => crate::trf!(
+            "{what} шейдеры «{name}»",
+            what = b.what,
+            name = b.name.trim_end_matches(".zip")
+        ),
+        _ => crate::trf!("мод {what} ({name})", what = b.what, name = b.name),
     };
     let mut s = found.iter().take(2).map(one).collect::<Vec<_>>().join(", ");
     if found.len() > 2 {
-        s.push_str(&format!(" и ещё {}", found.len() - 2));
+        s.push_str(&crate::trf!(" и ещё {n}", n = found.len() - 2));
     }
     s
 }
@@ -390,7 +399,7 @@ pub struct Watch {
     games: std::collections::HashMap<u32, Option<Running>>,
 }
 
-const HOW_TO: &str = "Как убрать — в UpFPS: «Настройки игр» → Minecraft.";
+const HOW_TO: &str = tk("Как убрать — в UpFPS: «Настройки игр» → Minecraft.");
 
 /// Предупреждает при запуске Minecraft и при входе на сервер, если включено то, за что банят.
 pub fn watch(app: &AppHandle, sys: &mut sysinfo::System, w: &mut Watch) {
@@ -425,10 +434,11 @@ pub fn watch(app: &AppHandle, sys: &mut sysinfo::System, w: &mut Watch) {
                 if !found.is_empty() {
                     crate::toast::show(
                         app,
-                        "Minecraft: за это банят на серверах",
-                        &format!(
-                            "Включено: {}. На FunTime, HolyWorld, ReallyWorld, SkyBars и других серверах за это бан. Убери до входа на сервер. {HOW_TO}",
-                            banned_short(&found)
+                        tr("Minecraft: за это банят на серверах"),
+                        &crate::trf!(
+                            "Включено: {found}. На FunTime, HolyWorld, ReallyWorld, SkyBars и других серверах за это бан. Убери до входа на сервер. {how}",
+                            found = banned_short(&found),
+                            how = tr(HOW_TO)
                         ),
                     );
                 }
@@ -450,10 +460,11 @@ pub fn watch(app: &AppHandle, sys: &mut sysinfo::System, w: &mut Watch) {
             }
             crate::toast::show(
                 app,
-                &format!("Вход на {host}: за это банят"),
-                &format!(
-                    "Включено: {}. Выйди с сервера и убери, пока не проверили. {HOW_TO}",
-                    banned_short(&found)
+                &crate::trf!("Вход на {host}: за это банят", host),
+                &crate::trf!(
+                    "Включено: {found}. Выйди с сервера и убери, пока не проверили. {how}",
+                    found = banned_short(&found),
+                    how = tr(HOW_TO)
                 ),
             );
             r.warned.push(host);
@@ -621,7 +632,7 @@ fn store(app: &AppHandle, s: &Saved) -> Result<(), String> {
         let _ = std::fs::create_dir_all(d);
     }
     std::fs::write(&p, serde_json::to_string_pretty(s).unwrap_or_default())
-        .map_err(|e| format!("не удалось сохранить: {e}"))
+        .map_err(|e| crate::trf!("не удалось сохранить: {e}", e))
 }
 
 // ---------- состояние ----------
@@ -755,20 +766,21 @@ pub fn minecraft_status(app: AppHandle) -> MinecraftStatus {
     status(&app)
 }
 
-const CLOSE_TL: &str =
-    "Сначала закрой TLauncher (и Minecraft): при выходе он перезапишет файл своими настройками.";
+const CLOSE_TL: &str = tk(
+    "Сначала закрой TLauncher (и Minecraft): при выходе он перезапишет файл своими настройками.",
+);
 
 #[tauri::command]
 pub fn minecraft_set_memory(app: AppHandle, mb: u64) -> Result<MinecraftStatus, String> {
-    let path = tl_props().ok_or("Не нашёл настройки TLauncher.")?;
+    let path = tl_props().ok_or(tr("Не нашёл настройки TLauncher."))?;
     if !(1024..=65536).contains(&mb) {
-        return Err("Странное значение памяти.".into());
+        return Err(tr("Странное значение памяти.").into());
     }
     if tlauncher_running(&app) {
-        return Err(CLOSE_TL.into());
+        return Err(tr(CLOSE_TL).into());
     }
     let text = std::fs::read_to_string(&path)
-        .map_err(|e| format!("не удалось прочитать настройки TLauncher: {e}"))?;
+        .map_err(|e| crate::trf!("не удалось прочитать настройки TLauncher: {e}", e))?;
     let mut saved = load(&app);
     if saved.tl_ram.is_none() {
         saved.tl_ram = Some(prop(&text, TL_KEY));
@@ -784,12 +796,12 @@ pub fn minecraft_revert_memory(app: AppHandle) -> Result<MinecraftStatus, String
     let Some(orig) = saved.tl_ram.clone() else {
         return Ok(status(&app));
     };
-    let path = tl_props().ok_or("Не нашёл настройки TLauncher.")?;
+    let path = tl_props().ok_or(tr("Не нашёл настройки TLauncher."))?;
     if tlauncher_running(&app) {
-        return Err(CLOSE_TL.into());
+        return Err(tr(CLOSE_TL).into());
     }
     let text = std::fs::read_to_string(&path)
-        .map_err(|e| format!("не удалось прочитать настройки TLauncher: {e}"))?;
+        .map_err(|e| crate::trf!("не удалось прочитать настройки TLauncher: {e}", e))?;
     let out = match orig {
         Some(v) => set_prop(&text, TL_KEY, &v),
         None => remove_prop(&text, TL_KEY),
@@ -805,13 +817,14 @@ pub fn minecraft_revert_memory(app: AppHandle) -> Result<MinecraftStatus, String
 pub fn minecraft_gpu_set(app: AppHandle) -> Result<MinecraftStatus, String> {
     let javas = java_paths();
     if javas.is_empty() {
-        return Err(
-            "Не нашёл Java, на которой запускается Minecraft. Запусти игру хотя бы раз.".into(),
-        );
+        return Err(tr(
+            "Не нашёл Java, на которой запускается Minecraft. Запусти игру хотя бы раз.",
+        )
+        .into());
     }
     let key = RegKey::predef(HKEY_CURRENT_USER)
         .create_subkey(GPU_PREFS)
-        .map_err(|e| format!("не удалось открыть настройки графики Windows: {e}"))?
+        .map_err(|e| crate::trf!("не удалось открыть настройки графики Windows: {e}", e))?
         .0;
     let mut saved = load(&app);
     for p in &javas {
@@ -823,7 +836,7 @@ pub fn minecraft_gpu_set(app: AppHandle) -> Result<MinecraftStatus, String> {
         saved.gpu.entry(name.clone()).or_insert(old.clone());
         store(&app, &saved)?;
         key.set_value(&name, &with_gpu_pref(old.as_deref()))
-            .map_err(|e| format!("не удалось записать: {e}"))?;
+            .map_err(|e| crate::trf!("не удалось записать: {e}", e))?;
     }
     Ok(status(&app))
 }
@@ -836,7 +849,7 @@ pub fn minecraft_gpu_revert(app: AppHandle) -> Result<MinecraftStatus, String> {
     }
     let key = RegKey::predef(HKEY_CURRENT_USER)
         .open_subkey_with_flags(GPU_PREFS, KEY_SET_VALUE)
-        .map_err(|e| format!("не удалось открыть настройки графики Windows: {e}"))?;
+        .map_err(|e| crate::trf!("не удалось открыть настройки графики Windows: {e}", e))?;
     for (name, old) in std::mem::take(&mut saved.gpu) {
         let r = match old {
             Some(v) => key.set_value(&name, &v),
@@ -845,7 +858,7 @@ pub fn minecraft_gpu_revert(app: AppHandle) -> Result<MinecraftStatus, String> {
                 r => r,
             },
         };
-        r.map_err(|e| format!("не удалось вернуть: {e}"))?;
+        r.map_err(|e| crate::trf!("не удалось вернуть: {e}", e))?;
     }
     store(&app, &saved)?;
     Ok(status(&app))

@@ -9,6 +9,8 @@ use std::time::Duration;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 use windows_sys::Win32::Foundation::INVALID_HANDLE_VALUE;
+
+use crate::i18n::{tk, tr};
 use windows_sys::Win32::NetworkManagement::IpHelper::{
     ICMP_ECHO_REPLY, IcmpCloseHandle, IcmpCreateFile, IcmpSendEcho,
 };
@@ -30,7 +32,7 @@ struct Region {
 const REGIONS: &[Region] = &[
     Region {
         id: "sto",
-        name: "Стокгольм",
+        name: tk("Стокгольм"),
         hosts: &[
             [162, 254, 198, 41],
             [155, 133, 252, 37],
@@ -40,7 +42,7 @@ const REGIONS: &[Region] = &[
     },
     Region {
         id: "waw",
-        name: "Варшава",
+        name: tk("Варшава"),
         hosts: &[
             [155, 133, 230, 100],
             [155, 133, 230, 101],
@@ -49,7 +51,7 @@ const REGIONS: &[Region] = &[
     },
     Region {
         id: "fra",
-        name: "Франкфурт",
+        name: tk("Франкфурт"),
         hosts: &[
             [155, 133, 226, 68],
             [155, 133, 226, 70],
@@ -58,12 +60,12 @@ const REGIONS: &[Region] = &[
     },
     Region {
         id: "vie",
-        name: "Вена",
+        name: tk("Вена"),
         hosts: &[[146, 66, 155, 66], [146, 66, 155, 67], [146, 66, 155, 68]],
     },
     Region {
         id: "ams",
-        name: "Амстердам",
+        name: tk("Амстердам"),
         hosts: &[
             [155, 133, 248, 36],
             [155, 133, 248, 37],
@@ -89,6 +91,17 @@ pub struct PingStatus {
     pub regions: Vec<RegionPing>,
     /// Регион с самым низким пингом — его и показываем в трее.
     pub best: Option<RegionPing>,
+}
+
+impl PingStatus {
+    /// Названия регионов хранятся по-русски (это ключи словаря) и переводятся при выдаче:
+    /// так после смены языка они сразу на новом.
+    fn localized(mut self) -> Self {
+        for r in self.regions.iter_mut().chain(self.best.iter_mut()) {
+            r.name = tr(r.name);
+        }
+        self
+    }
 }
 
 #[derive(Default)]
@@ -209,7 +222,7 @@ pub fn start(app: AppHandle) {
             if let Some(state) = app.try_state::<PingState>() {
                 *state.status.lock().unwrap() = status.clone();
             }
-            let _ = app.emit("ping", &status);
+            let _ = app.emit("ping", &status.localized());
             crate::tray::refresh_tooltip(&app);
             std::thread::sleep(TICK);
         }
@@ -218,7 +231,12 @@ pub fn start(app: AppHandle) {
 
 #[tauri::command]
 pub fn ping_status(state: tauri::State<'_, PingState>) -> PingStatus {
-    state.status.lock().map(|s| s.clone()).unwrap_or_default()
+    state
+        .status
+        .lock()
+        .map(|s| s.clone())
+        .unwrap_or_default()
+        .localized()
 }
 
 #[cfg(test)]

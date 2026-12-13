@@ -1,3 +1,4 @@
+import { locale, plural, t, tk } from "./i18n";
 // Обёртки над командами Rust (src-tauri/src/commands). Имена полей — camelCase.
 import { invoke } from "@tauri-apps/api/core";
 
@@ -87,14 +88,15 @@ export function killProcesses(keys: string[]): Promise<KillResult> {
   return invoke<KillResult>("kill_processes", { keys });
 }
 
+/** Подписи — ключи словаря: при выводе t(CATEGORY_TITLE[c]). */
 export const CATEGORY_TITLE: Record<Category, string> = {
-  junk: "Фон",
-  browser: "Браузер",
-  messenger: "Мессенджер",
-  overlay: "Оверлей/запись",
-  peripheral: "Периферия/обои",
-  launcher: "Лаунчер",
-  other: "Другое",
+  junk: tk("Фон"),
+  browser: tk("Браузер"),
+  messenger: tk("Мессенджер"),
+  overlay: tk("Оверлей/запись"),
+  peripheral: tk("Периферия/обои"),
+  launcher: tk("Лаунчер"),
+  other: tk("Другое"),
 };
 
 /** Отмечается ли группа сама на выбранном уровне игрового режима. */
@@ -214,8 +216,8 @@ export const LOW_BATTERY = 20;
 export type RegionPing = { id: string; name: string; ms: number | null; loss: number };
 export type PingStatus = { regions: RegionPing[]; best: RegionPing | null };
 export const getPing = () => invoke<PingStatus>("ping_status");
-/** Пояснение, до каких серверов пинг. */
-export const PING_TARGET = "серверы Valve: CS2, Dota 2";
+/** Пояснение, до каких серверов пинг. Ключ словаря: при выводе t(PING_TARGET). */
+export const PING_TARGET = tk("серверы Valve: CS2, Dota 2");
 
 // ---------- замер FPS ----------
 
@@ -270,7 +272,7 @@ const MB = 1024 ** 2;
 const GB = 1024 ** 3;
 
 export function fmtGb(bytes: number, digits = 1): string {
-  return (bytes / GB).toLocaleString("ru-RU", {
+  return (bytes / GB).toLocaleString(locale(), {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   });
@@ -278,28 +280,22 @@ export function fmtGb(bytes: number, digits = 1): string {
 
 /** 340 МБ, 1,8 ГБ. */
 export function fmtSize(bytes: number): string {
-  if (bytes >= GB) return `${fmtGb(bytes)} ГБ`;
-  return `${Math.round(bytes / MB).toLocaleString("ru-RU")} МБ`;
+  if (bytes >= GB) return t("{n} ГБ", { n: fmtGb(bytes) });
+  return t("{n} МБ", { n: Math.round(bytes / MB).toLocaleString(locale()) });
 }
 
 export function fmtPercent(value: number): string {
   if (value < 0.05) return "0%";
-  return `${value.toLocaleString("ru-RU", { maximumFractionDigits: value < 10 ? 1 : 0 })}%`;
+  return `${value.toLocaleString(locale(), { maximumFractionDigits: value < 10 ? 1 : 0 })}%`;
 }
 
-/** Склонение: plural(3, "программа", "программы", "программ") → «программы». */
-export function plural(n: number, one: string, few: string, many: string): string {
-  const m10 = n % 10;
-  const m100 = n % 100;
-  if (m10 === 1 && m100 !== 11) return one;
-  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
-  return many;
-}
+/** Склонение: plural(3, "программа", "программы", "программ") → «программы» (с переводом). */
+export { plural };
 
 /** «OneDrive, Teams и ещё 4». */
 export function listNames(names: string[], max = 3): string {
   if (names.length <= max) return names.join(", ");
-  return `${names.slice(0, max).join(", ")} и ещё ${names.length - max}`;
+  return t("{names} и ещё {n}", { names: names.slice(0, max).join(", "), n: names.length - max });
 }
 
 // ---------- настройки игр: CS2 ----------

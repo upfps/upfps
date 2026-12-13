@@ -12,6 +12,7 @@ import {
 } from "../api";
 import { useProcessList } from "../hooks/useProcessList";
 import { IconRefresh } from "../components/Icons";
+import { t } from "../i18n";
 
 type Stage = 1 | 2;
 type Filter = Category | "all";
@@ -145,40 +146,44 @@ export function Processes() {
     <main className="page">
       <div className="page-head">
         <div>
-          <h1 className="h1">Процессы</h1>
+          <h1 className="h1">{t("Процессы")}</h1>
           <p className="sub">
             {list ? (
               <>
-                В списке {rows.length} · тяжёлых сейчас {heavyCount} · отмечено {checkedRows.length}
+                {t("В списке {n} · тяжёлых сейчас {heavy} · отмечено {checked}", {
+                  n: rows.length,
+                  heavy: heavyCount,
+                  checked: checkedRows.length,
+                })}
                 {checkedRows.length > 0 && ` (≈ ${fmtSize(checkedRam)})`}
               </>
             ) : (
-              "Сканирую процессы…"
+              t("Сканирую процессы…")
             )}
           </p>
         </div>
         <div style={{ display: "flex", gap: 10 }}>
           <button className="btn" onClick={rescan} disabled={busy}>
             <IconRefresh />
-            Обновить
+            {t("Обновить список")}
           </button>
           <button className="btn accent" onClick={closeChecked} disabled={busy || checkedRows.length === 0}>
-            {busy ? "Закрываю…" : `Закрыть отмеченные${checkedRows.length ? ` · ${checkedRows.length}` : ""}`}
+            {busy ? t("Закрываю…") : t("Закрыть отмеченные") + (checkedRows.length ? ` · ${checkedRows.length}` : "")}
           </button>
         </div>
       </div>
 
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
-        <div className="seg" role="radiogroup" aria-label="Что отмечать">
+        <div className="seg" role="radiogroup" aria-label={t("Что отмечать")}>
           <button role="radio" aria-checked={stage === 1} className={stage === 1 ? "on" : ""} onClick={() => applyStage(1)}>
-            Stage 1 · фоновый мусор
+            {t("Stage 1 · фоновый мусор")}
           </button>
           <button role="radio" aria-checked={stage === 2} className={stage === 2 ? "on" : ""} onClick={() => applyStage(2)}>
-            Stage 2 · ещё браузеры, мессенджеры, оверлеи, периферия
+            {t("Stage 2 · ещё браузеры, мессенджеры, оверлеи, периферия")}
           </button>
         </div>
         <button className="btn ghost" onClick={clearAll} disabled={checkedRows.length === 0}>
-          Снять отметки
+          {t("Снять отметки")}
         </button>
       </div>
 
@@ -186,33 +191,33 @@ export function Processes() {
 
       {list && !list.isAdmin && !result?.accessDenied && (
         <p className="small" style={{ margin: 0 }}>
-          UpFPS запущена без прав администратора: службы и часть программ закрыть не получится.
+          {t("UpFPS запущена без прав администратора: службы и часть программ закрыть не получится.")}
         </p>
       )}
 
       {error && (
         <div className="banner warn">
-          <span>Не удалось получить список процессов: {error}</span>
+          <span>{t("Не удалось получить список процессов: {error}", { error })}</span>
         </div>
       )}
 
       <div className="chips">
         <button className={"chip" + (filter === "all" ? " on" : "")} onClick={() => setFilter("all")}>
-          Все · {rows.length}
+          {t("Все · {n}", { n: rows.length })}
         </button>
         {FILTER_ORDER.filter((c) => counts.get(c)).map((c) => (
           <button key={c} className={"chip" + (filter === c ? " on" : "")} onClick={() => setFilter(c)}>
-            {CATEGORY_TITLE[c]} · {counts.get(c)}
+            {t(CATEGORY_TITLE[c])} · {counts.get(c)}
           </button>
         ))}
       </div>
 
-      <section className="ptable" aria-label="Процессы">
+      <section className="ptable" aria-label={t("Процессы")}>
         <div className="prow phead">
           <span />
-          <span>Программа</span>
-          <span>Категория</span>
-          <span className="num">ОЗУ</span>
+          <span>{t("Программа")}</span>
+          <span>{t("Категория")}</span>
+          <span className="num">{t("ОЗУ")}</span>
           <span className="num">CPU</span>
         </div>
         {!list &&
@@ -236,7 +241,7 @@ export function Processes() {
               {g.hint && <span className="phint">{g.hint}</span>}
             </span>
             <span>
-              <span className={"cat cat-" + g.category}>{CATEGORY_TITLE[g.category]}</span>
+              <span className={"cat cat-" + g.category}>{t(CATEGORY_TITLE[g.category])}</span>
             </span>
             <span className="num mono">{fmtSize(g.ramBytes)}</span>
             <span className="num mono">{fmtPercent(g.cpu)}</span>
@@ -245,14 +250,13 @@ export function Processes() {
         {list && visibleRows.length === 0 && (
           <div className="prow empty">
             <span />
-            <span className="dim">В этой категории сейчас ничего не запущено</span>
+            <span className="dim">{t("В этой категории сейчас ничего не запущено")}</span>
           </div>
         )}
       </section>
 
       <p className="dim" style={{ fontSize: 12, margin: 0, lineHeight: 1.5 }}>
-        Системные процессы, античиты (Vanguard, EAC, BattlEye, FACEIT), антивирусы и драйверы в список не попадают и не
-        закрываются. Оранжевым подсвечено то, что сейчас нагружает ПК: CPU больше 5% или ОЗУ больше 800 МБ.
+        {t("Системные процессы, античиты (Vanguard, EAC, BattlEye, FACEIT), антивирусы и драйверы в список не попадают и не закрываются. Оранжевым подсвечено то, что сейчас нагружает ПК: CPU больше 5% или ОЗУ больше 800 МБ.")}
       </p>
     </main>
   );
@@ -265,19 +269,25 @@ function ResultBanner({ result, isAdmin, onClose }: { result: KillResult; isAdmi
       <div style={{ display: "flex", flexDirection: "column", gap: 4, flex: 1 }}>
         {result.closedNames.length > 0 ? (
           <span>
-            Закрыто: {listNames(result.closedNames, 4)} · освобождено ≈ {fmtSize(result.freedBytes)}
+            {t("Закрыто: {names} · освобождено ≈ {size}", {
+              names: listNames(result.closedNames, 4),
+              size: fmtSize(result.freedBytes),
+            })}
           </span>
         ) : (
-          result.failed === 0 && <span>Отмеченные программы уже были закрыты</span>
+          result.failed === 0 && <span>{t("Отмеченные программы уже были закрыты")}</span>
         )}
         {result.failedNames.length > 0 && (
           <span className="warn">
-            Не удалось закрыть: {listNames(result.failedNames, 4)}
-            {result.accessDenied && !isAdmin && ". Нужны права администратора: запусти UpFPS от имени администратора."}
+            {result.accessDenied && !isAdmin
+              ? t("Не удалось закрыть: {names}. Нужны права администратора: запусти UpFPS от имени администратора.", {
+                  names: listNames(result.failedNames, 4),
+                })
+              : t("Не удалось закрыть: {names}", { names: listNames(result.failedNames, 4) })}
           </span>
         )}
       </div>
-      <button className="win-btn" aria-label="Скрыть" onClick={onClose}>
+      <button className="win-btn" aria-label={t("Скрыть")} onClick={onClose}>
         ✕
       </button>
     </div>

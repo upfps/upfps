@@ -4,8 +4,9 @@
 //! WinRing0 не используем (Defender считает его уязвимым). PawnIO выполняет лишь подписанные автором модули,
 //! у каждого — свой закрытый список действий. Им пользуются LibreHardwareMonitor и FanControl.
 //!
-//! - Драйвер ставится только по кнопке (`PawnIO_setup.exe -install -silent`, неизменённый установщик 2.2.0
-//!   рядом с программой) и удаляется по кнопке — если ставили мы. Если PawnIO уже был, не удаляем.
+//! - Драйвер ставится только по согласию: галочка в установщике UpFPS (по умолчанию снята) или кнопка
+//!   в «Мониторинге» (`PawnIO_setup.exe -install -silent`, неизменённый установщик 2.2.0 рядом с программой).
+//!   Удаляется по кнопке — если ставили мы. Если PawnIO уже был, не удаляем.
 //! - Говорим с драйвером напрямую через DeviceIoControl, без PawnIOLib.dll. Модули AMDFamily17 и IntelMSR
 //!   (0.2.12, LGPL-2.1) вшиты в программу. Вызываем только чтение: `ioctl_read_smn`, `ioctl_read_msr`.
 //! - AMD Zen 1–5: регистр SMN 0x59800 (Tctl), как Linux k10temp и LHM; общий с HWiNFO мьютекс `Global\Access_PCI`.
@@ -406,8 +407,30 @@ fn store(app: &AppHandle, s: &Saved) {
     }
 }
 
-/// Имя метки; то же имя — в `windows/hooks.nsh`.
+/// Имя метки; то же имя — в `windows/hooks.nsh`. Метку ставит и установщик UpFPS,
+/// если драйвер поставили его галочкой.
 const OURS_MARK: &str = "installed-by-upfps";
+
+/// Метка «PawnIO ставила UpFPS» рядом с его установщиком (из программы или из установщика UpFPS).
+fn marked(app: &AppHandle) -> bool {
+    setup_exe(app)
+        .and_then(|e| e.parent().map(|d| d.join(OURS_MARK)))
+        .is_some_and(|m| m.is_file())
+}
+
+/// Для установщика UpFPS: `upfps.exe --pawnio-check` → код 0, если страницу с галочкой стоит
+/// показать (температуру этого процессора читать умеем, драйвера ещё нет), иначе 1.
+pub const CHECK_ARG: &str = "--pawnio-check";
+
+pub fn cli_check() -> Option<i32> {
+    std::env::args().any(|a| a == CHECK_ARG).then(|| {
+        if supported(&cpu()) && !installed() {
+            0
+        } else {
+            1
+        }
+    })
+}
 
 /// Драйвер установлен: есть служба PawnIO.
 fn installed() -> bool {
@@ -426,14 +449,19 @@ fn setup_exe(app: &AppHandle) -> Option<PathBuf> {
 
 fn run_setup(app: &AppHandle, arg: &str) -> Result<i32, String> {
     use std::os::windows::process::CommandExt;
-    let exe = setup_exe(app).ok_or("Установщик PawnIO не найден рядом с программой.")?;
+    let exe = setup_exe(app).ok_or(crate::i18n::tr(
+        "Установщик PawnIO не найден рядом с программой.",
+    ))?;
     let status = std::process::Command::new(&exe)
         .args([arg, "-silent"])
         .creation_flags(crate::winutil::CREATE_NO_WINDOW)
         .status()
         .map_err(|e| match e.raw_os_error() {
-            Some(740) => "Нужны права администратора: запусти UpFPS от администратора.".to_string(),
-            _ => format!("Не удалось запустить установщик PawnIO: {e}"),
+            Some(740) => {
+                crate::i18n::tr("Нужны права администратора: запусти UpFPS от администратора.")
+                    .to_string()
+            }
+            _ => crate::trf!("Не удалось запустить установщик PawnIO: {e}", e),
         })?;
     Ok(status.code().unwrap_or(-1))
 }
@@ -469,7 +497,7 @@ pub fn status(app: &AppHandle) -> SensorsStatus {
         cpu: crate::hardware::cpu_name(),
         supported: supported(&c),
         installed,
-        installed_by_us: installed && saved.installed_by_us,
+        installed_by_us: installed && (saved.installed_by_us || marked(app)),
         version: installed
             .then(|| Device::open().and_then(|d| d.version()).map(fmt_version))
             .flatten(),
@@ -494,12 +522,16 @@ pub async fn sensors_install(app: AppHandle) -> Result<SensorsStatus, String> {
             return Ok(status(&app));
         }
         if !crate::winutil::is_elevated() {
-            return Err("Нужны права администратора: запусти UpFPS от администратора.".to_string());
+            return Err(crate::i18n::tr(
+                "Нужны права администратора: запусти UpFPS от администратора.",
+            )
+            .to_string());
         }
         let code = run_setup(&app, "-install")?;
         if code != 0 && code != 3010 {
-            return Err(format!(
-                "Установщик PawnIO завершился с ошибкой (код {code})."
+            return Err(crate::trf!(
+                "Установщик PawnIO завершился с ошибкой (код {code}).",
+                code
             ));
         }
         store(
@@ -524,8 +556,8 @@ pub async fn sensors_uninstall(app: AppHandle) -> Result<SensorsStatus, String> 
             store(&app, &Saved::default());
             return Ok(status(&app));
         }
-        if !saved.installed_by_us {
-            return Err("PawnIO поставила другая программа — UpFPS его не удаляет: им могут пользоваться другие.".into());
+        if !saved.installed_by_us && !marked(&app) {
+            return Err(crate::i18n::tr("PawnIO поставила другая программа — UpFPS его не удаляет: им могут пользоваться другие.").into());
         }
         // Удаление не пройдёт, пока драйвер открыт: закрываем свой датчик и OpenRGB.
         let _ = crate::system::with_sys(&app, |i| i.cpu.set_paused(true));
@@ -534,9 +566,9 @@ pub async fn sensors_uninstall(app: AppHandle) -> Result<SensorsStatus, String> 
         if code != 0 && code != 3010 {
             let _ = crate::system::with_sys(&app, |i| i.cpu.set_paused(false));
             return Err(if code == 0x425 {
-                "Драйвер сейчас занят другой программой (LibreHardwareMonitor, FanControl и т. п.) — закрой её и повтори.".into()
+                crate::i18n::tr("Драйвер сейчас занят другой программой (LibreHardwareMonitor, FanControl и т. п.) — закрой её и повтори.").into()
             } else {
-                format!("Удаление PawnIO завершилось с ошибкой (код {code}).")
+                crate::trf!("Удаление PawnIO завершилось с ошибкой (код {code}).", code)
             });
         }
         store(&app, &Saved::default());

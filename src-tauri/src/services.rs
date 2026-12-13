@@ -7,6 +7,8 @@ use windows_sys::Win32::System::Services::{
     SERVICE_RUNNING, SERVICE_STATUS, SERVICE_STOPPED, StartServiceW,
 };
 
+use crate::i18n::{tk, tr};
+
 pub const AUTO_START: u32 = 2;
 pub const DISABLED: u32 = 4;
 
@@ -35,19 +37,17 @@ fn open(name: &str, access: u32) -> Result<Handle, String> {
     unsafe {
         let scm = OpenSCManagerW(std::ptr::null(), std::ptr::null(), SC_MANAGER_CONNECT);
         if scm.is_null() {
-            return Err(format!(
-                "нет доступа к службам Windows ({})",
-                std::io::Error::last_os_error()
-            ));
+            let e = std::io::Error::last_os_error();
+            return Err(crate::trf!("нет доступа к службам Windows ({e})", e));
         }
         let scm = Handle(scm);
         let h = OpenServiceW(scm.0, n.as_ptr(), access);
         if h.is_null() {
             let e = std::io::Error::last_os_error();
             return Err(if e.raw_os_error() == Some(5) {
-                "нужны права администратора".into()
+                tr("нужны права администратора").into()
             } else {
-                format!("служба {name}: {e}")
+                crate::trf!("служба {name}: {e}", name, e)
             });
         }
         Ok(Handle(h))
@@ -90,7 +90,11 @@ pub fn set(name: &str, start_type: Option<u32>, run: bool) -> Result<(), String>
         name,
         SERVICE_CHANGE_CONFIG | SERVICE_START | SERVICE_STOP | SERVICE_QUERY_STATUS,
     )?;
-    let err = |what: &str| format!("{what}: {}", std::io::Error::last_os_error());
+    // Код ошибки берём до перевода: перевод не должен сбить последнюю ошибку Windows.
+    let err = |what: &'static str| {
+        let e = std::io::Error::last_os_error();
+        format!("{}: {e}", tr(what))
+    };
     // SAFETY: ручка открыта с нужными правами; необязательные параметры — нулевые указатели.
     unsafe {
         if let Some(start_type) = start_type
@@ -108,19 +112,19 @@ pub fn set(name: &str, start_type: Option<u32>, run: bool) -> Result<(), String>
                 std::ptr::null(),
             ) == 0
         {
-            return Err(err("не удалось изменить запуск службы"));
+            return Err(err(tk("не удалось изменить запуск службы")));
         }
         let mut st: SERVICE_STATUS = std::mem::zeroed();
         QueryServiceStatus(h.0, &mut st);
         if run && st.dwCurrentState == SERVICE_STOPPED {
             if StartServiceW(h.0, 0, std::ptr::null()) == 0 {
-                return Err(err("не удалось запустить службу"));
+                return Err(err(tk("не удалось запустить службу")));
             }
         } else if !run
             && st.dwCurrentState != SERVICE_STOPPED
             && ControlService(h.0, SERVICE_CONTROL_STOP, &mut st) == 0
         {
-            return Err(err("не удалось остановить службу"));
+            return Err(err(tk("не удалось остановить службу")));
         }
         let want = if run {
             SERVICE_RUNNING
@@ -136,9 +140,9 @@ pub fn set(name: &str, start_type: Option<u32>, run: bool) -> Result<(), String>
         }
     }
     Err(if run {
-        "служба не запустилась за 10 с".into()
+        tr("служба не запустилась за 10 с").into()
     } else {
-        "служба не остановилась за 10 с".into()
+        tr("служба не остановилась за 10 с").into()
     })
 }
 

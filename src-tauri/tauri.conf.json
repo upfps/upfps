@@ -13,6 +13,7 @@
     "windows": [
       {
         "label": "main",
+        "create": false,
         "title": "UpFPS",
         "url": "index.html",
         "width": 1200,
@@ -26,6 +27,7 @@
       },
       {
         "label": "tray",
+        "create": false,
         "title": "UpFPS",
         "url": "tray.html",
         "width": 340,
@@ -83,8 +85,11 @@
       "nsis": {
         "installMode": "perMachine",
         "languages": [
-          "Russian"
+          "English",
+          "Russian",
+          "Spanish"
         ],
+        "displayLanguageSelector": true,
         "installerHooks": "./windows/hooks.nsh"
       }
     }

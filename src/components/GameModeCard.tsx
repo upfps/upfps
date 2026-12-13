@@ -17,6 +17,7 @@ import {
   type TweakStatus,
 } from "../api";
 import { useAutostart } from "../hooks/useGameMode";
+import { t } from "../i18n";
 import { Bolt } from "./Icons";
 
 type Props = {
@@ -28,26 +29,27 @@ type Props = {
 
 function since(startedAt: number): string {
   const min = Math.floor((Date.now() / 1000 - startedAt) / 60);
-  if (min < 1) return "только что";
-  if (min < 60) return `${min} мин`;
-  return `${Math.floor(min / 60)} ч ${min % 60} мин`;
+  if (min < 1) return t("только что");
+  if (min < 60) return t("{n} мин", { n: min });
+  return t("{h} ч {m} мин", { h: Math.floor(min / 60), m: min % 60 });
 }
 
 /** Что игровой режим поменяет в настройках Windows. */
 function tweakPlan(tweaks: TweakStatus[]): string[] {
   const plan: string[] = [];
-  for (const t of tweaks) {
-    if (t.ok) continue;
-    if (t.id === "power") plan.push("включит схему питания «Высокая производительность»");
-    if (t.id === "gameMode") plan.push("включит игровой режим Windows");
-    if (t.id === "gameDvr") plan.push("выключит фоновую запись Xbox");
+  for (const tw of tweaks) {
+    if (tw.ok) continue;
+    if (tw.id === "power") plan.push(t("включит схему питания «Высокая производительность»"));
+    if (tw.id === "gameMode") plan.push(t("включит игровой режим Windows"));
+    if (tw.id === "gameDvr") plan.push(t("выключит фоновую запись Xbox"));
   }
   return plan;
 }
 
-function joinRu(parts: string[]): string {
+/** «закроет …, включит … и выключит …»: союз — из словаря («and», «y»). */
+function joinList(parts: string[]): string {
   if (parts.length <= 1) return parts.join("");
-  return `${parts.slice(0, -1).join(", ")} и ${parts[parts.length - 1]}`;
+  return t("{list} и {last}", { list: parts.slice(0, -1).join(", "), last: parts[parts.length - 1] });
 }
 
 export function GameModeCard({ status: s, error, run, procs }: Props) {
@@ -74,26 +76,29 @@ export function GameModeCard({ status: s, error, run, procs }: Props) {
 
   let description: string;
   if (!s || !procs) {
-    description = "Проверяю, что можно закрыть…";
+    description = t("Проверяю, что можно закрыть…");
   } else {
     const parts: string[] = [];
     if (toClose.length > 0) {
       parts.push(
-        `закроет ${toClose.length} ${plural(toClose.length, "фоновую программу", "фоновые программы", "фоновых программ")}, ` +
-          `освободит около ${fmtSize(toCloseRam)}`,
+        t("закроет {n} {programs}, освободит около {size}", {
+          n: toClose.length,
+          programs: plural(toClose.length, "фоновую программу", "фоновые программы", "фоновых программ"),
+          size: fmtSize(toCloseRam),
+        }),
       );
     }
     parts.push(...plan);
     description =
       parts.length > 0
-        ? `${joinRu(parts).replace(/^./, (c) => c.toUpperCase())}. После игры всё вернётся как было.`
-        : "Лишних программ сейчас нет, настройки Windows уже игровые. Режим всё равно можно включить: он закроет то, что запустится позже.";
+        ? t("{plan}. После игры всё вернётся как было.", { plan: joinList(parts).replace(/^./, (c) => c.toUpperCase()) })
+        : t("Лишних программ сейчас нет, настройки Windows уже игровые. Режим всё равно можно включить: он закроет то, что запустится позже.");
   }
 
   const trigger = session?.trigger;
   const stateNote = session
     ? trigger?.kind === "auto"
-      ? `сам, для ${trigger.game} · ${since(session.startedAt)}`
+      ? t("сам, для {game} · {time}", { game: trigger.game, time: since(session.startedAt) })
       : since(session.startedAt)
     : null;
 
@@ -104,10 +109,10 @@ export function GameModeCard({ status: s, error, run, procs }: Props) {
 
   async function pickGame() {
     const path = await open({
-      title: "Выбери файл игры",
+      title: t("Выбери файл игры"),
       multiple: false,
       directory: false,
-      filters: [{ name: "Игра", extensions: ["exe"] }],
+      filters: [{ name: t("Игра"), extensions: ["exe"] }],
     });
     if (typeof path === "string") await run(addGame(path));
   }
@@ -117,8 +122,8 @@ export function GameModeCard({ status: s, error, run, procs }: Props) {
   return (
     <section className="card" style={{ flex: "2 1 420px", gap: 14 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-        <span className="eyebrow accent">Игровой режим</span>
-        <div className="seg sm" role="radiogroup" aria-label="Уровень игрового режима">
+        <span className="eyebrow accent">{t("Игровой режим")}</span>
+        <div className="seg sm" role="radiogroup" aria-label={t("Уровень игрового режима")}>
           {([1, 2] as Stage[]).map((n) => (
             <button
               key={n}
@@ -128,19 +133,19 @@ export function GameModeCard({ status: s, error, run, procs }: Props) {
               disabled={active || busy}
               title={
                 n === 1
-                  ? "Закрывает только фоновый мусор"
-                  : "Ещё браузеры, мессенджеры, оверлеи и программы периферии"
+                  ? t("Закрывает только фоновый мусор")
+                  : t("Ещё браузеры, мессенджеры, оверлеи и программы периферии")
               }
               onClick={() => run(configureGameMode({ stage: n }))}
             >
-              {n === 1 ? "Stage 1 · фон" : "Stage 2 · + браузеры, мессенджеры"}
+              {n === 1 ? t("Stage 1 · фон") : t("Stage 2 · + браузеры, мессенджеры")}
             </button>
           ))}
         </div>
       </div>
 
       <div style={{ display: "flex", alignItems: "baseline", gap: 12, flexWrap: "wrap" }}>
-        <span className={"big-state" + (active ? " on" : "")}>{active ? "Включён" : "Выключен"}</span>
+        <span className={"big-state" + (active ? " on" : "")}>{active ? t("Включён") : t("Выключен")}</span>
         {stateNote && <span className="dim">{stateNote}</span>}
       </div>
 
@@ -148,15 +153,18 @@ export function GameModeCard({ status: s, error, run, procs }: Props) {
         <div className="muted" style={{ display: "flex", flexDirection: "column", gap: 4, maxWidth: 560 }}>
           {session.closedNames.length > 0 ? (
             <span>
-              Закрыто: {listNames(session.closedNames, 4)} · освобождено ≈ {fmtSize(session.freedBytes)}
+              {t("Закрыто: {names} · освобождено ≈ {size}", {
+                names: listNames(session.closedNames, 4),
+                size: fmtSize(session.freedBytes),
+              })}
             </span>
           ) : (
-            <span>Фоновых программ для закрытия не было</span>
+            <span>{t("Фоновых программ для закрытия не было")}</span>
           )}
           {session.changes.map((c) => (
             <span key={c}>{c}</span>
           ))}
-          <span className="dim">После игры выключи режим — всё вернётся как было.</span>
+          <span className="dim">{t("После игры выключи режим — всё вернётся как было.")}</span>
         </div>
       ) : (
         <p className="muted" style={{ margin: 0, maxWidth: 560 }}>
@@ -176,11 +184,11 @@ export function GameModeCard({ status: s, error, run, procs }: Props) {
           {!active && <Bolt size={18} />}
           {busy
             ? active
-              ? "Возвращаю…"
-              : "Включаю…"
+              ? t("Возвращаю…")
+              : t("Включаю…")
             : active
-              ? "Выключить и вернуть как было"
-              : "Включить игровой режим"}
+              ? t("Выключить и вернуть как было")
+              : t("Включить игровой режим")}
         </button>
         <label className="check">
           <input
@@ -189,42 +197,42 @@ export function GameModeCard({ status: s, error, run, procs }: Props) {
             disabled={!s}
             onChange={(e) => run(configureGameMode({ autoEnable: e.target.checked }))}
           />
-          Включать сам при запуске игры
+          {t("Включать сам при запуске игры")}
         </label>
         <button className="link" onClick={() => setShowGames((v) => !v)} aria-expanded={showGames}>
-          {showGames ? "Скрыть список игр" : `Игры · ${s?.games.length ?? 0}`}
+          {showGames ? t("Скрыть список игр") : t("Игры · {n}", { n: s?.games.length ?? 0 })}
         </button>
       </div>
 
       {s?.runningGame && !active && (
         <span className="small">
-          Сейчас запущена {s.runningGame}
-          {s.autoEnable ? ": режим выключен вручную и сам не включится до конца игры" : ""}
+          {s.autoEnable
+            ? t("Сейчас запущена {game}: режим выключен вручную и сам не включится до конца игры", { game: s.runningGame })
+            : t("Сейчас запущена {game}", { game: s.runningGame })}
         </span>
       )}
 
       {showGames && s && (
         <div className="subpanel">
           <span className="small">
-            Режим включится сам, когда запустится одна из этих игр, и выключится через несколько секунд после выхода
-            из неё. Если включил режим вручную — выключай тоже сам.
+            {t("Режим включится сам, когда запустится одна из этих игр, и выключится через несколько секунд после выхода из неё. Если включил режим вручную — выключай тоже сам.")}
           </span>
           <div className="chips">
             {s.games.map((g) => (
               <span key={g.key} className={"chip static" + (g.custom ? " on" : "")}>
                 {g.name}
-                <button aria-label={`Убрать ${g.name}`} onClick={() => run(removeGame(g.key))}>
+                <button aria-label={t("Убрать {name}", { name: g.name })} onClick={() => run(removeGame(g.key))}>
                   ✕
                 </button>
               </span>
             ))}
             <button className="chip" onClick={pickGame}>
-              + Добавить игру (.exe)
+              {t("+ Добавить игру (.exe)")}
             </button>
           </div>
           {s.removedDefaults > 0 && (
             <button className="link" style={{ alignSelf: "flex-start" }} onClick={() => run(resetGames())}>
-              Вернуть стандартный список ({s.removedDefaults} убрано)
+              {t("Вернуть стандартный список ({n} убрано)", { n: s.removedDefaults })}
             </button>
           )}
           <div style={{ display: "flex", flexDirection: "column" }}>
@@ -234,7 +242,7 @@ export function GameModeCard({ status: s, error, run, procs }: Props) {
                 checked={s.relaunch}
                 onChange={(e) => run(configureGameMode({ relaunch: e.target.checked }))}
               />
-              После игры снова открывать закрытые программы
+              {t("После игры снова открывать закрытые программы")}
             </label>
             <label className="check">
               <input
@@ -243,13 +251,13 @@ export function GameModeCard({ status: s, error, run, procs }: Props) {
                 disabled={autostart.enabled === null || autostart.busy}
                 onChange={(e) => autostart.toggle(e.target.checked)}
               />
-              Запускать UpFPS вместе с Windows (в трее, без окна)
+              {t("Запускать UpFPS вместе с Windows (в трее, без окна)")}
             </label>
           </div>
           {autostart.error && <span className="small warn">{autostart.error}</span>}
           {!s.isAdmin && (
             <span className="small dim">
-              UpFPS запущена без прав администратора: часть программ не закроется, автозапуск не включится.
+              {t("UpFPS запущена без прав администратора: часть программ не закроется, автозапуск не включится.")}
             </span>
           )}
         </div>
@@ -264,7 +272,7 @@ function OutcomeBanner({ outcome, onClose }: { outcome: Outcome; onClose: () => 
     <div className={"banner " + (ok ? "ok" : "warn")} role="status">
       <div style={{ display: "flex", flexDirection: "column", gap: 4, flex: 1 }}>
         <span style={{ fontWeight: 600 }}>
-          {outcome.kind === "on" ? "Игровой режим включён" : "Игровой режим выключен, всё вернул как было"}
+          {outcome.kind === "on" ? t("Игровой режим включён") : t("Игровой режим выключен, всё вернул как было")}
         </span>
         {outcome.kind === "off" && outcome.lines.map((l) => <span key={l}>{l}</span>)}
         {outcome.warnings.map((w) => (
@@ -273,7 +281,7 @@ function OutcomeBanner({ outcome, onClose }: { outcome: Outcome; onClose: () => 
           </span>
         ))}
       </div>
-      <button className="win-btn" aria-label="Скрыть" onClick={onClose}>
+      <button className="win-btn" aria-label={t("Скрыть")} onClick={onClose}>
         ✕
       </button>
     </div>

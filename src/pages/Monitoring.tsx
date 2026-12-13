@@ -4,6 +4,7 @@ import { FpsCard } from "../components/FpsCard";
 import { useGameMode } from "../hooks/useGameMode";
 import { useFps, usePing } from "../hooks/useLive";
 import { useSnapshot } from "../hooks/useSnapshot";
+import { t } from "../i18n";
 
 export function Monitoring() {
   const fps = useFps();
@@ -17,8 +18,8 @@ export function Monitoring() {
     <main className="page">
       <div className="page-head">
         <div>
-          <h1 className="h1">Мониторинг</h1>
-          <p className="sub">Замер FPS, пинг до игровых серверов и загрузка ПК</p>
+          <h1 className="h1">{t("Мониторинг")}</h1>
+          <p className="sub">{t("Замер FPS, пинг до игровых серверов и загрузка ПК")}</p>
         </div>
       </div>
 
@@ -28,9 +29,9 @@ export function Monitoring() {
       <div className="row">
         <section className="card" style={{ flex: "1 1 320px", gap: 14 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
-            <span style={{ fontWeight: 600, fontSize: 15 }}>Пинг</span>
+            <span style={{ fontWeight: 600, fontSize: 15 }}>{t("Пинг")}</span>
             <span className="dim" style={{ fontSize: 12 }}>
-              {PING_TARGET} · раз в 5 с
+              {t(PING_TARGET)} · {t("раз в 5 с")}
             </span>
           </div>
           {!ping ? (
@@ -42,25 +43,30 @@ export function Monitoring() {
                 <div className="bar thin">
                   <div style={{ width: r.ms != null ? `${Math.max(4, (r.ms / worst) * 100)}%` : "0%" }} />
                 </div>
-                <span className="mono">{r.ms != null ? `${r.ms} мс` : <span className="dim">нет ответа</span>}</span>
+                <span className="mono">{r.ms != null ? t("{ms} мс", { ms: r.ms }) : <span className="dim">{t("нет ответа")}</span>}</span>
               </div>
             ))
           )}
         </section>
 
         <section className="card" style={{ flex: "1 1 260px", gap: 16 }}>
-          <span style={{ fontWeight: 600, fontSize: 15 }}>Загрузка</span>
+          <span style={{ fontWeight: 600, fontSize: 15 }}>{t("Загрузка")}</span>
           <div className="metric">
-            <span className="metric-label">Процессор</span>
+            <span className="metric-label">{t("Процессор")}</span>
             <span className="metric-value">
               {!snap ? <span className="skeleton" /> : snap.cpuTemp != null ? `${Math.round(snap.cpuTemp)}°` : `${Math.round(snap.cpuLoad)}%`}
             </span>
             <span className="metric-note">
-              {snap?.cpuTemp != null ? `загрузка ${Math.round(snap.cpuLoad)}% · температура от датчика` : "загрузка; для температуры нужен драйвер — ниже"}
+              {snap?.cpuTemp != null
+                ? t("загрузка {load}% · температура от датчика", { load: Math.round(snap.cpuLoad) })
+                : t("загрузка; для температуры нужен драйвер — ниже")}
             </span>
           </div>
           <div className="metric">
-            <span className="metric-label">Видеокарта{snap?.gpuName ? ` · ${shortGpu(snap.gpuName)}` : ""}</span>
+            <span className="metric-label">
+              {t("Видеокарта")}
+              {snap?.gpuName ? ` · ${shortGpu(snap.gpuName)}` : ""}
+            </span>
             <span className="metric-value">
               {!snap ? (
                 <span className="skeleton" />
@@ -73,15 +79,21 @@ export function Monitoring() {
               )}
             </span>
             <span className="metric-note">
-              {snap?.gpuTemp != null ? `загрузка ${Math.round(snap.gpuLoad ?? 0)}% · температура от драйвера` : "загрузка; температуру драйвер не сообщает"}
+              {snap?.gpuTemp != null
+                ? t("загрузка {load}% · температура от драйвера", { load: Math.round(snap.gpuLoad ?? 0) })
+                : t("загрузка; температуру драйвер не сообщает")}
             </span>
           </div>
           <div className="metric">
-            <span className="metric-label">Оперативная память</span>
+            <span className="metric-label">{t("Оперативная память")}</span>
             <span className="metric-value">
-              {snap ? `${fmtGb(snap.ramUsedBytes)} / ${fmtGb(snap.ramTotalBytes, 0)} ГБ` : <span className="skeleton" />}
+              {snap ? (
+                t("{used} / {total} ГБ", { used: fmtGb(snap.ramUsedBytes), total: fmtGb(snap.ramTotalBytes, 0) })
+              ) : (
+                <span className="skeleton" />
+              )}
             </span>
-            <span className="metric-note">{ramPct !== null ? `занято ${ramPct}%` : <span className="skeleton" />}</span>
+            <span className="metric-note">{ramPct !== null ? t("занято {pct}%", { pct: ramPct }) : <span className="skeleton" />}</span>
           </div>
         </section>
       </div>

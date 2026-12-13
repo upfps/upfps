@@ -255,7 +255,7 @@ pub fn open_store_app(aumid: &str) -> Result<(), String> {
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || "._-!".contains(c))
     {
-        return Err("недопустимый ID приложения".into());
+        return Err(crate::i18n::tr("недопустимый ID приложения").into());
     }
     let cmd = format!("{}\\System32\\cmd.exe", system_root());
     spawn_raw(
@@ -296,19 +296,19 @@ fn spawn_raw(exe: &str, raw_args: &str, cwd: Option<&str>) -> Result<(), String>
     unsafe {
         let shell = GetShellWindow();
         if shell.is_null() {
-            return Err("Проводник не запущен".into());
+            return Err(crate::i18n::tr("Проводник не запущен").into());
         }
         let mut shell_pid = 0u32;
         GetWindowThreadProcessId(shell, &mut shell_pid);
         let proc = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, shell_pid);
         if proc.is_null() {
-            return Err("нет доступа к Проводнику".into());
+            return Err(crate::i18n::tr("нет доступа к Проводнику").into());
         }
         let proc = OwnedHandle(proc);
 
         let mut token: HANDLE = std::ptr::null_mut();
         if OpenProcessToken(proc.0, TOKEN_DUPLICATE, &mut token) == 0 {
-            return Err("нет доступа к токену Проводника".into());
+            return Err(crate::i18n::tr("нет доступа к токену Проводника").into());
         }
         let token = OwnedHandle(token);
 
@@ -327,7 +327,7 @@ fn spawn_raw(exe: &str, raw_args: &str, cwd: Option<&str>) -> Result<(), String>
             &mut primary,
         ) == 0
         {
-            return Err("не удалось скопировать токен".into());
+            return Err(crate::i18n::tr("не удалось скопировать токен").into());
         }
         let primary = OwnedHandle(primary);
 
@@ -350,7 +350,7 @@ fn spawn_raw(exe: &str, raw_args: &str, cwd: Option<&str>) -> Result<(), String>
             &mut pi,
         );
         if ok == 0 {
-            return Err(format!("ошибка запуска {}", GetLastError()));
+            return Err(crate::trf!("ошибка запуска {code}", code = GetLastError()));
         }
         drop(OwnedHandle(pi.hThread));
         drop(OwnedHandle(pi.hProcess));

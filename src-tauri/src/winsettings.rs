@@ -13,6 +13,9 @@ use windows_sys::core::GUID;
 use winreg::enums::KEY_SET_VALUE;
 use winreg::{HKCU, RegKey};
 
+use crate::i18n::tr;
+use crate::trf;
+
 pub const HIGH_PERF: u128 = 0x8c5e7fda_e8bf_4a96_9a85_a6e23a8c635c;
 pub const ULTIMATE: u128 = 0xe9a42b02_d5df_448d_aa00_03f14749eb61;
 pub const BALANCED: u128 = 0x381b4222_f694_41f0_9685_ff5bb260df2e;
@@ -101,8 +104,8 @@ pub fn is_high_perf(v: u128) -> bool {
     }
     let name = scheme_name(v).unwrap_or_default().to_lowercase();
     [
-        "высокая производительность",
-        "максимальная производительность",
+        "высокая производительность",      // i18n: нет
+        "максимальная производительность", // i18n: нет
         "high performance",
         "ultimate performance",
     ]
@@ -112,8 +115,8 @@ pub fn is_high_perf(v: u128) -> bool {
 
 fn display_scheme(v: Option<u128>) -> String {
     match v.and_then(scheme_name) {
-        Some(name) => format!("«{name}»"),
-        None => "неизвестная".into(),
+        Some(name) => trf!("«{name}»", name),
+        None => tr("неизвестная").into(),
     }
 }
 
@@ -143,9 +146,9 @@ pub fn enable_scheme(template: u128, created: &mut Option<String>) -> Result<(),
         }
     }
     Err(if template == ULTIMATE {
-        "схема «Максимальная производительность» недоступна на этом ПК".into()
+        tr("схема «Максимальная производительность» недоступна на этом ПК").into()
     } else {
-        "схема «Высокая производительность» недоступна на этом ПК".into()
+        tr("схема «Высокая производительность» недоступна на этом ПК").into()
     })
 }
 
@@ -208,19 +211,23 @@ pub enum Change {
     },
 }
 
+// rustfmt не трогает `trf!`: иначе он разрывает длинный текст на строки, и проверка переводов его не видит.
 impl Change {
     /// Что поменяли, по-человечески — для карточки игрового режима.
     pub fn describe(&self) -> String {
         match self {
-            Change::Power { before } => format!(
-                "Схема питания «Высокая производительность» вместо {}",
-                display_scheme(parse_guid(before))
-            ),
+            Change::Power { before } => {
+                let scheme = display_scheme(parse_guid(before));
+                trf!(
+                    "Схема питания «Высокая производительность» вместо {scheme}",
+                    scheme
+                )
+            }
             Change::Reg { name, .. } if name == "AutoGameModeEnabled" => {
-                "Включён игровой режим Windows".into()
+                tr("Включён игровой режим Windows").into()
             }
             Change::Reg { name, .. } if name == "GameDVR_Enabled" => {
-                "Выключена фоновая запись Xbox".into()
+                tr("Выключена фоновая запись Xbox").into()
             }
             Change::Reg { .. } => String::new(),
         }
@@ -263,7 +270,7 @@ pub fn apply_game(created_scheme: &mut Option<String>) -> (Vec<Change>, Vec<Stri
         let r = reg_change(&mut changes, GAMEBAR, "AutoGameModeEnabled", 1)
             .and_then(|_| reg_change(&mut changes, GAMEBAR, "AllowAutoGameMode", 1));
         if r.is_err() {
-            warnings.push("не удалось включить игровой режим Windows".into());
+            warnings.push(tr("не удалось включить игровой режим Windows").into());
         }
     }
 
@@ -271,7 +278,7 @@ pub fn apply_game(created_scheme: &mut Option<String>) -> (Vec<Change>, Vec<Stri
         let r = reg_change(&mut changes, GAME_CONFIG, "GameDVR_Enabled", 0)
             .and_then(|_| reg_change(&mut changes, GAME_DVR, "AppCaptureEnabled", 0));
         if r.is_err() {
-            warnings.push("не удалось выключить фоновую запись Xbox".into());
+            warnings.push(tr("не удалось выключить фоновую запись Xbox").into());
         }
     }
 
@@ -287,7 +294,7 @@ pub fn revert(changes: &[Change]) -> Vec<String> {
                 // Если прежней схемы уже нет (удалили), включаем «Сбалансированную».
                 let ok = parse_guid(before).is_some_and(set_scheme) || set_scheme(BALANCED);
                 if !ok {
-                    warnings.push("не удалось вернуть схему питания".into());
+                    warnings.push(tr("не удалось вернуть схему питания").into());
                 }
             }
             Change::Reg { path, name, before } => {
@@ -296,7 +303,7 @@ pub fn revert(changes: &[Change]) -> Vec<String> {
                     None => delete_value(path, name),
                 };
                 if r.is_err() {
-                    warnings.push(format!("не удалось вернуть {name}"));
+                    warnings.push(trf!("не удалось вернуть {name}", name));
                 }
             }
         }
@@ -329,29 +336,29 @@ pub fn game_status() -> Vec<TweakStatus> {
     vec![
         TweakStatus {
             id: "power",
-            title: "Схема питания",
+            title: tr("Схема питания"),
             ok: scheme.is_some_and(is_high_perf),
             detail: display_scheme(scheme),
         },
         TweakStatus {
             id: "gameMode",
-            title: "Игровой режим Windows",
+            title: tr("Игровой режим Windows"),
             ok: gm,
             detail: if gm {
-                "Включён"
+                tr("Включён")
             } else {
-                "Выключен"
+                tr("Выключен")
             }
             .into(),
         },
         TweakStatus {
             id: "gameDvr",
-            title: "Фоновая запись Xbox",
+            title: tr("Фоновая запись Xbox"),
             ok: dvr,
             detail: if dvr {
-                "Выключена"
+                tr("Выключена")
             } else {
-                "Включена"
+                tr("Включена")
             }
             .into(),
         },

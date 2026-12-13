@@ -28,6 +28,7 @@ use winreg::RegKey;
 use winreg::enums::HKEY_LOCAL_MACHINE;
 
 use crate::gamemode::GameMode;
+use crate::i18n::tr;
 use crate::winutil;
 
 /// Подписку обновляем раз в 4 часа: список серверов меняется.
@@ -37,6 +38,8 @@ const PORT_FROM: u16 = 10870;
 const DIRECT_TAG: &str = "upfps-direct";
 /// Адрес для проверки, что через VPN есть интернет (отвечает пустым 204).
 const CHECK_URL: &str = "https://www.gstatic.com/generate_204";
+/// Заглушка панели вместо серверов, когда устройств больше, чем разрешает тариф (текст сервера).
+const DEVICE_LIMIT: &str = "лимит устройств"; // i18n: нет
 
 fn now_ms() -> u64 {
     SystemTime::now()
@@ -52,6 +55,7 @@ fn user_agent() -> String {
 // ---------- HTTP (WinHTTP: TLS и сертификаты — от Windows) ----------
 
 mod http {
+    use crate::i18n::tr;
     use std::ptr::{null, null_mut};
     use windows_sys::Win32::Foundation::GetLastError;
     use windows_sys::Win32::Networking::WinHttp::*;
@@ -80,11 +84,11 @@ mod http {
         // SAFETY: просто читаем код последней ошибки потока.
         let code = unsafe { GetLastError() };
         match code {
-            12002 => "сервер не ответил вовремя".into(),
-            12007 => "адрес сервера не найден — проверь интернет".into(),
-            12029 | 12030 => "не удалось подключиться к серверу".into(),
-            12175 | 12038 | 12045 => "не удалось установить защищённое соединение".into(),
-            _ => format!("ошибка сети ({step}: {code})"),
+            12002 => tr("сервер не ответил вовремя").into(),
+            12007 => tr("адрес сервера не найден — проверь интернет").into(),
+            12029 | 12030 => tr("не удалось подключиться к серверу").into(),
+            12175 | 12038 | 12045 => tr("не удалось установить защищённое соединение").into(),
+            _ => crate::trf!("ошибка сети ({step}: {code})", step, code),
         }
     }
 
@@ -101,7 +105,7 @@ mod http {
         } else if let Some(r) = url.strip_prefix("http://") {
             (false, r)
         } else {
-            return Err("ссылка должна начинаться с https://".into());
+            return Err(tr("ссылка должна начинаться с https://").into());
         };
         let (hostport, path) = match rest.find(['/', '?']) {
             Some(i) if rest[i..].starts_with('?') => (&rest[..i], format!("/{}", &rest[i..])),
@@ -113,7 +117,7 @@ mod http {
             _ => (hostport, if secure { 443 } else { 80 }),
         };
         if host.is_empty() {
-            return Err("в ссылке нет адреса сервера".into());
+            return Err(tr("в ссылке нет адреса сервера").into());
         }
         let ua_w = w(ua);
         let host_w = w(host);
@@ -229,7 +233,7 @@ mod http {
                 chunk.truncate(read as usize);
                 body.extend_from_slice(&chunk);
                 if body.len() > 16 << 20 {
-                    return Err("слишком большой ответ сервера".into());
+                    return Err(tr("слишком большой ответ сервера").into());
                 }
             }
             Ok(Resp {
@@ -254,6 +258,7 @@ pub struct ProxyConf {
 
 mod sysproxy {
     use super::ProxyConf;
+    use crate::i18n::tr;
     use std::ptr::{null, null_mut};
     use windows_sys::Win32::Foundation::GlobalFree;
     use windows_sys::Win32::Networking::WinInet::*;
@@ -300,7 +305,7 @@ mod sysproxy {
                 &mut size,
             ) == 0
             {
-                return Err("не удалось прочитать настройки прокси Windows".into());
+                return Err(tr("не удалось прочитать настройки прокси Windows").into());
             }
             let take = |o: &INTERNET_PER_CONN_OPTIONW| -> String {
                 let p = o.Value.pszValue;
@@ -366,7 +371,7 @@ mod sysproxy {
                 list.dwSize,
             ) == 0
             {
-                return Err("не удалось поменять настройки прокси Windows".into());
+                return Err(tr("не удалось поменять настройки прокси Windows").into());
             }
             // Сообщаем программам, что настройки поменялись.
             InternetSetOptionW(null(), OPT_SETTINGS_CHANGED, null(), 0);
@@ -410,7 +415,7 @@ fn hwid() -> String {
 }
 
 fn computer_name() -> String {
-    std::env::var("COMPUTERNAME").unwrap_or_else(|_| "ПК".into())
+    std::env::var("COMPUTERNAME").unwrap_or_else(|_| "ПК".into()) // i18n: нет (имя устройства для бота)
 }
 
 /// Под этим именем пользователь увидит устройство в боте (Меню → Мои устройства).
@@ -487,7 +492,7 @@ fn parse_expire(headers: &str) -> Option<u64> {
 
 fn parse_subscription(body: &[u8], headers: &str) -> Result<Fetched, String> {
     let v: Value = serde_json::from_slice(body)
-        .map_err(|_| "Сервер прислал не настройки VPN. Проверь, что ссылка — из бота, или напиши в поддержку бота.".to_string())?;
+        .map_err(|_| tr("Сервер прислал не настройки VPN. Проверь, что ссылка — из бота, или напиши в поддержку бота.").to_string())?;
     let list: Vec<Value> = match v {
         Value::Array(a) => a,
         obj @ Value::Object(_) => vec![obj],
@@ -499,7 +504,8 @@ fn parse_subscription(body: &[u8], headers: &str) -> Result<Fetched, String> {
             let name = c
                 .get("remarks")
                 .and_then(Value::as_str)
-                .unwrap_or("Сервер")
+                // Имя хранится и сверяется при выборе — не переводим; экран переводит сам (t()).
+                .unwrap_or("Сервер") // i18n: нет
                 .trim()
                 .to_string();
             Server { name, config: c }
@@ -507,11 +513,11 @@ fn parse_subscription(body: &[u8], headers: &str) -> Result<Fetched, String> {
         .collect();
     if let Some(s) = all
         .iter()
-        .find(|s| s.name.to_lowercase().contains("лимит устройств"))
+        .find(|s| s.name.to_lowercase().contains(DEVICE_LIMIT))
     {
-        return Err(format!(
-            "{} Освободи место: в боте «Меню → Мои устройства» удали ненужное устройство или смени тариф.",
-            s.name
+        return Err(crate::trf!(
+            "{name} Освободи место: в боте «Меню → Мои устройства» удали ненужное устройство или смени тариф.",
+            name = s.name
         ));
     }
     let servers: Vec<Server> = all
@@ -521,11 +527,13 @@ fn parse_subscription(body: &[u8], headers: &str) -> Result<Fetched, String> {
         .collect();
     if servers.is_empty() {
         return Err(match all.first() {
-            Some(s) => format!(
-                "Сервер подписки сообщает: «{}». Проверь подписку в боте.",
-                s.name
+            Some(s) => crate::trf!(
+                "Сервер подписки сообщает: «{name}». Проверь подписку в боте.",
+                name = s.name
             ),
-            None => "В подписке нет серверов. Возможно, она закончилась — продли в боте.".into(),
+            None => {
+                tr("В подписке нет серверов. Возможно, она закончилась — продли в боте.").into()
+            }
         });
     }
     Ok(Fetched {
@@ -543,13 +551,14 @@ fn fetch(link: &str, proxy: Option<&str>) -> Result<Fetched, String> {
         ("Accept", "application/json".to_string()),
     ];
     let resp = http::get(link, &user_agent(), &headers, proxy, 20_000)
-        .map_err(|e| format!("Подписка не загрузилась: {e}"))?;
+        .map_err(|e| crate::trf!("Подписка не загрузилась: {e}", e))?;
     match resp.status {
         200 => parse_subscription(&resp.body, &resp.headers),
-        404 => Err("Ключ не найден. Скопируй ссылку из бота заново.".into()),
-        403 => Err("Сервер отказал в доступе. Проверь подписку в боте.".into()),
-        s => Err(format!(
-            "Сервер подписки ответил ошибкой {s}. Попробуй позже."
+        404 => Err(tr("Ключ не найден. Скопируй ссылку из бота заново.").into()),
+        403 => Err(tr("Сервер отказал в доступе. Проверь подписку в боте.").into()),
+        s => Err(crate::trf!(
+            "Сервер подписки ответил ошибкой {s}. Попробуй позже.",
+            s
         )),
     }
 }
@@ -570,10 +579,10 @@ fn clean_link(raw: &str) -> Result<String, String> {
         }
     }
     if !s.starts_with("https://") || s.len() < 12 || s.contains(char::is_whitespace) {
-        return Err(
-            "Это не похоже на ключ. Скопируй из бота ссылку целиком — она начинается с https://"
-                .into(),
-        );
+        return Err(tr(
+            "Это не похоже на ключ. Скопируй из бота ссылку целиком — она начинается с https://",
+        )
+        .into());
     }
     Ok(s)
 }
@@ -948,7 +957,7 @@ impl VpnState {
             self.session_path(),
             serde_json::to_string_pretty(s).unwrap_or_default(),
         )
-        .map_err(|e| format!("не удалось сохранить настройки для отката: {e}"))
+        .map_err(|e| crate::trf!("не удалось сохранить настройки для отката: {e}", e))
     }
 
     /// После сбоя или выключения ПК: вернуть прокси как было и закрыть оставшийся xray.
@@ -1027,7 +1036,7 @@ fn check_now(mode: Mode, http_port: u16) -> Check {
             ok: false,
             ms,
             at: now_ms(),
-            error: Some(format!("ответ {}", r.status)),
+            error: Some(crate::trf!("ответ {status}", status = r.status)),
         },
         Err(e) => Check {
             ok: false,
@@ -1071,8 +1080,9 @@ fn connect_locked(app: &AppHandle) -> Result<(), String> {
 fn connect_try(app: &AppHandle) -> Result<(), String> {
     let st = app.state::<VpnState>();
     disconnect_locked(app);
-    let exe = xray_exe()
-        .ok_or("Не найден движок VPN (xray.exe рядом с программой) — переустанови UpFPS")?;
+    let exe = xray_exe().ok_or(tr(
+        "Не найден движок VPN (xray.exe рядом с программой) — переустанови UpFPS",
+    ))?;
 
     // Серверы: из кэша, а если его нет — загрузить.
     let need_fetch = st.inner.lock().unwrap().saved.servers.is_empty();
@@ -1088,14 +1098,14 @@ fn connect_try(app: &AppHandle) -> Result<(), String> {
             .and_then(|name| s.servers.iter().find(|x| &x.name == name))
             .or_else(|| s.servers.first())
             .cloned()
-            .ok_or("В подписке нет серверов")?;
+            .ok_or(tr("В подписке нет серверов"))?;
         (server, s.mode, s.games_direct)
     };
     if mode == Mode::Tun && !winutil::is_elevated() {
-        return Err("Режиму «Весь компьютер» нужны права администратора — запусти UpFPS от имени администратора".into());
+        return Err(tr("Режиму «Весь компьютер» нужны права администратора — запусти UpFPS от имени администратора").into());
     }
     let (http_port, socks_port) =
-        free_ports().ok_or("Не нашёл свободный порт для VPN на этом ПК")?;
+        free_ports().ok_or(tr("Не нашёл свободный порт для VPN на этом ПК"))?;
     let direct = if mode == Mode::Tun && games_direct {
         direct_processes(app)
     } else {
@@ -1109,9 +1119,9 @@ fn connect_try(app: &AppHandle) -> Result<(), String> {
         &cfg_path,
         serde_json::to_string_pretty(&config).unwrap_or_default(),
     )
-    .map_err(|e| format!("не удалось записать настройки VPN: {e}"))?;
+    .map_err(|e| crate::trf!("не удалось записать настройки VPN: {e}", e))?;
     let log = File::create(st.dir.join("xray.log"))
-        .map_err(|e| format!("не удалось создать журнал VPN: {e}"))?;
+        .map_err(|e| crate::trf!("не удалось создать журнал VPN: {e}", e))?;
     let assets = app
         .path()
         .resource_dir()
@@ -1138,7 +1148,7 @@ fn connect_try(app: &AppHandle) -> Result<(), String> {
         )
         .stderr(Stdio::from(log))
         .spawn()
-        .map_err(|e| format!("не удалось запустить движок VPN: {e}"))?;
+        .map_err(|e| crate::trf!("не удалось запустить движок VPN: {e}", e))?;
     let pid = child.id();
     // Отметка для отката ещё до любых изменений: если UpFPS упадёт, при запуске закроем xray.
     st.write_session(&Session { proxy: None, pid })?;
@@ -1151,11 +1161,11 @@ fn connect_try(app: &AppHandle) -> Result<(), String> {
             let tail = log_tail(&st.dir);
             let _ = std::fs::remove_file(&cfg_path);
             st.recover();
-            return Err(format!(
-                "Движок VPN остановился (код {}). {}",
-                status.code().unwrap_or(-1),
-                if tail.is_empty() {
-                    "Подробностей нет.".to_string()
+            return Err(crate::trf!(
+                "Движок VPN остановился (код {code}). {details}",
+                code = status.code().unwrap_or(-1),
+                details = if tail.is_empty() {
+                    tr("Подробностей нет.").to_string()
                 } else {
                     tail
                 }
@@ -1177,7 +1187,10 @@ fn connect_try(app: &AppHandle) -> Result<(), String> {
             stop_child(&mut child);
             st.recover();
             let tail = log_tail(&st.dir);
-            return Err(format!("Движок VPN не запустился вовремя. {tail}"));
+            return Err(crate::trf!(
+                "Движок VPN не запустился вовремя. {tail}",
+                tail
+            ));
         }
         thread::sleep(Duration::from_millis(250));
     }
@@ -1225,14 +1238,14 @@ fn refresh_inner(app: &AppHandle, proxy: Option<String>) -> Result<(), String> {
     let link = {
         let mut i = st.inner.lock().unwrap();
         if i.fetching {
-            return Err("Подписка уже загружается".into());
+            return Err(tr("Подписка уже загружается").into());
         }
         i.fetching = true;
         i.saved.link.clone()
     };
     emit(app);
     let res = match link {
-        None => Err("Сначала вставь ключ из бота".to_string()),
+        None => Err(tr("Сначала вставь ключ из бота").to_string()),
         // Напрямую; если не вышло, а VPN включён — через него (если напрямую сервер подписки недоступен).
         Some(l) => fetch(&l, None).or_else(|e| match &proxy {
             Some(p) => fetch(&l, Some(p)),
@@ -1280,8 +1293,10 @@ pub fn start(app: AppHandle) {
                 let _op = st.op.lock().unwrap();
                 let tail = log_tail(&st.dir);
                 disconnect_locked(&app);
-                st.inner.lock().unwrap().error = Some(format!(
-                    "VPN отключился: движок остановился (код {code}). {tail}"
+                st.inner.lock().unwrap().error = Some(crate::trf!(
+                    "VPN отключился: движок остановился (код {code}). {tail}",
+                    code,
+                    tail
                 ));
                 emit(&app);
             }
@@ -1509,7 +1524,7 @@ pub async fn vpn_check(app: AppHandle) -> Result<VpnStatus, String> {
             let i = st.inner.lock().unwrap();
             match (&i.active, i.phase) {
                 (Some((m, _)), Phase::On) => (*m, i.http_port),
-                _ => return Err("VPN выключен".into()),
+                _ => return Err(tr("VPN выключен").into()),
             }
         };
         let c = check_now(mode, port);

@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use sysinfo::{Pid, Process, ProcessRefreshKind, ProcessesToUpdate, UpdateKind};
 use tauri::AppHandle;
 
+use crate::i18n::{tk, tr};
 use crate::system::{logical_cpus, with_sys};
 use crate::winutil::{self, KillOutcome};
 
@@ -171,31 +172,31 @@ const PROTECTED: &[&str] = &[
 
 /// Фоновый мусор: отмечается сам (Stage 1).
 const JUNK: &[(&str, &str)] = &[
-    ("onedrive", "Синхронизация OneDrive"),
+    ("onedrive", tk("Синхронизация OneDrive")),
     ("filecoauth", "OneDrive"),
     ("teams", "Microsoft Teams"),
     ("ms-teams", "Microsoft Teams"),
     ("msteams", "Microsoft Teams"),
-    ("msteamsupdate", "Апдейтер Teams"),
+    ("msteamsupdate", tk("Апдейтер Teams")),
     ("skype", "Skype"),
     ("skypeapp", "Skype"),
     ("skypebridge", "Skype"),
-    ("phoneexperiencehost", "Связь с телефоном"),
-    ("yourphone", "Связь с телефоном"),
-    ("widgets", "Виджеты Windows"),
-    ("widgetservice", "Виджеты Windows"),
+    ("phoneexperiencehost", tk("Связь с телефоном")),
+    ("yourphone", tk("Связь с телефоном")),
+    ("widgets", tk("Виджеты Windows")),
+    ("widgetservice", tk("Виджеты Windows")),
     ("cortana", "Cortana"),
     ("gamebar", "Xbox Game Bar"),
     ("gamebarftserver", "Xbox Game Bar"),
     ("gamebarpresencewriter", "Xbox Game Bar"),
-    ("googledrivefs", "Google Диск"),
+    ("googledrivefs", tk("Google Диск")),
     ("dropbox", "Dropbox"),
     ("icloudservices", "iCloud"),
     ("iclouddrive", "iCloud"),
     ("icloudhome", "iCloud"),
-    ("icloudphotos", "Фото iCloud"),
-    ("yandexdisk2", "Яндекс Диск"),
-    ("adobearm", "Апдейтер Adobe"),
+    ("icloudphotos", tk("Фото iCloud")),
+    ("yandexdisk2", tk("Яндекс Диск")),
+    ("adobearm", tk("Апдейтер Adobe")),
     ("acrotray", "Adobe Acrobat"),
     ("adobecollabsync", "Adobe"),
     ("ccxprocess", "Adobe CC"),
@@ -204,12 +205,12 @@ const JUNK: &[(&str, &str)] = &[
     ("coresync", "Adobe"),
     ("ccleaner", "CCleaner"),
     ("ccleaner64", "CCleaner"),
-    ("microsoftedgeupdate", "Апдейтер Edge"),
-    ("googleupdate", "Апдейтер Google"),
-    ("jusched", "Апдейтер Java"),
-    ("opera_autoupdate", "Апдейтер Opera"),
+    ("microsoftedgeupdate", tk("Апдейтер Edge")),
+    ("googleupdate", tk("Апдейтер Google")),
+    ("jusched", tk("Апдейтер Java")),
+    ("opera_autoupdate", tk("Апдейтер Opera")),
     ("ituneshelper", "iTunes"),
-    ("lghub_updater", "Апдейтер Logitech"),
+    ("lghub_updater", tk("Апдейтер Logitech")),
 ];
 
 const BROWSERS: &[&str] = &[
@@ -316,22 +317,34 @@ fn categorize(key: &str) -> CategoryInfo {
         };
     }
     let (category, stage, hint) = if BROWSERS.contains(&key) {
-        (Category::Browser, 2, "Ест ОЗУ и CPU, закрой, если не нужен")
+        (
+            Category::Browser,
+            2,
+            tk("Ест ОЗУ и CPU, закрой, если не нужен"),
+        )
     } else if MESSENGERS.contains(&key) {
-        (Category::Messenger, 2, "Не закрывай, если сидишь в войсе")
+        (
+            Category::Messenger,
+            2,
+            tk("Не закрывай, если сидишь в войсе"),
+        )
     } else if OVERLAYS.contains(&key) {
-        (Category::Overlay, 2, "Оверлеи и фоновая запись режут FPS")
+        (
+            Category::Overlay,
+            2,
+            tk("Оверлеи и фоновая запись режут FPS"),
+        )
     } else if PERIPHERALS.contains(&key) {
         (
             Category::Peripheral,
             2,
-            "Подсветка и макросы мыши перестанут работать",
+            tk("Подсветка и макросы мыши перестанут работать"),
         )
     } else if LAUNCHERS.contains(&key) {
         (
             Category::Launcher,
             0,
-            "Не закрывай, если игра запущена через него",
+            tk("Не закрывай, если игра запущена через него"),
         )
     } else {
         (Category::Other, 0, "")
@@ -481,7 +494,7 @@ pub(crate) fn scan(app: &AppHandle) -> Result<ProcessList, String> {
                 cpu: 0.0,
                 category: info.category,
                 stage: info.stage,
-                hint: info.hint.to_string(),
+                hint: tr(info.hint).to_string(),
                 heavy: false,
                 service: true,
             });

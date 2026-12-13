@@ -13,58 +13,52 @@ import {
   setMouse,
   type Device,
   type DevicesStatus,
+  plural,
   type RgbDevice,
   type RgbEffect,
   type VendorApp,
 } from "../api";
 import { usePoll, useRgb } from "../hooks/useLive";
 import { TELEGRAM_BOT_URL } from "../config";
+import { t, tk } from "../i18n";
 
 // Насыщенные цвета: бледные тона светодиоды показывают почти белыми.
 const SWATCHES = [
-  { color: "#FF0000", label: "Красный" },
-  { color: "#FF6000", label: "Оранжевый" },
-  { color: "#FFD000", label: "Жёлтый" },
-  { color: "#B8F34A", label: "Лаймовый" },
-  { color: "#00C8FF", label: "Голубой" },
-  { color: "#0030FF", label: "Синий" },
-  { color: "#9000FF", label: "Фиолетовый" },
-  { color: "#FFFFFF", label: "Белый" },
+  { color: "#FF0000", label: tk("Красный") },
+  { color: "#FF6000", label: tk("Оранжевый") },
+  { color: "#FFD000", label: tk("Жёлтый") },
+  { color: "#B8F34A", label: tk("Лаймовый") },
+  { color: "#00C8FF", label: tk("Голубой") },
+  { color: "#0030FF", label: tk("Синий") },
+  { color: "#9000FF", label: tk("Фиолетовый") },
+  { color: "#FFFFFF", label: tk("Белый") },
 ];
 const DEFAULT_COLOR = SWATCHES[0].color;
 const EFFECT_LABEL: Record<RgbEffect, string> = {
-  static: "Статичный",
-  breathing: "Дыхание",
-  rainbow: "Радуга",
-  off: "Выключена",
+  static: tk("Статичный"),
+  breathing: tk("Дыхание"),
+  rainbow: tk("Радуга"),
+  off: tk("Выключена"),
 };
 const DPI_PRESETS = [400, 800, 1600, 3200];
 
 const KIND_TITLE: Record<string, string> = {
-  mouse: "Мышь",
-  keyboard: "Клавиатура",
-  headset: "Наушники",
-  gamepad: "Геймпад",
-  motherboard: "Материнская плата",
-  gpu: "Видеокарта",
-  ram: "Память",
-  cooler: "Охлаждение",
-  ledstrip: "Подсветка",
-  mousemat: "Коврик",
-  case: "Корпус",
-  speaker: "Колонки",
-  microphone: "Микрофон",
+  mouse: tk("Мышь"),
+  keyboard: tk("Клавиатура"),
+  headset: tk("Наушники"),
+  gamepad: tk("Геймпад"),
+  motherboard: tk("Материнская плата"),
+  gpu: tk("Видеокарта"),
+  ram: tk("Память"),
+  cooler: tk("Охлаждение"),
+  ledstrip: tk("Подсветка"),
+  mousemat: tk("Коврик"),
+  case: tk("Корпус"),
+  speaker: tk("Колонки"),
+  microphone: tk("Микрофон"),
 };
 
 const ALL_KEY = "upfps.rgb.all";
-
-function plural(n: number): string {
-  const m10 = n % 10;
-  const m100 = n % 100;
-  if (m10 === 1 && m100 !== 11) return "устройство";
-  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return "устройства";
-  return "устройств";
-}
 
 type Card = { key: string; dev?: Device; rgb?: RgbDevice };
 
@@ -82,11 +76,11 @@ function cardsOf(devs: Device[], rgb: RgbDevice[]): Card[] {
 
 function appHint(a: VendorApp): string {
   if (a.affects.includes("logitech"))
-    return "управляет мышами Logitech и их подсветкой. Пока он работает, DPI здесь не меняем — он вернёт свои. Закрыть: значок в трее → Quit.";
+    return t("управляет мышами Logitech и их подсветкой. Пока он работает, DPI здесь не меняем — он вернёт свои. Закрыть: значок в трее → Quit.");
   const parts: string[] = [];
   if (a.affects.includes("lighting"))
-    parts.push("тоже управляет подсветкой и может вернуть свои цвета — чтобы цвета отсюда держались, выключи в ней подсветку или закрой её");
-  if (a.affects.includes("headset")) parts.push("может занимать наушники — если их заряд не виден, закрой её");
+    parts.push(t("тоже управляет подсветкой и может вернуть свои цвета — чтобы цвета отсюда держались, выключи в ней подсветку или закрой её"));
+  if (a.affects.includes("headset")) parts.push(t("может занимать наушники — если их заряд не виден, закрой её"));
   return parts.join("; ") + ".";
 }
 
@@ -122,8 +116,8 @@ function MouseControls({
       {dpi && (
         <div className="dev-field">
           <span className="dev-label">
-            Чувствительность (DPI)
-            {!presets.includes(dpi.current) && <span className="mono"> · сейчас {dpi.current}</span>}
+            {t("Чувствительность (DPI)")}
+            {!presets.includes(dpi.current) && <span className="mono"> · {t("сейчас {dpi}", { dpi: dpi.current })}</span>}
           </span>
           <div className="opt-grid" style={{ gridTemplateColumns: `repeat(${presets.length}, minmax(0, 1fr))` }}>
             {presets.map((v) => (
@@ -137,43 +131,45 @@ function MouseControls({
               className="input mono"
               style={{ width: 96, height: 36 }}
               inputMode="numeric"
-              placeholder="Своё"
+              placeholder={t("Своё")}
               value={custom}
               disabled={locked}
               onChange={(e) => setCustom(e.target.value.replace(/\D/g, ""))}
               onKeyDown={(e) => e.key === "Enter" && submit()}
             />
             <button className="btn ghost" disabled={locked || !valid} onClick={submit}>
-              Поставить
+              {t("Поставить")}
             </button>
             <span className="small dim">
               {dpi.min}–{dpi.max}
-              {dpi.step ? `, шаг ${dpi.step}` : ""}
+              {dpi.step ? `, ${t("шаг {n}", { n: dpi.step })}` : ""}
             </span>
           </div>
         </div>
       )}
       {m.rateMs !== null && rates.length > 1 && (
         <div className="dev-field">
-          <span className="dev-label">Частота опроса</span>
+          <span className="dev-label">{t("Частота опроса")}</span>
           <div className="opt-grid" style={{ gridTemplateColumns: `repeat(${rates.length}, minmax(0, 1fr))` }}>
             {rates.map((ms) => (
               <button key={ms} className={`opt mono${m.rateMs === ms ? " on" : ""}`} disabled={locked} onClick={() => onSet(null, ms)}>
-                {Math.round(1000 / ms)} Гц
+                {t("{hz} Гц", { hz: Math.round(1000 / ms) })}
               </button>
             ))}
           </div>
         </div>
       )}
       {ghub && (
-        <span className="small warn">Сейчас мышью управляет Logitech G HUB — DPI и частоту меняй в нём или закрой его (значок в трее → Quit).</span>
+        <span className="small warn">
+          {t("Сейчас мышью управляет Logitech G HUB — DPI и частоту меняй в нём или закрой его (значок в трее → Quit).")}
+        </span>
       )}
       {m.changed && (
         <div className="dev-inline">
           <button className="btn ghost" disabled={locked} onClick={onRevert}>
-            Вернуть как было
+            {t("Вернуть как было")}
           </button>
-          <span className="small dim">UpFPS ставит эти настройки при каждом подключении мыши.</span>
+          <span className="small dim">{t("UpFPS ставит эти настройки при каждом подключении мыши.")}</span>
         </div>
       )}
     </>
@@ -204,14 +200,14 @@ function Lighting({ r, busy, onApply }: { r: RgbDevice; busy: boolean; onApply: 
 
   return (
     <div className="dev-field">
-      <span className="dev-label">Подсветка</span>
+      <span className="dev-label">{t("Подсветка")}</span>
       <div className="swatches">
         {canColor &&
           SWATCHES.map((s) => (
             <button
               key={s.color}
-              aria-label={s.label}
-              title={s.label}
+              aria-label={t(s.label)}
+              title={t(s.label)}
               className={`swatch${colorful && color?.toLowerCase() === s.color.toLowerCase() ? " on" : ""}`}
               style={{ background: s.color }}
               disabled={busy}
@@ -221,7 +217,7 @@ function Lighting({ r, busy, onApply }: { r: RgbDevice; busy: boolean; onApply: 
         {canColor && (
           <label
             className={`swatch custom${colorful && color && !isPreset(color) ? " on" : ""}`}
-            title="Свой цвет"
+            title={t("Свой цвет")}
             style={colorful && color && !isPreset(color) ? { background: custom ?? color } : custom ? { background: custom } : undefined}
           >
             <input type="color" value={custom ?? color ?? DEFAULT_COLOR} disabled={busy} onChange={(e) => onCustom(e.target.value)} />
@@ -229,8 +225,8 @@ function Lighting({ r, busy, onApply }: { r: RgbDevice; busy: boolean; onApply: 
         )}
         {r.effects.includes("off") && (
           <button
-            aria-label="Выключить подсветку"
-            title="Выключить"
+            aria-label={t("Выключить подсветку")}
+            title={t("Выключить")}
             className={`swatch off${effect === "off" ? " on" : ""}`}
             disabled={busy}
             onClick={() => onApply("off", color ?? DEFAULT_COLOR)}
@@ -241,7 +237,7 @@ function Lighting({ r, busy, onApply }: { r: RgbDevice; busy: boolean; onApply: 
         <div className="opt-grid two">
           {modes.map((e) => (
             <button key={e} className={`opt${effect === e ? " on" : ""}`} disabled={busy} onClick={() => onApply(e, color ?? DEFAULT_COLOR)}>
-              {EFFECT_LABEL[e]}
+              {t(EFFECT_LABEL[e])}
             </button>
           ))}
         </div>
@@ -312,10 +308,12 @@ export function Devices() {
     <main className="page">
       <div className="page-head">
         <div>
-          <h1 className="h1">Устройства</h1>
+          <h1 className="h1">{t("Устройства")}</h1>
           <p className="sub">
-            {s?.scanned ? `Найдено ${cards.length} ${plural(cards.length)}` : "Ищу устройства…"} · заряд, подсветка и режимы без фирменных
-            программ
+            {s?.scanned
+              ? t("Найдено {n} {devices}", { n: cards.length, devices: plural(cards.length, "устройство", "устройства", "устройств") })
+              : t("Ищу устройства…")}{" "}
+            · {t("заряд, подсветка и режимы без фирменных программ")}
           </p>
         </div>
         <div className="dev-inline" style={{ gap: 16 }}>
@@ -329,11 +327,11 @@ export function Devices() {
                   localStorage.setItem(ALL_KEY, e.target.checked ? "1" : "0");
                 }}
               />
-              Одна подсветка на все устройства
+              {t("Одна подсветка на все устройства")}
             </label>
           )}
           <button className="btn ghost" disabled={busy || scanning} onClick={rescan}>
-            Найти снова
+            {t("Найти снова")}
           </button>
         </div>
       </div>
@@ -342,11 +340,11 @@ export function Devices() {
         <div className="banner warn">
           <span style={{ flex: 1 }}>{error}</span>
           <button className="link" onClick={() => setError(null)}>
-            Скрыть
+            {t("Скрыть")}
           </button>
         </div>
       )}
-      {r?.error && !scanning && <div className="banner warn">Подсветка: {r.error}</div>}
+      {r?.error && !scanning && <div className="banner warn">{t("Подсветка: {error}", { error: r.error })}</div>}
 
       {!s ? (
         <span className="skeleton" />
@@ -365,7 +363,7 @@ export function Devices() {
               <section key={c.key} className="card dev-card">
                 <div className="dev-head">
                   <div className="dev-name">
-                    <b>{KIND_TITLE[kind] ?? "Устройство"}</b>
+                    <b>{KIND_TITLE[kind] ? t(KIND_TITLE[kind]) : t("Устройство")}</b>
                     <span>{sub}</span>
                   </div>
                   {d?.battery != null && <span className={`dev-pct${low ? " warn" : ""}`}>{d.battery}%</span>}
@@ -375,11 +373,15 @@ export function Devices() {
                     <div style={{ width: `${d.battery}%` }} />
                   </div>
                 )}
-                {d?.asleep && <span className="small dim">Не на связи — заряд на момент последней связи. Пошевели мышь, чтобы обновить.</span>}
-                {d?.charging && <span className="small ok">Заряжается</span>}
-                {low && !d?.charging && <span className="small warn">Пора зарядить</span>}
-                {d && d.battery === null && d.source === "headset" && <span className="small dim">Заряд наушники сейчас не сообщают.</span>}
-                {d?.source === "bluetooth" && <span className="small dim">Заряд — по данным Windows.</span>}
+                {d?.asleep && (
+                  <span className="small dim">{t("Не на связи — заряд на момент последней связи. Пошевели мышь, чтобы обновить.")}</span>
+                )}
+                {d?.charging && <span className="small ok">{t("Заряжается")}</span>}
+                {low && !d?.charging && <span className="small warn">{t("Пора зарядить")}</span>}
+                {d && d.battery === null && d.source === "headset" && (
+                  <span className="small dim">{t("Заряд наушники сейчас не сообщают.")}</span>
+                )}
+                {d?.source === "bluetooth" && <span className="small dim">{t("Заряд — по данным Windows.")}</span>}
                 {d?.mouse && (
                   <MouseControls
                     d={d}
@@ -412,32 +414,32 @@ export function Devices() {
           {r && (r.devices.length === 0 || scanning) && (
             <section className="card dev-card">
               <div className="dev-name">
-                <b>Подсветка</b>
-                <span>Плата, клавиатура, мышь, видеокарта, ленты</span>
+                <b>{t("Подсветка")}</b>
+                <span>{t("Плата, клавиатура, мышь, видеокарта, ленты")}</span>
               </div>
               {!r.available ? (
-                <span className="small warn">Не найден OpenRGB рядом с программой — переустанови UpFPS.</span>
+                <span className="small warn">{t("Не найден OpenRGB рядом с программой — переустанови UpFPS.")}</span>
               ) : scanning ? (
                 <>
-                  <span className="small">Ищу подсветку… OpenRGB опрашивает устройства, это несколько секунд.</span>
+                  <span className="small">{t("Ищу подсветку… OpenRGB опрашивает устройства, это несколько секунд.")}</span>
                   <span className="skeleton" />
                 </>
               ) : r.phase === "ready" ? (
                 <>
                   <span className="small">
-                    Подсветку не нашли. Если она есть, закрой фирменную программу (Armoury Crate, iCUE, Synapse…) и поищи снова.
+                    {t("Подсветку не нашли. Если она есть, закрой фирменную программу (Armoury Crate, iCUE, Synapse…) и поищи снова.")}
                   </span>
                   <button className="btn self-start" disabled={rgbBusy} onClick={() => runRgb(scanRgb)}>
-                    Искать снова
+                    {t("Искать снова")}
                   </button>
                 </>
               ) : (
                 <>
                   <span className="small">
-                    Цвета и режимы подсветки без фирменных программ — через OpenRGB, он входит в UpFPS. Поиск занимает несколько секунд.
+                    {t("Цвета и режимы подсветки без фирменных программ — через OpenRGB, он входит в UpFPS. Поиск занимает несколько секунд.")}
                   </span>
                   <button className="btn self-start" disabled={rgbBusy} onClick={() => runRgb(scanRgb)}>
-                    Найти подсветку
+                    {t("Найти подсветку")}
                   </button>
                 </>
               )}
@@ -448,21 +450,19 @@ export function Devices() {
 
       {r && rgbCount > 0 && (
         <section className="card sm">
-          <span className="dev-title">Как работает подсветка</span>
+          <span className="dev-title">{t("Как работает подсветка")}</span>
           <span className="small">
-            Цвета не записываются в память устройств: UpFPS ставит их сама при запуске. Без UpFPS после перезагрузки ПК вернётся прежняя
-            подсветка. На светодиодах цвета выглядят чуть иначе, чем на экране, — чистые цвета передаются точнее бледных.
+            {t("Цвета не записываются в память устройств: UpFPS ставит их сама при запуске. Без UpFPS после перезагрузки ПК вернётся прежняя подсветка. На светодиодах цвета выглядят чуть иначе, чем на экране, — чистые цвета передаются точнее бледных.")}
           </span>
           <span className="small dim">
-            Подсветку оперативной памяти UpFPS не трогает намеренно: у памяти DDR5 известны случаи порчи служебного чипа, когда к
-            ней обращаются две программы сразу (например, OpenRGB и Armoury Crate). Её оставляем фирменной программе.
+            {t("Подсветку оперативной памяти UpFPS не трогает намеренно: у памяти DDR5 известны случаи порчи служебного чипа, когда к ней обращаются две программы сразу (например, OpenRGB и Armoury Crate). Её оставляем фирменной программе.")}
           </span>
           {r.changed && (
             <div className="dev-inline">
               <button className="btn ghost" disabled={rgbBusy} onClick={() => runRgb(revertRgb)}>
-                Вернуть подсветку как было
+                {t("Вернуть подсветку как было")}
               </button>
-              <span className="small dim">UpFPS перестанет её задавать; прежняя вернётся после перезагрузки ПК.</span>
+              <span className="small dim">{t("UpFPS перестанет её задавать; прежняя вернётся после перезагрузки ПК.")}</span>
             </div>
           )}
         </section>
@@ -470,7 +470,7 @@ export function Devices() {
 
       {s && s.apps.length > 0 && (
         <section className="card sm">
-          <span className="dev-title">Фирменные программы</span>
+          <span className="dev-title">{t("Фирменные программы")}</span>
           {s.apps.map((a) => (
             <span key={a.name} className="small">
               <b>{a.name}</b> — {appHint(a)}
@@ -480,13 +480,12 @@ export function Devices() {
       )}
 
       <section className="card sm">
-        <span className="dev-title">Не видишь своё устройство?</span>
+        <span className="dev-title">{t("Не видишь своё устройство?")}</span>
         <span className="small">
-          Закрой G Hub, Synapse, iCUE и другие фирменные программы — они занимают устройство. Если не помогло, отправь модель, добавим
-          поддержку.
+          {t("Закрой G Hub, Synapse, iCUE и другие фирменные программы — они занимают устройство. Если не помогло, отправь модель, добавим поддержку.")}
         </span>
         <button className="btn self-start" onClick={() => openUrl(TELEGRAM_BOT_URL)}>
-          Отправить модель
+          {t("Отправить модель")}
         </button>
       </section>
     </main>
@@ -505,19 +504,17 @@ function AsusServiceNote(p: {
     return (
       <div className="dev-field">
         <span className="small warn">
-          Сейчас подсветкой платы и подключённых к ней вентиляторов управляет Armoury Crate (служба ASUS AURA SYNC) — она сразу
-          возвращает свой эффект. Чтобы цвет задавал UpFPS, отключи её.
+          {t("Сейчас подсветкой платы и подключённых к ней вентиляторов управляет Armoury Crate (служба ASUS AURA SYNC) — она сразу возвращает свой эффект. Чтобы цвет задавал UpFPS, отключи её.")}
         </span>
         <span className="small dim">
-          Тогда Armoury Crate перестанет управлять всей подсветкой: память и видеокарта замрут в последнем кадре эффекта. Они оживут
-          после перезагрузки ПК (если служба в автозапуске) или когда в Armoury Crate → Aura Sync заново выбрать эффект.
+          {t("Тогда Armoury Crate перестанет управлять всей подсветкой: память и видеокарта замрут в последнем кадре эффекта. Они оживут после перезагрузки ПК (если служба в автозапуске) или когда в Armoury Crate → Aura Sync заново выбрать эффект.")}
         </span>
         <div className="dev-inline">
           <button className="btn" disabled={p.busy} onClick={() => p.onSet("stop")}>
-            Отключить до перезагрузки
+            {t("Отключить до перезагрузки")}
           </button>
           <button className="btn ghost" disabled={p.busy} onClick={() => p.onSet("disable")}>
-            Убрать из автозапуска
+            {t("Убрать из автозапуска")}
           </button>
         </div>
       </div>
@@ -528,16 +525,15 @@ function AsusServiceNote(p: {
       <span className="small dim">
         {p.disabled
           ? p.offByUs
-            ? "Служба подсветки ASUS убрана из автозапуска из UpFPS — подсветкой платы управляет UpFPS."
-            : "Служба подсветки ASUS отключена — подсветкой платы управляет UpFPS."
-          : "Служба подсветки ASUS остановлена до перезагрузки — подсветкой платы управляет UpFPS."}
+            ? t("Служба подсветки ASUS убрана из автозапуска из UpFPS — подсветкой платы управляет UpFPS.")
+            : t("Служба подсветки ASUS отключена — подсветкой платы управляет UpFPS.")
+          : t("Служба подсветки ASUS остановлена до перезагрузки — подсветкой платы управляет UpFPS.")}
       </span>
       <span className="small dim">
-        Память и видеокарта стоят в последнем кадре. После включения службы они оживут после перезагрузки или когда в Armoury Crate
-        → Aura Sync заново выбрать эффект.
+        {t("Память и видеокарта стоят в последнем кадре. После включения службы они оживут после перезагрузки или когда в Armoury Crate → Aura Sync заново выбрать эффект.")}
       </span>
       <button className="btn ghost self-start" disabled={p.busy} onClick={() => p.onSet("restore")}>
-        {p.offByUs ? "Вернуть как было" : "Включить службу обратно"}
+        {p.offByUs ? t("Вернуть как было") : t("Включить службу обратно")}
       </button>
     </div>
   );

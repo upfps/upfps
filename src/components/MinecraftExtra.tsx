@@ -10,40 +10,40 @@ import {
   type MinecraftStatus,
 } from "../api";
 import { usePoll } from "../hooks/useLive";
+import { locale, t, tk } from "../i18n";
 
-const gb = (mb: number) => `${(mb / 1024).toLocaleString("ru-RU", { maximumFractionDigits: 1 })} ГБ`;
+const gb = (mb: number) => t("{n} ГБ", { n: (mb / 1024).toLocaleString(locale(), { maximumFractionDigits: 1 }) });
 
 const SODIUM_URL = "https://modrinth.com/mod/sodium";
 
+// Подписи в константах — tk(), перевод при выводе: t(значение).
 const HOW: Record<McBanned["kind"], string> = {
-  pack: "В игре: Настройки → Пакеты ресурсов → убери пак из правого списка.",
-  shader: "В игре: Настройки → Настройки графики → Шейдеры → «Выкл».",
-  mod: "Закрой игру и убери файл из папки mods (можно перенести в другую папку).",
+  pack: tk("В игре: Настройки → Пакеты ресурсов → убери пак из правого списка."),
+  shader: tk("В игре: Настройки → Настройки графики → Шейдеры → «Выкл»."),
+  mod: tk("Закрой игру и убери файл из папки mods (можно перенести в другую папку)."),
 };
 
-const KIND: Record<McBanned["kind"], string> = { pack: "ресурспак", shader: "шейдеры", mod: "мод" };
+const KIND: Record<McBanned["kind"], string> = { pack: tk("ресурспак"), shader: tk("шейдеры"), mod: tk("мод") };
 
 /** Включено то, за что на публичных серверах банят. Сами ничего не меняем — только показываем, где это. */
 function BannedWarning({ items }: { items: McBanned[] }) {
   return (
     <div className="banner warn" style={{ flexDirection: "column", alignItems: "stretch", gap: 10 }}>
       <span style={{ fontWeight: 600 }} className="warn">
-        За это банят на серверах
+        {t("За это банят на серверах")}
       </span>
       <span className="small">
-        На FunTime, HolyWorld, ReallyWorld, MineBlaze, SkyBars, Cristalix и VimeWorld за X-ray (в том числе ресурспаком или
-        шейдерами), FreeCam, Baritone и чит-клиенты банят — бывает, навсегда. В одиночной игре это не важно. UpFPS
-        напомнит, когда Minecraft запустится и при входе на сервер.
+        {t("На FunTime, HolyWorld, ReallyWorld, MineBlaze, SkyBars, Cristalix и VimeWorld за X-ray (в том числе ресурспаком или шейдерами), FreeCam, Baritone и чит-клиенты банят — бывает, навсегда. В одиночной игре это не важно. UpFPS напомнит, когда Minecraft запустится и при входе на сервер.")}
       </span>
       {items.map((b) => (
         <div key={b.path + b.name} className="subpanel" style={{ gap: 6 }}>
           <span className="small">
-            <b>{b.what}</b> — {KIND[b.kind]} «{b.name}»{b.build && ` · сборка «${b.build}»`}
+            <b>{b.what}</b> — {t(KIND[b.kind])} «{b.name}»{b.build && " · " + t("сборка «{build}»", { build: b.build })}
           </span>
-          <span className="small dim">{HOW[b.kind]}</span>
+          <span className="small dim">{t(HOW[b.kind])}</span>
           <div>
             <button className="btn ghost" onClick={() => revealItemInDir(b.path)}>
-              Показать в папке
+              {t("Показать в папке")}
             </button>
           </div>
         </div>
@@ -77,27 +77,37 @@ export function MinecraftExtra() {
   return (
     <section className="card" style={{ gap: 16 }}>
       {s.banned.length > 0 && <BannedWarning items={s.banned} />}
-      <span className="eyebrow accent">Minecraft · память и видеокарта</span>
+      <span className="eyebrow accent">{t("Minecraft · память и видеокарта")}</span>
       <span className="small dim">
-        {s.tlauncher ? "TLauncher" : "Лаунчер"}
-        {s.versions.length > 0 && ` · версии: ${s.versions.join(", ")}`}
-        {s.mods > 0 && ` · модов: ${s.mods}`}
+        {s.tlauncher ? "TLauncher" : t("Лаунчер")}
+        {s.versions.length > 0 && " · " + t("версии: {list}", { list: s.versions.join(", ") })}
+        {s.mods > 0 && " · " + t("модов: {n}", { n: s.mods })}
       </span>
 
       {m && (
         <div className="subpanel">
-          <span style={{ fontWeight: 600 }}>Память для игры</span>
+          <span style={{ fontWeight: 600 }}>{t("Память для игры")}</span>
           <span className="small">
             {m.currentMb == null ? (
-              <>{m.launcher} выбирает память сам.</>
+              <>{t("{launcher} выбирает память сам.", { launcher: m.launcher })}</>
             ) : (
               <>
-                Игре выделено <b>{gb(m.currentMb)}</b> из {gb(m.totalMb)}.{" "}
+                {t("Игре выделено")} <b>{gb(m.currentMb)}</b> {t("из {total}.", { total: gb(m.totalMb) })}{" "}
                 {m.verdict === "high" &&
-                  `Столько Minecraft не нужно: ${m.mods >= 100 ? "даже большой сборке модов" : "без модов, с OptiFine или Sodium"} хватает ${gb(m.recommendedMb)}. Лишняя память FPS не прибавляет (Mojang советует не больше половины памяти ПК), а Windows, Discord и браузеру остаётся меньше.`}
+                  (m.mods >= 100
+                    ? t("Столько Minecraft не нужно: даже большой сборке модов хватает {gb}.", { gb: gb(m.recommendedMb) })
+                    : t("Столько Minecraft не нужно: без модов, с OptiFine или Sodium хватает {gb}.", {
+                        gb: gb(m.recommendedMb),
+                      })) +
+                    " " +
+                    t("Лишняя память FPS не прибавляет (Mojang советует не больше половины памяти ПК), а Windows, Discord и браузеру остаётся меньше.")}
                 {m.verdict === "low" &&
-                  `Это мало${m.mods > 0 ? " для сборки с модами" : ""}: мир будет подгружаться рывками. Советуем ${gb(m.recommendedMb)}.`}
-                {m.verdict === "ok" && "Нормально. Больше памяти FPS не прибавит."}
+                  (m.mods > 0
+                    ? t("Это мало для сборки с модами: мир будет подгружаться рывками. Советуем {gb}.", {
+                        gb: gb(m.recommendedMb),
+                      })
+                    : t("Это мало: мир будет подгружаться рывками. Советуем {gb}.", { gb: gb(m.recommendedMb) }))}
+                {m.verdict === "ok" && t("Нормально. Больше памяти FPS не прибавит.")}
               </>
             )}
           </span>
@@ -107,55 +117,61 @@ export function MinecraftExtra() {
                 className="btn primary"
                 disabled={busy}
                 onClick={() =>
-                  run(() => setMinecraftMemory(m.recommendedMb), `Готово: в ${m.launcher} выделено ${gb(m.recommendedMb)}.`)
+                  run(
+                    () => setMinecraftMemory(m.recommendedMb),
+                    t("Готово: в {launcher} выделено {gb}.", { launcher: m.launcher, gb: gb(m.recommendedMb) }),
+                  )
                 }
               >
-                Поставить {gb(m.recommendedMb)}
+                {t("Поставить {gb}", { gb: gb(m.recommendedMb) })}
               </button>
             )}
             {m.changed && (
               <button
                 className="btn ghost"
                 disabled={busy}
-                onClick={() => run(revertMinecraftMemory, "Память в TLauncher возвращена как была.")}
+                onClick={() => run(revertMinecraftMemory, t("Память в TLauncher возвращена как была."))}
               >
-                Вернуть как было
+                {t("Вернуть как было")}
               </button>
             )}
-            {busy && <span className="small warn">Закрой TLauncher: при выходе он перезапишет свои настройки.</span>}
+            {busy && <span className="small warn">{t("Закрой TLauncher: при выходе он перезапишет свои настройки.")}</span>}
           </div>
           <span className="small dim">
-            Это настройка «Выделение памяти» в TLauncher, действует со следующего запуска игры. У сборки модов в TLauncher может быть своя память — тогда она задаётся в настройках самой сборки.
+            {t("Это настройка «Выделение памяти» в TLauncher, действует со следующего запуска игры. У сборки модов в TLauncher может быть своя память — тогда она задаётся в настройках самой сборки.")}
           </span>
         </div>
       )}
 
       {g && (
         <div className="subpanel">
-          <span style={{ fontWeight: 600 }}>Видеокарта для Minecraft</span>
+          <span style={{ fontWeight: 600 }}>{t("Видеокарта для Minecraft")}</span>
           <span className="small">
-            В компьютере {g.adapters.length} видеокарты: {g.adapters.join(", ")}. Minecraft на ноутбуках часто запускается на
-            встроенной — тогда FPS в разы ниже. Закрепим за ним мощную, как в Windows: Параметры → Дисплей → Графика.
+            {t("В компьютере {n} видеокарты: {list}. Minecraft на ноутбуках часто запускается на встроенной — тогда FPS в разы ниже. Закрепим за ним мощную, как в Windows: Параметры → Дисплей → Графика.",
+              { n: g.adapters.length, list: g.adapters.join(", ") },
+            )}
           </span>
           <span className="small dim">
             {g.javas === 0
-              ? "Не нашёл Java, на которой запускается игра: запусти Minecraft хотя бы раз."
+              ? t("Не нашёл Java, на которой запускается игра: запусти Minecraft хотя бы раз.")
               : g.set === g.javas
-                ? "Закреплено: Minecraft запускается на мощной видеокарте."
-                : `Закреплено ${g.set} из ${g.javas}.`}
+                ? t("Закреплено: Minecraft запускается на мощной видеокарте.")
+                : t("Закреплено {set} из {total}.", { set: g.set, total: g.javas })}
           </span>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             {g.javas > 0 && g.set < g.javas && (
               <button
                 className="btn primary"
-                onClick={() => run(setMinecraftGpu, "Готово: со следующего запуска Minecraft пойдёт на мощной видеокарте.")}
+                onClick={() =>
+                  run(setMinecraftGpu, t("Готово: со следующего запуска Minecraft пойдёт на мощной видеокарте."))
+                }
               >
-                Запускать на мощной видеокарте
+                {t("Запускать на мощной видеокарте")}
               </button>
             )}
             {g.changed && (
-              <button className="btn ghost" onClick={() => run(revertMinecraftGpu, "Выбор видеокарты возвращён как был.")}>
-                Вернуть как было
+              <button className="btn ghost" onClick={() => run(revertMinecraftGpu, t("Выбор видеокарты возвращён как был."))}>
+                {t("Вернуть как было")}
               </button>
             )}
           </div>
@@ -164,16 +180,13 @@ export function MinecraftExtra() {
 
       {!s.sodium && (
         <div className="subpanel">
-          <span style={{ fontWeight: 600 }}>Больше всего FPS даёт мод Sodium</span>
+          <span style={{ fontWeight: 600 }}>{t("Больше всего FPS даёт мод Sodium")}</span>
           <span className="small">
-            Sodium заменяет отрисовку мира — по вики Minecraft, это самый большой прирост FPS. В демонстрации разработчиков на
-            встроенной графике Intel — 74 → 239 FPS (их собственный замер, на других ПК меньше). Ставится на версию «Fabric» в
-            TLauncher; с OptiFine и сборками на Forge не работает. Шейдеры — через мод Iris. UpFPS его не ставит — только советует:
-            качать с официальной страницы.
+            {t("Sodium заменяет отрисовку мира — по вики Minecraft, это самый большой прирост FPS. В демонстрации разработчиков на встроенной графике Intel — 74 → 239 FPS (их собственный замер, на других ПК меньше). Ставится на версию «Fabric» в TLauncher; с OptiFine и сборками на Forge не работает. Шейдеры — через мод Iris. UpFPS его не ставит — только советует: качать с официальной страницы.")}
           </span>
           <div>
             <button className="btn ghost" onClick={() => openUrl(SODIUM_URL)}>
-              Sodium на Modrinth
+              {t("Sodium на Modrinth")}
             </button>
           </div>
         </div>

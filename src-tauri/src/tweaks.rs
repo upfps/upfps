@@ -13,6 +13,8 @@ use winreg::{HKCU, RegKey};
 
 use crate::gamemode::GameMode;
 use crate::hardware::{self, Gpu};
+use crate::i18n::{tk, tr};
+use crate::trf;
 use crate::winsettings::{
     self as ws, BALANCED, GAME_CONFIG, GAME_DVR, GAMEBAR, HIGH_PERF, ULTIMATE,
 };
@@ -96,7 +98,7 @@ impl TweaksState {
             let _ = std::fs::create_dir_all(dir);
         }
         let json = serde_json::to_string_pretty(s).map_err(|e| e.to_string())?;
-        std::fs::write(&self.file, json).map_err(|e| format!("не удалось сохранить, как было: {e}"))
+        std::fs::write(&self.file, json).map_err(|e| trf!("не удалось сохранить, как было: {e}", e))
     }
 }
 
@@ -204,9 +206,9 @@ fn reg_set(hklm: bool, path: &str, name: &str, v: Option<u32>) -> Result<(), Str
     };
     r.map_err(|e| {
         if e.kind() == std::io::ErrorKind::PermissionDenied {
-            "нужны права администратора — перезапусти UpFPS от имени администратора".to_string()
+            tr("нужны права администратора — перезапусти UpFPS от имени администратора").to_string()
         } else {
-            format!("не удалось записать в реестр: {e}")
+            trf!("не удалось записать в реестр: {e}", e)
         }
     })
 }
@@ -263,12 +265,13 @@ fn refresh_rates() -> Vec<u32> {
     rates
 }
 
+/// rustfmt не трогает `trf!`: иначе он разрывает длинный текст на строки, и проверка переводов его не видит.
 fn set_refresh(hz: u32) -> Result<(), String> {
     use windows_sys::Win32::Graphics::Gdi::{
         CDS_TEST, CDS_UPDATEREGISTRY, ChangeDisplaySettingsExW, DISP_CHANGE_RESTART,
         DISP_CHANGE_SUCCESSFUL, DM_DISPLAYFREQUENCY, DM_PELSHEIGHT, DM_PELSWIDTH,
     };
-    let mut dm = current_mode().ok_or("не удалось узнать режим монитора")?;
+    let mut dm = current_mode().ok_or(tr("не удалось узнать режим монитора"))?;
     dm.dmDisplayFrequency = hz;
     dm.dmFields = DM_PELSWIDTH | DM_PELSHEIGHT | DM_DISPLAYFREQUENCY;
     unsafe {
@@ -276,7 +279,7 @@ fn set_refresh(hz: u32) -> Result<(), String> {
         if ChangeDisplaySettingsExW(no_name, &dm, std::ptr::null_mut(), CDS_TEST, no_param)
             != DISP_CHANGE_SUCCESSFUL
         {
-            return Err(format!("монитор не принимает {hz} Гц при этом разрешении"));
+            return Err(trf!("монитор не принимает {hz} Гц при этом разрешении", hz));
         }
         match ChangeDisplaySettingsExW(
             no_name,
@@ -286,7 +289,7 @@ fn set_refresh(hz: u32) -> Result<(), String> {
             no_param,
         ) {
             DISP_CHANGE_SUCCESSFUL | DISP_CHANGE_RESTART => Ok(()),
-            code => Err(format!("Windows не сменил частоту (код {code})")),
+            code => Err(trf!("Windows не сменил частоту (код {code})", code)),
         }
     }
 }
@@ -345,7 +348,7 @@ fn mouse_set(mut v: [i32; 3]) -> Result<(), String> {
     if ok {
         Ok(())
     } else {
-        Err("Windows не принял настройку мыши".into())
+        Err(tr("Windows не принял настройку мыши").into())
     }
 }
 
@@ -415,7 +418,7 @@ fn keys_set(flags: [u32; 3]) -> Result<(), String> {
         bounce: 0,
     };
     if !spi_get(SPI_GETFILTERKEYS, &mut filter) {
-        return Err("не удалось прочитать настройки клавиатуры".into());
+        return Err(tr("не удалось прочитать настройки клавиатуры").into());
     }
     filter.flags = flags[1];
     if spi_set(SPI_SETSTICKYKEYS, &mut sticky)
@@ -424,7 +427,7 @@ fn keys_set(flags: [u32; 3]) -> Result<(), String> {
     {
         Ok(())
     } else {
-        Err("Windows не принял настройку клавиатуры".into())
+        Err(tr("Windows не принял настройку клавиатуры").into())
     }
 }
 
@@ -467,7 +470,7 @@ fn dx_write(text: Option<&str>) -> Result<(), String> {
             .and_then(|(k, _)| k.set_value(DX_GLOBAL, &t)),
         None => ws::delete_value(DX_PREFS, DX_GLOBAL),
     };
-    r.map_err(|e| format!("не удалось записать в реестр: {e}"))
+    r.map_err(|e| trf!("не удалось записать в реестр: {e}", e))
 }
 
 // ---------- описание настроек ----------
@@ -523,9 +526,10 @@ const IDS: &[&str] = &[
 ];
 
 const GAME_MODE_LOCK: &str =
-    "Сейчас этим управляет игровой режим UpFPS. Выключи его — и можно менять.";
+    tk("Сейчас этим управляет игровой режим UpFPS. Выключи его — и можно менять.");
 
 /// Текущее состояние одной настройки: варианты, что стоит, совет.
+/// Без rustfmt: он разрывает длинные тексты в `tr(…)`/`trf!(…)` на строки, и проверка переводов их не видит.
 fn view(id: &'static str, c: &Ctx) -> Option<TweakView> {
     let mut v = TweakView {
         id,
@@ -551,26 +555,31 @@ fn view(id: &'static str, c: &Ctx) -> Option<TweakView> {
                 return None;
             }
             let (hz, max) = (mode.dmDisplayFrequency, rates[0]);
-            v.title = "Частота обновления монитора";
-            v.what = "Сколько раз в секунду монитор обновляет картинку. Windows часто ставит 60 Гц даже на игровом мониторе — например, после переустановки драйвера.";
-            v.effect = format!(
-                "Самое заметное из всех настроек: при {hz} Гц ты видишь не больше {hz} кадров в секунду, сколько бы FPS ни выдавала игра."
+            v.title = tr("Частота обновления монитора");
+            v.what = tr(
+                "Сколько раз в секунду монитор обновляет картинку. Windows часто ставит 60 Гц даже на игровом мониторе — например, после переустановки драйвера.",
+            );
+            v.effect = trf!(
+                "Самое заметное из всех настроек: при {hz} Гц ты видишь не больше {hz} кадров в секунду, сколько бы FPS ни выдавала игра.",
+                hz
             );
             v.options = rates
                 .iter()
-                .map(|r| opt(&r.to_string(), &format!("{r} Гц")))
+                .map(|r| opt(&r.to_string(), &trf!("{hz} Гц", hz = r)))
                 .collect();
             v.current = Some(hz.to_string());
-            v.current_label = format!("{hz} Гц");
+            v.current_label = trf!("{hz} Гц", hz);
             v.recommended = Some(max.to_string());
             v.reason = if hz >= max {
-                format!(
-                    "Стоит максимум, который монитор умеет при {}×{}.",
-                    mode.dmPelsWidth, mode.dmPelsHeight
+                trf!(
+                    "Стоит максимум, который монитор умеет при {w}×{h}.",
+                    w = mode.dmPelsWidth,
+                    h = mode.dmPelsHeight
                 )
             } else {
-                format!(
-                    "Монитор умеет {max} Гц — включи максимум. Меняется сразу, без перезагрузки."
+                trf!(
+                    "Монитор умеет {max} Гц — включи максимум. Меняется сразу, без перезагрузки.",
+                    max
                 )
             };
         }
@@ -578,27 +587,32 @@ fn view(id: &'static str, c: &Ctx) -> Option<TweakView> {
             let cur = ws::active_scheme();
             let name = cur
                 .and_then(ws::scheme_name)
-                .unwrap_or_else(|| "неизвестная".into());
+                .unwrap_or_else(|| tr("неизвестная").into());
             let lname = name.to_lowercase();
-            v.title = "Схема питания";
-            v.what = "Как Windows управляет частотой процессора: сбрасывать её в простое или держать высокой.";
-            v.effect = "Обычно 0–3% FPS: на «Высокой» процессор не засыпает между кадрами, реже бывают просадки. Расплата — чуть больше тепла и расход энергии в простое.".into();
+            v.title = tr("Схема питания");
+            v.what = tr(
+                "Как Windows управляет частотой процессора: сбрасывать её в простое или держать высокой.",
+            );
+            v.effect = tr("Обычно 0–3% FPS: на «Высокой» процессор не засыпает между кадрами, реже бывают просадки. Расплата — чуть больше тепла и расход энергии в простое.").into();
             v.options = vec![
-                opt("balanced", "Сбалансированная"),
-                opt("high", "Высокая производительность"),
-                opt("ultimate", "Максимальная производительность"),
+                opt("balanced", tr("Сбалансированная")),
+                opt("high", tr("Высокая производительность")),
+                opt("ultimate", tr("Максимальная производительность")),
             ];
             v.current = match cur {
                 Some(g) if g == BALANCED => Some("balanced".into()),
                 Some(g)
                     if g == ULTIMATE
-                        || lname.contains("максимальная")
+                        || lname.contains("максимальная") // i18n: нет
                         || lname.contains("ultimate") =>
                 {
                     Some("ultimate".into())
                 }
                 Some(g) if ws::is_high_perf(g) => Some("high".into()),
-                Some(_) if lname.contains("сбаланс") || lname.contains("balanced") => {
+                Some(_)
+                    if lname.contains("сбаланс") // i18n: нет
+                        || lname.contains("balanced") =>
+                {
                     Some("balanced".into())
                 }
                 _ => None,
@@ -607,65 +621,71 @@ fn view(id: &'static str, c: &Ctx) -> Option<TweakView> {
             let cpu = c.cpu.clone().unwrap_or_default();
             if ws::needs_balanced(&cpu) {
                 v.recommended = Some("balanced".into());
-                v.reason = format!(
-                    "У {cpu} два блока ядер: AMD уводит игру на быстрый блок только на «Сбалансированной» схеме вместе с игровым режимом Windows. «Высокая» здесь может снизить FPS."
+                v.reason = trf!(
+                    "У {cpu} два блока ядер: AMD уводит игру на быстрый блок только на «Сбалансированной» схеме вместе с игровым режимом Windows. «Высокая» здесь может снизить FPS.",
+                    cpu
                 );
             } else if c.laptop {
                 v.recommended = Some("balanced".into());
-                v.reason = "Это ноутбук: «Высокая» постоянно греет его и сажает батарею. Игровой режим UpFPS включает её только на время игры.".into();
+                v.reason = tr("Это ноутбук: «Высокая» постоянно греет его и сажает батарею. Игровой режим UpFPS включает её только на время игры.").into();
             } else {
                 v.recommended = Some("high".into());
-                v.reason = "Настольный ПК: «Высокая» — самый ровный FPS. «Максимальная» почти ничего не добавляет, но тратит больше энергии в простое.".into();
+                v.reason = tr("Настольный ПК: «Высокая» — самый ровный FPS. «Максимальная» почти ничего не добавляет, но тратит больше энергии в простое.").into();
             }
             if c.game_mode_on {
-                v.locked = Some(GAME_MODE_LOCK.into());
+                v.locked = Some(tr(GAME_MODE_LOCK).into());
             }
         }
         "gameMode" => {
             let on = ws::get_dword(GAMEBAR, "AutoGameModeEnabled") != Some(0);
-            v.title = "Игровой режим Windows";
-            v.what = "Встроенный в Windows режим: пока идёт игра, она получает приоритет, а обновления Windows не ставятся.";
-            v.effect =
-                "На FPS почти не влияет, но убирает редкие фризы от фоновых задач и обновлений."
-                    .into();
-            v.options = vec![opt("on", "Включён"), opt("off", "Выключен")];
+            v.title = tr("Игровой режим Windows");
+            v.what = tr(
+                "Встроенный в Windows режим: пока идёт игра, она получает приоритет, а обновления Windows не ставятся.",
+            );
+            v.effect = tr(
+                "На FPS почти не влияет, но убирает редкие фризы от фоновых задач и обновлений.",
+            )
+            .into();
+            v.options = vec![opt("on", tr("Включён")), opt("off", tr("Выключен"))];
             v.current = Some(if on { "on" } else { "off" }.into());
             v.current_label = if on {
-                "Включён"
+                tr("Включён")
             } else {
-                "Выключен"
+                tr("Выключен")
             }
             .into();
             v.recommended = Some("on".into());
-            v.reason = "Microsoft и производители процессоров советуют держать включённым. Раньше были жалобы на заикания, в Windows 10 2004+ и 11 их исправили.".into();
+            v.reason = tr("Microsoft и производители процессоров советуют держать включённым. Раньше были жалобы на заикания, в Windows 10 2004+ и 11 их исправили.").into();
             if c.game_mode_on {
-                v.locked = Some(GAME_MODE_LOCK.into());
+                v.locked = Some(tr(GAME_MODE_LOCK).into());
             }
         }
         "gameDvr" => {
-            v.title = "Фоновая запись Xbox";
-            v.what = "Xbox Game Bar может всё время записывать последние минуты игры, чтобы сохранить момент задним числом.";
-            v.effect = "Пока запись включена, видеокарта и диск постоянно кодируют видео: это несколько процентов FPS и лишние просадки.".into();
-            v.options = vec![opt("off", "Выключена"), opt("on", "Включена")];
+            v.title = tr("Фоновая запись Xbox");
+            v.what = tr(
+                "Xbox Game Bar может всё время записывать последние минуты игры, чтобы сохранить момент задним числом.",
+            );
+            v.effect = tr("Пока запись включена, видеокарта и диск постоянно кодируют видео: это несколько процентов FPS и лишние просадки.").into();
+            v.options = vec![opt("off", tr("Выключена")), opt("on", tr("Включена"))];
             if !c.game_bar {
                 v.current = Some("off".into());
-                v.current_label = "Xbox Game Bar не установлен".into();
+                v.current_label = tr("Xbox Game Bar не установлен").into();
                 v.recommended = Some("off".into());
-                v.reason = "На этом ПК нет Xbox Game Bar — записи нет, менять нечего.".into();
-                v.locked = Some("Нечего выключать: Xbox Game Bar не установлен.".into());
+                v.reason = tr("На этом ПК нет Xbox Game Bar — записи нет, менять нечего.").into();
+                v.locked = Some(tr("Нечего выключать: Xbox Game Bar не установлен.").into());
             } else {
                 let off = ws::dvr_off();
                 v.current = Some(if off { "off" } else { "on" }.into());
                 v.current_label = if off {
-                    "Выключена"
+                    tr("Выключена")
                 } else {
-                    "Включена"
+                    tr("Включена")
                 }
                 .into();
                 v.recommended = Some("off".into());
-                v.reason = "Если нужны клипы, лучше записывать через NVIDIA App или AMD Adrenalin — они нагружают меньше.".into();
+                v.reason = tr("Если нужны клипы, лучше записывать через NVIDIA App или AMD Adrenalin — они нагружают меньше.").into();
                 if c.game_mode_on {
-                    v.locked = Some(GAME_MODE_LOCK.into());
+                    v.locked = Some(tr(GAME_MODE_LOCK).into());
                 }
             }
         }
@@ -675,10 +695,12 @@ fn view(id: &'static str, c: &Ctx) -> Option<TweakView> {
                 return None;
             }
             let mode = hklm_dword(GRAPHICS_DRIVERS, "HwSchMode");
-            v.title = "Аппаратное планирование GPU";
-            v.what = "Видеокарта сама распределяет свою память и очередь задач, без помощи процессора (HAGS).";
-            v.effect = "На FPS почти не влияет (±1–2%). Обязателен для генерации кадров DLSS 3/4 на RTX 40 и 50.".into();
-            v.options = vec![opt("on", "Включено"), opt("off", "Выключено")];
+            v.title = tr("Аппаратное планирование GPU");
+            v.what = tr(
+                "Видеокарта сама распределяет свою память и очередь задач, без помощи процессора (HAGS).",
+            );
+            v.effect = tr("На FPS почти не влияет (±1–2%). Обязателен для генерации кадров DLSS 3/4 на RTX 40 и 50.").into();
+            v.options = vec![opt("on", tr("Включено")), opt("off", tr("Выключено"))];
             v.reboot = true;
             v.current = match mode {
                 Some(2) => Some("on".into()),
@@ -686,21 +708,21 @@ fn view(id: &'static str, c: &Ctx) -> Option<TweakView> {
                 _ => None,
             };
             v.current_label = match mode {
-                Some(2) => "Включено".into(),
-                Some(1) => "Выключено".into(),
-                _ => "Как решил Windows".into(),
+                Some(2) => tr("Включено").into(),
+                Some(1) => tr("Выключено").into(),
+                _ => tr("Как решил Windows").into(),
             };
             let lname = gpu.name.to_lowercase();
             if gpu.vendor == hardware::VENDOR_NVIDIA
                 && (lname.contains("rtx 40") || lname.contains("rtx 50"))
             {
                 v.recommended = Some("on".into());
-                v.reason = format!(
-                    "{} умеет генерацию кадров DLSS — без этой настройки она не включится.",
-                    gpu.name
+                v.reason = trf!(
+                    "{gpu} умеет генерацию кадров DLSS — без этой настройки она не включится.",
+                    gpu = gpu.name
                 );
             } else {
-                v.reason = "Для твоей видеокарты разницы почти нет — оставь как есть. Включай, если в какой-то игре появились заикания с ним или без него, и сравни замером.".into();
+                v.reason = tr("Для твоей видеокарты разницы почти нет — оставь как есть. Включай, если в какой-то игре появились заикания с ним или без него, и сравни замером.").into();
             }
         }
         "windowed" => {
@@ -709,62 +731,73 @@ fn view(id: &'static str, c: &Ctx) -> Option<TweakView> {
             }
             let text = dx_text().unwrap_or_default();
             let cur = dx_get(&text, SWAP_UPGRADE);
-            v.title = "Оптимизация оконных игр";
-            v.what = "Windows 11 переводит старые игры DirectX 10/11 в окне и «без рамки» на современный способ вывода кадров.";
+            v.title = tr("Оптимизация оконных игр");
+            v.what = tr(
+                "Windows 11 переводит старые игры DirectX 10/11 в окне и «без рамки» на современный способ вывода кадров.",
+            );
             v.effect =
-                "Ниже задержка и ровнее кадры в оконном режиме — почти как в полноэкранном.".into();
-            v.options = vec![opt("on", "Включена"), opt("off", "Выключена")];
+                tr("Ниже задержка и ровнее кадры в оконном режиме — почти как в полноэкранном.")
+                    .into();
+            v.options = vec![opt("on", tr("Включена")), opt("off", tr("Выключена"))];
             v.current = match cur.as_deref() {
                 Some("1") => Some("on".into()),
                 Some("0") => Some("off".into()),
                 _ => None,
             };
             v.current_label = match cur.as_deref() {
-                Some("1") => "Включена".into(),
-                Some("0") => "Выключена".into(),
-                _ => "Как решил Windows".into(),
+                Some("1") => tr("Включена").into(),
+                Some("0") => tr("Выключена").into(),
+                _ => tr("Как решил Windows").into(),
             };
             v.recommended = Some("on".into());
             v.reason =
-                "Полезно всем, кто играет в окне без рамки. На полноэкранные игры не влияет."
+                tr("Полезно всем, кто играет в окне без рамки. На полноэкранные игры не влияет.")
                     .into();
         }
         "mouseAccel" => {
             let m = mouse_get()?;
             let on = m[2] != 0;
-            v.title = "Ускорение мыши";
-            v.what = "«Повышенная точность установки указателя»: чем быстрее движешь мышь, тем дальше уезжает курсор.";
-            v.effect = "На FPS не влияет. Без ускорения одно и то же движение всегда поворачивает прицел на один угол — проще набить руку.".into();
-            v.options = vec![opt("off", "Выключено"), opt("on", "Включено")];
+            v.title = tr("Ускорение мыши");
+            v.what = tr(
+                "«Повышенная точность установки указателя»: чем быстрее движешь мышь, тем дальше уезжает курсор.",
+            );
+            v.effect = tr("На FPS не влияет. Без ускорения одно и то же движение всегда поворачивает прицел на один угол — проще набить руку.").into();
+            v.options = vec![opt("off", tr("Выключено")), opt("on", tr("Включено"))];
             v.current = Some(if on { "on" } else { "off" }.into());
             v.current_label = if on {
-                "Включено"
+                tr("Включено")
             } else {
-                "Выключено"
+                tr("Выключено")
             }
             .into();
             v.recommended = Some("off".into());
-            v.reason = "Так играют почти все профи. CS2 и Valorant читают мышь напрямую — там это не влияет, но влияет на рабочий стол и игры без «прямого ввода».".into();
+            v.reason = tr("Так играют почти все профи. CS2 и Valorant читают мышь напрямую — там это не влияет, но влияет на рабочий стол и игры без «прямого ввода».").into();
         }
         "accessKeys" => {
             let f = keys_get()?;
             let active = f.iter().filter(|x| *x & HOTKEY_ACTIVE != 0).count();
-            v.title = "Залипание клавиш по Shift";
-            v.what = "Пять нажатий Shift или долгое удержание правого Shift (и NumLock) открывают окно специальных возможностей.";
-            v.effect = "На FPS не влияет, но такое окно сворачивает игру посреди раунда.".into();
-            v.options = vec![opt("off", "Окна не появляются"), opt("on", "Как в Windows")];
+            v.title = tr("Залипание клавиш по Shift");
+            v.what = tr(
+                "Пять нажатий Shift или долгое удержание правого Shift (и NumLock) открывают окно специальных возможностей.",
+            );
+            v.effect =
+                tr("На FPS не влияет, но такое окно сворачивает игру посреди раунда.").into();
+            v.options = vec![
+                opt("off", tr("Окна не появляются")),
+                opt("on", tr("Как в Windows")),
+            ];
             v.current = match active {
                 0 => Some("off".into()),
                 3 => Some("on".into()),
                 _ => None,
             };
             v.current_label = match active {
-                0 => "Окна не появляются".into(),
-                3 => "Как в Windows".into(),
-                _ => "Частично выключено".into(),
+                0 => tr("Окна не появляются").into(),
+                3 => tr("Как в Windows").into(),
+                _ => tr("Частично выключено").into(),
             };
             v.recommended = Some("off".into());
-            v.reason = "Сами специальные возможности остаются в Параметрах Windows — выключаем только сочетания клавиш.".into();
+            v.reason = tr("Сами специальные возможности остаются в Параметрах Windows — выключаем только сочетания клавиш.").into();
         }
         _ => return None,
     }
@@ -772,9 +805,10 @@ fn view(id: &'static str, c: &Ctx) -> Option<TweakView> {
     if id == "power" && v.current.is_none() {
         // Своя схема пользователя: что в ней — не знаем, не считаем ошибкой.
         v.ok = true;
-        v.reason = format!(
-            "У тебя своя схема «{}» — UpFPS её не трогает. {}",
-            v.current_label, v.reason
+        v.reason = trf!(
+            "У тебя своя схема «{name}» — UpFPS её не трогает. {reason}",
+            name = v.current_label,
+            reason = v.reason
         );
     }
     Some(v)
@@ -837,7 +871,7 @@ fn restore(saved: &Saved) -> Result<(), String> {
             if ws::parse_guid(scheme).is_some_and(ws::set_scheme) || ws::set_scheme(BALANCED) {
                 Ok(())
             } else {
-                Err("не удалось вернуть схему питания".into())
+                Err(tr("не удалось вернуть схему питания").into())
             }
         }
         Saved::Reg { values } => values
@@ -853,9 +887,9 @@ fn apply(id: &str, option: &str, st: &mut Stored) -> Result<(), String> {
     let on = option == "on";
     match (id, option) {
         ("refresh", hz) => {
-            let hz: u32 = hz.parse().map_err(|_| "неизвестная частота")?;
+            let hz: u32 = hz.parse().map_err(|_| tr("неизвестная частота"))?;
             if !refresh_rates().contains(&hz) {
-                return Err(format!("монитор не умеет {hz} Гц при этом разрешении"));
+                return Err(trf!("монитор не умеет {hz} Гц при этом разрешении", hz));
             }
             set_refresh(hz)
         }
@@ -863,7 +897,7 @@ fn apply(id: &str, option: &str, st: &mut Stored) -> Result<(), String> {
             if ws::set_scheme(BALANCED) {
                 Ok(())
             } else {
-                Err("не удалось включить «Сбалансированную» схему".into())
+                Err(tr("не удалось включить «Сбалансированную» схему").into())
             }
         }
         ("power", "high") => ws::enable_scheme(HIGH_PERF, &mut st.created_high),
@@ -893,7 +927,7 @@ fn apply(id: &str, option: &str, st: &mut Stored) -> Result<(), String> {
         ("mouseAccel", "on") => mouse_set([6, 10, 1]),
         ("mouseAccel", "off") => mouse_set([0, 0, 0]),
         ("accessKeys", "on" | "off") => {
-            let f = keys_get().ok_or("не удалось прочитать настройки клавиатуры")?;
+            let f = keys_get().ok_or(tr("не удалось прочитать настройки клавиатуры"))?;
             let set = |x: u32| {
                 if on {
                     x | HOTKEY_ACTIVE
@@ -903,7 +937,7 @@ fn apply(id: &str, option: &str, st: &mut Stored) -> Result<(), String> {
             };
             keys_set([set(f[0]), set(f[1]), set(f[2])])
         }
-        _ => Err("неизвестная настройка".into()),
+        _ => Err(tr("неизвестная настройка").into()),
     }
 }
 
@@ -952,22 +986,22 @@ pub fn tweak_set(app: AppHandle, id: String, option: String) -> Result<TweaksSta
     let before = view(
         IDS.iter()
             .find(|i| **i == id)
-            .ok_or("неизвестная настройка")?,
+            .ok_or(tr("неизвестная настройка"))?,
         &c,
     )
-    .ok_or("эта настройка недоступна на этом ПК")?;
+    .ok_or(tr("эта настройка недоступна на этом ПК"))?;
     if let Some(why) = before.locked {
         return Err(why);
     }
     if !before.options.iter().any(|o| o.id == option) {
-        return Err("неизвестный вариант".into());
+        return Err(tr("неизвестный вариант").into());
     }
     let state = app.state::<TweaksState>();
     let _guard = state.lock.lock().unwrap_or_else(|e| e.into_inner());
     let mut stored = state.read();
     // Как было — только при первом изменении: «Вернуть» возвращает состояние до UpFPS.
     if !stored.originals.contains_key(&id) {
-        let saved = snapshot(&id).ok_or("не удалось прочитать текущее значение")?;
+        let saved = snapshot(&id).ok_or(tr("не удалось прочитать текущее значение"))?;
         stored.originals.insert(
             id.clone(),
             Original {
@@ -1010,7 +1044,7 @@ pub fn tweak_revert(app: AppHandle, id: String) -> Result<TweaksStatus, String> 
         .originals
         .get(&id)
         .cloned()
-        .ok_or("Возвращать нечего: UpFPS эту настройку не менял.")?;
+        .ok_or(tr("Возвращать нечего: UpFPS эту настройку не менял."))?;
     restore(&o.saved)?;
     stored.originals.remove(&id);
     state.write(&stored)?;

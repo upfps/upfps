@@ -19,6 +19,7 @@ use tauri::{AppHandle, Manager};
 use crate::cs2::{self, Impact};
 use crate::fps::{self, Benchmark};
 use crate::hardware::{self, GpuTier, Hardware};
+use crate::i18n::{tr, tr_dyn};
 use crate::processes;
 
 /// Порядок уровней везде одинаковый.
@@ -514,7 +515,8 @@ pub fn preset_now(process_key: &str) -> Option<String> {
     let mut cfg = read_all(g.format, &texts);
     add_facts(g, &mut cfg, vram_mb(&hardware::detect(None)));
     let id = current_preset(g, &cfg)?;
-    g.presets.get(id).map(|p| p.name.clone())
+    // По-русски: пишется в замер (fps.json), экран переводит при выводе — язык могут сменить.
+    g.presets.get(id).map(|p| p.name.to_string())
 }
 
 /// Найденные файлы настроек игры, в порядке из данных.
@@ -723,30 +725,40 @@ pub(crate) fn recommend(
     m: Option<Measured>,
     current: Option<&str>,
 ) -> Recommendation {
-    let gpu = gpu.unwrap_or("Видеокарта");
+    let gpu = gpu.unwrap_or(tr("Видеокарта"));
     let base = if tier == GpuTier::Weak {
         "max"
     } else {
         "balanced"
     };
     let mut reasons = vec![match tier {
-        GpuTier::Strong => format!(
-            "{gpu} — мощная видеокарта: «Золотая середина» даст высокий FPS и чистую картинку."
+        GpuTier::Strong => crate::trf!(
+            "{gpu} — мощная видеокарта: «Золотая середина» даст высокий FPS и чистую картинку.",
+            gpu
         ),
-        GpuTier::Mid => {
-            format!("{gpu} — видеокарта среднего уровня: «Золотая середина» — лучший баланс.")
+        GpuTier::Mid => crate::trf!(
+            "{gpu} — видеокарта среднего уровня: «Золотая середина» — лучший баланс.",
+            gpu
+        ),
+        GpuTier::Weak => crate::trf!(
+            "{gpu} — для {game} слабовата: сначала нужен FPS.",
+            gpu,
+            game
+        ),
+        GpuTier::Unknown => {
+            crate::trf!(
+                "{gpu} — модель не удалось оценить, начинаем с середины.",
+                gpu
+            )
         }
-        GpuTier::Weak => format!("{gpu} — для {game} слабовата: сначала нужен FPS."),
-        GpuTier::Unknown => format!("{gpu} — модель не удалось оценить, начинаем с середины."),
     }];
     let target = hz.unwrap_or(144) as f64;
-    let hz_text = hz
-        .map(|h| format!("{h} Гц"))
-        .unwrap_or_else(|| "144 Гц".into());
+    let hz_text = crate::trf!("{hz} Гц", hz = hz.unwrap_or(144));
 
     let Some(m) = m else {
-        reasons.push(format!(
-            "Чтобы подобрать точнее, сделай замер FPS в {game} с текущими настройками: по нему видно, упирается ли игра в видеокарту."
+        reasons.push(crate::trf!(
+            "Чтобы подобрать точнее, сделай замер FPS в {game} с текущими настройками: по нему видно, упирается ли игра в видеокарту.",
+            game
         ));
         return Recommendation {
             preset: base,
@@ -754,35 +766,42 @@ pub(crate) fn recommend(
         };
     };
     let low_ok = m.low1 >= target;
+    let low = format!("{:.0}", m.low1);
     let preset = match m.gpu_share {
         Some(s) if s >= 0.85 => {
             if low_ok {
-                reasons.push(format!(
-                    "По замеру видеокарта загружена на {}%, но запас есть: 1% low — {:.0} FPS при мониторе {hz_text}.",
-                    pct(s),
-                    m.low1
+                reasons.push(crate::trf!(
+                    "По замеру видеокарта загружена на {pct}%, но запас есть: 1% low — {low} FPS при мониторе {hz_text}.",
+                    pct = pct(s),
+                    low,
+                    hz_text
                 ));
                 base
             } else {
                 let from = current.unwrap_or(base);
-                reasons.push(format!(
-                    "По замеру видеокарта загружена на {}%, а 1% low — {:.0} FPS, ниже частоты монитора ({hz_text}). Графику нужно облегчить.",
-                    pct(s),
-                    m.low1
+                reasons.push(crate::trf!(
+                    "По замеру видеокарта загружена на {pct}%, а 1% low — {low} FPS, ниже частоты монитора ({hz_text}). Графику нужно облегчить.",
+                    pct = pct(s),
+                    low,
+                    hz_text
                 ));
                 if from == "max" {
-                    reasons.push(format!("Это уже минимум: дальше FPS поднимет только меньшее разрешение{low_res_hint}."));
+                    reasons.push(crate::trf!(
+                        "Это уже минимум: дальше FPS поднимет только меньшее разрешение{low_res_hint}.",
+                        low_res_hint
+                    ));
                 }
                 lighter(from)
             }
         }
         Some(s) if s < 0.7 => {
-            reasons.push(format!(
-                "По замеру видеокарта загружена только на {}%: FPS упирается в процессор, а не в графику. Настройки графики почти не изменят FPS.",
-                pct(s)
+            reasons.push(crate::trf!(
+                "По замеру видеокарта загружена только на {pct}%: FPS упирается в процессор, а не в графику. Настройки графики почти не изменят FPS.",
+                pct = pct(s)
             ));
             if tier == GpuTier::Strong && m.low1 >= target * 1.5 {
-                reasons.push("Если хочется красивее, «Качество» почти не отнимет кадров.".into());
+                reasons
+                    .push(tr("Если хочется красивее, «Качество» почти не отнимет кадров.").into());
             }
             if base == "max" && low_ok {
                 "balanced"
@@ -792,15 +811,17 @@ pub(crate) fn recommend(
         }
         _ => {
             if low_ok {
-                reasons.push(format!(
-                    "По замеру 1% low — {:.0} FPS при мониторе {hz_text}: запас есть.",
-                    m.low1
+                reasons.push(crate::trf!(
+                    "По замеру 1% low — {low} FPS при мониторе {hz_text}: запас есть.",
+                    low,
+                    hz_text
                 ));
                 base
             } else {
-                reasons.push(format!(
-                    "По замеру 1% low — {:.0} FPS, ниже частоты монитора ({hz_text}): графику стоит облегчить.",
-                    m.low1
+                reasons.push(crate::trf!(
+                    "По замеру 1% low — {low} FPS, ниже частоты монитора ({hz_text}): графику стоит облегчить.",
+                    low,
+                    hz_text
                 ));
                 lighter(current.unwrap_or(base))
             }
@@ -874,7 +895,7 @@ pub struct GameView {
     backup: Option<BackupInfo>,
     bench: Option<Benchmark>,
     bench_fresh: bool,
-    notes: &'static [String],
+    notes: Vec<&'static str>,
 }
 
 #[derive(Serialize)]
@@ -888,11 +909,14 @@ fn version_problem(g: &GameDef, cfg: &HashMap<String, String>) -> Option<String>
     let want = g.version.as_deref()?;
     match cfg.get("version") {
         Some(v) if v == want => None,
-        Some(v) => Some(format!(
-            "Файл настроек другой версии ({v}, а мы сверяли {want}) — менять не будем, чтобы ничего не сломать."
+        Some(v) => Some(crate::trf!(
+            "Файл настроек другой версии ({v}, а мы сверяли {want}) — менять не будем, чтобы ничего не сломать.",
+            v,
+            want
         )),
         None => Some(
-            "В файле настроек нет номера версии — менять не будем, чтобы ничего не сломать.".into(),
+            tr("В файле настроек нет номера версии — менять не будем, чтобы ничего не сломать.")
+                .into(),
         ),
     }
 }
@@ -913,10 +937,10 @@ fn view(app: &AppHandle, g: &'static GameDef, hw: &Hardware, running: bool) -> G
         .filter(|s| found && present(s, &cfg))
         .map(|s| SettingView {
             id: &s.id,
-            title: &s.title,
+            title: tr(&s.title),
             impact: s.impact,
-            note: &s.note,
-            current: current_option(s, &cfg).map(|i| s.options[i].label.as_str()),
+            note: tr(&s.note),
+            current: current_option(s, &cfg).map(|i| tr(&s.options[i].label)),
             current_raw: s.options[0]
                 .values
                 .keys()
@@ -929,7 +953,7 @@ fn view(app: &AppHandle, g: &'static GameDef, hw: &Hardware, running: bool) -> G
                 .join(" / "),
             presets: PRESET_IDS
                 .iter()
-                .map(|p| preset_option(g, p, s, &cfg).map(|o| o.label.as_str()))
+                .map(|p| preset_option(g, p, s, &cfg).map(|o| tr(&o.label)))
                 .collect(),
         })
         .collect();
@@ -950,8 +974,8 @@ fn view(app: &AppHandle, g: &'static GameDef, hw: &Hardware, running: bool) -> G
     let recommendation = (found && problem.is_none()).then(|| {
         let gpu = hw.gpu.as_ref();
         recommend(
-            &g.name,
-            " в настройках игры",
+            tr(&g.name),
+            tr(" в настройках игры"),
             gpu.map(|g| g.tier).unwrap_or(GpuTier::Unknown),
             gpu.map(|g| g.name.as_str()),
             hw.display.as_ref().map(|d| d.hz),
@@ -962,7 +986,7 @@ fn view(app: &AppHandle, g: &'static GameDef, hw: &Hardware, running: bool) -> G
 
     GameView {
         key: &g.key,
-        name: &g.name,
+        name: tr(&g.name),
         found,
         files: files
             .iter()
@@ -976,8 +1000,8 @@ fn view(app: &AppHandle, g: &'static GameDef, hw: &Hardware, running: bool) -> G
             .filter_map(|id| {
                 g.presets.get(id).map(|p| PresetView {
                     id,
-                    name: &p.name,
-                    about: &p.about,
+                    name: tr(&p.name),
+                    about: tr(&p.about),
                 })
             })
             .collect(),
@@ -986,7 +1010,7 @@ fn view(app: &AppHandle, g: &'static GameDef, hw: &Hardware, running: bool) -> G
         backup: read_backup(app, &g.key),
         bench,
         bench_fresh,
-        notes: &g.notes,
+        notes: g.notes.iter().map(|n| tr(n)).collect(),
     }
 }
 
@@ -1015,9 +1039,9 @@ pub fn status(app: &AppHandle) -> GamesStatus {
 }
 
 fn close_first(g: &GameDef) -> String {
-    format!(
-        "Сначала закрой {}: при выходе игра перезапишет файл своими настройками.",
-        g.name
+    crate::trf!(
+        "Сначала закрой {game}: при выходе игра перезапишет файл своими настройками.",
+        game = tr_dyn(&g.name)
     )
 }
 
@@ -1036,24 +1060,25 @@ pub fn games_status(app: AppHandle) -> GamesStatus {
 
 #[tauri::command]
 pub fn game_apply(app: AppHandle, key: String, preset: String) -> Result<GamesStatus, String> {
-    let g = game(&key).ok_or("неизвестная игра")?;
+    let g = game(&key).ok_or(tr("неизвестная игра"))?;
     if !PRESET_IDS.contains(&preset.as_str()) || !g.presets.contains_key(&preset) {
-        return Err("неизвестный уровень настроек".into());
+        return Err(tr("неизвестный уровень настроек").into());
     }
     if is_running(&app, g) {
         return Err(close_first(g));
     }
     let files = locate(g);
     if files.is_empty() {
-        return Err(format!(
-            "Не нашёл файл настроек {}. Запусти игру хотя бы раз, зайди в настройки графики и закрой её — файл появится.",
-            g.name
+        return Err(crate::trf!(
+            "Не нашёл файл настроек {game}. Запусти игру хотя бы раз, зайди в настройки графики и закрой её — файл появится.",
+            game = tr(&g.name)
         ));
     }
     let texts: Vec<String> = files
         .iter()
         .map(|p| {
-            std::fs::read_to_string(p).map_err(|e| format!("не удалось прочитать настройки: {e}"))
+            std::fs::read_to_string(p)
+                .map_err(|e| crate::trf!("не удалось прочитать настройки: {e}", e))
         })
         .collect::<Result<_, _>>()?;
     let mut cfg = read_all(g.format, &texts);
@@ -1066,7 +1091,7 @@ pub fn game_apply(app: AppHandle, key: String, preset: String) -> Result<GamesSt
     // Файл появился позже (новая сборка Minecraft) — докладываем его копию к прежним.
     if let Some(mut info) = read_backup(&app, &g.key) {
         let dir = backup_dir(&app, &g.key);
-        let fail = |e: std::io::Error| format!("не удалось сохранить копию: {e}");
+        let fail = |e: std::io::Error| crate::trf!("не удалось сохранить копию: {e}", e);
         let mut added = false;
         for (p, t) in files.iter().zip(&texts) {
             let p = p.to_string_lossy().into_owned();
@@ -1086,7 +1111,7 @@ pub fn game_apply(app: AppHandle, key: String, preset: String) -> Result<GamesSt
     }
     if read_backup(&app, &g.key).is_none() {
         let dir = backup_dir(&app, &g.key);
-        let fail = |e: std::io::Error| format!("не удалось сохранить копию: {e}");
+        let fail = |e: std::io::Error| crate::trf!("не удалось сохранить копию: {e}", e);
         std::fs::create_dir_all(&dir).map_err(fail)?;
         for (i, t) in texts.iter().enumerate() {
             std::fs::write(dir.join(format!("{i}.bak")), t).map_err(fail)?;
@@ -1117,16 +1142,20 @@ pub fn game_apply(app: AppHandle, key: String, preset: String) -> Result<GamesSt
 
 #[tauri::command]
 pub fn game_revert(app: AppHandle, key: String) -> Result<GamesStatus, String> {
-    let g = game(&key).ok_or("неизвестная игра")?;
-    let info = read_backup(&app, &g.key)
-        .ok_or_else(|| format!("Возвращать нечего: UpFPS настройки {} не менял.", g.name))?;
+    let g = game(&key).ok_or(tr("неизвестная игра"))?;
+    let info = read_backup(&app, &g.key).ok_or_else(|| {
+        crate::trf!(
+            "Возвращать нечего: UpFPS настройки {game} не менял.",
+            game = tr(&g.name)
+        )
+    })?;
     if is_running(&app, g) {
         return Err(close_first(g));
     }
     let dir = backup_dir(&app, &g.key);
     for (i, path) in info.files.iter().enumerate() {
         let text = std::fs::read_to_string(dir.join(format!("{i}.bak")))
-            .map_err(|e| format!("копия настроек не читается: {e}"))?;
+            .map_err(|e| crate::trf!("копия настроек не читается: {e}", e))?;
         cs2::write_file(Path::new(path), &text)?;
     }
     let _ = std::fs::remove_dir_all(&dir);

@@ -1,4 +1,6 @@
 // Тексты и ссылки, которые меняются без правки компонентов.
+// Подписи — через tk(): переводятся при выводе, t(значение).
+import { tk } from "./i18n";
 
 /** Наш VPN — FANTOMAS VPN (название — латиницей, как на сайте и в боте). */
 export const VPN_NAME = "FANTOMAS";
@@ -32,12 +34,12 @@ export const VPN_CHANNEL = "@fantomasvpn";
  * если поменялись там — поправить здесь.
  */
 export const VPN_PLANS = [
-  { tag: "Для себя", name: "Персональный", rub: 129, stars: 79, devices: "2 устройства", traffic: "100 ГБ" },
-  { tag: "Больше возможностей", name: "Комфорт", rub: 199, stars: 119, devices: "3 устройства", traffic: "200 ГБ" },
-  { tag: "Для близких", name: "Семейный", rub: 319, stars: 199, devices: "Без лимита устройств", traffic: "300 ГБ" },
-  { tag: "Для команды", name: "Бизнес", rub: 579, stars: 349, devices: "Без лимита устройств", traffic: "500 ГБ" },
+  { tag: tk("Для себя"), name: tk("Персональный"), rub: 129, stars: 79, devices: tk("2 устройства"), traffic: tk("100 ГБ") },
+  { tag: tk("Больше возможностей"), name: tk("Комфорт"), rub: 199, stars: 119, devices: tk("3 устройства"), traffic: tk("200 ГБ") },
+  { tag: tk("Для близких"), name: tk("Семейный"), rub: 319, stars: 199, devices: tk("Без лимита устройств"), traffic: tk("300 ГБ") },
+  { tag: tk("Для команды"), name: tk("Бизнес"), rub: 579, stars: 349, devices: tk("Без лимита устройств"), traffic: tk("500 ГБ") },
 ];
-export const VPN_TRIAL = "3 дня и 15 ГБ бесплатно";
+export const VPN_TRIAL = tk("3 дня и 15 ГБ бесплатно");
 
 /** Telegram-бот самой UpFPS (не VPN). */
 export const TELEGRAM_BOT = "@uupfps_bot";

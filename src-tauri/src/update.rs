@@ -50,12 +50,14 @@ pub async fn update_install(app: AppHandle) -> Result<(), String> {
         .check()
         .await
         .map_err(|e| e.to_string())?
-        .ok_or("Новая версия уже не найдена — попробуй позже.")?;
+        .ok_or(crate::i18n::tr(
+            "Новая версия уже не найдена — попробуй позже.",
+        ))?;
     let bytes = update
         .download(|_, _| {}, || {})
         .await
-        .map_err(|e| format!("Не удалось скачать обновление: {e}"))?;
+        .map_err(|e| crate::trf!("Не удалось скачать обновление: {e}", e))?;
     update
         .install(bytes)
-        .map_err(|e| format!("Не удалось запустить установку: {e}"))
+        .map_err(|e| crate::trf!("Не удалось запустить установку: {e}", e))
 }

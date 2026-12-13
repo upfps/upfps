@@ -11,6 +11,7 @@ use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager};
 
+use crate::i18n::tr;
 use crate::logitech::{self, Dpi, HidppError, Kind};
 
 /// Заряд меняется медленно: раз в минуту достаточно.
@@ -173,9 +174,17 @@ pub fn short_name(raw: &str) -> String {
 fn guess_kind(name: &str) -> &'static str {
     let n = name.to_lowercase();
     let has = |words: &[&str]| words.iter().any(|w| n.contains(w));
-    if has(&["mouse", "мыш", "mx master", "mx anywhere"]) {
+    if has(&[
+        "mouse",
+        "мыш", // i18n: нет
+        "mx master",
+        "mx anywhere",
+    ]) {
         "mouse"
-    } else if has(&["keyboard", "клав", "keys"]) {
+    } else if has(&[
+        "keyboard", "клав", // i18n: нет
+        "keys",
+    ]) {
         "keyboard"
     } else if has(&[
         "controller",
@@ -184,13 +193,13 @@ fn guess_kind(name: &str) -> &'static str {
         "dualsense",
         "dualshock",
         "joy-con",
-        "геймпад",
+        "геймпад", // i18n: нет
     ]) {
         "gamepad"
     } else if has(&[
         "headset",
         "headphone",
-        "наушник",
+        "наушник", // i18n: нет
         "buds",
         "airpods",
         "earbuds",
@@ -466,10 +475,10 @@ pub fn start(app: AppHandle) {
 fn hidpp_text(e: HidppError) -> String {
     match e {
         HidppError::Unreachable | HidppError::Timeout => {
-            "Мышь не на связи — пошевели её и попробуй ещё раз".into()
+            tr("Мышь не на связи — пошевели её и попробуй ещё раз").into()
         }
-        HidppError::Io => "Нет связи с приёмником мыши — переподключи его".into(),
-        HidppError::Device(c) => format!("Мышь не приняла настройку (код {c})"),
+        HidppError::Io => tr("Нет связи с приёмником мыши — переподключи его").into(),
+        HidppError::Device(c) => crate::trf!("Мышь не приняла настройку (код {c})", c),
     }
 }
 
@@ -486,17 +495,17 @@ fn with_mouse<T>(
     id: &str,
     f: impl FnOnce(&logitech::Channel, u8) -> Result<T, HidppError>,
 ) -> Result<T, String> {
-    let (pid, idx) = parse_id(id).ok_or("Это не мышь Logitech")?;
+    let (pid, idx) = parse_id(id).ok_or(tr("Это не мышь Logitech"))?;
     let mut hid = st.hid.lock().unwrap();
     if hid.is_none() {
         *hid = hidapi::HidApi::new().ok();
     }
-    let api = hid.as_mut().ok_or("Нет доступа к USB-устройствам")?;
+    let api = hid.as_mut().ok_or(tr("Нет доступа к USB-устройствам"))?;
     let _ = api.refresh_devices();
     let ch = logitech::channels(api)
         .into_iter()
         .find(|c| c.product_id == pid)
-        .ok_or("Приёмник мыши не найден — он подключён?")?;
+        .ok_or(tr("Приёмник мыши не найден — он подключён?"))?;
     f(&ch, idx).map_err(hidpp_text)
 }
 
@@ -506,17 +515,17 @@ fn find_mouse(st: &DevicesState, id: &str) -> Result<(String, MouseView), String
         .devices
         .iter()
         .find(|d| d.id == id)
-        .ok_or("Мышь не найдена")?;
+        .ok_or(tr("Мышь не найдена"))?;
     let m = d
         .mouse
         .clone()
-        .ok_or("У этого устройства нет настроек мыши")?;
+        .ok_or(tr("У этого устройства нет настроек мыши"))?;
     Ok((d.name.clone(), m))
 }
 
 fn ghub_guard() -> Result<(), String> {
     if vendor_apps().iter().any(|a| a.name == GHUB) {
-        return Err("Сейчас мышью управляет Logitech G HUB — он вернёт свои настройки. Закрой G HUB (значок в трее → Quit) или настрой мышь в нём.".into());
+        return Err(tr("Сейчас мышью управляет Logitech G HUB — он вернёт свои настройки. Закрой G HUB (значок в трее → Quit) или настрой мышь в нём.").into());
     }
     Ok(())
 }
@@ -532,13 +541,13 @@ fn set_mouse(
     let (name, cur) = find_mouse(&st, id)?;
     let dpi = match (dpi, &cur.dpi) {
         (Some(want), Some(d)) => Some(d.snap(want)),
-        (Some(_), None) => return Err("Эта мышь не даёт менять DPI".into()),
+        (Some(_), None) => return Err(tr("Эта мышь не даёт менять DPI").into()),
         _ => None,
     };
     if let Some(r) = rate_ms
         && !cur.rates_ms.contains(&r)
     {
-        return Err("Такую частоту опроса мышь не поддерживает".into());
+        return Err(tr("Такую частоту опроса мышь не поддерживает").into());
     }
     with_mouse(&st, id, |ch, idx| {
         if let Some(d) = dpi {

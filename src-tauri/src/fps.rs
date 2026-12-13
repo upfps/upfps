@@ -25,6 +25,7 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::gamemode::GameMode;
+use crate::i18n::tr;
 use crate::winutil;
 
 /// Имя сессии журнала событий: своё, чтобы не мешать другим копиям PresentMon.
@@ -211,7 +212,7 @@ impl PresentMon {
             .stderr(Stdio::piped())
             .creation_flags(winutil::CREATE_NO_WINDOW)
             .spawn()
-            .map_err(|e| format!("не удалось запустить PresentMon: {e}"))?;
+            .map_err(|e| crate::trf!("не удалось запустить PresentMon: {e}", e))?;
         Ok(Self(child))
     }
 }
@@ -238,13 +239,16 @@ fn presentmon_error(text: &str, code: Option<i32>) -> String {
     let text = text.trim();
     let lower = text.to_lowercase();
     if lower.contains("access") || lower.contains("elevat") || lower.contains("administrator") {
-        return "PresentMon не получил доступ к журналу событий Windows — нужны права администратора".into();
+        return tr(
+            "PresentMon не получил доступ к журналу событий Windows — нужны права администратора",
+        )
+        .into();
     }
     match text.lines().rev().map(str::trim).find(|l| !l.is_empty()) {
         Some(line) => format!("PresentMon: {line}"),
-        None => format!(
-            "PresentMon завершился раньше времени (код {})",
-            code.unwrap_or(-1)
+        None => crate::trf!(
+            "PresentMon завершился раньше времени (код {code})",
+            code = code.unwrap_or(-1)
         ),
     }
 }
@@ -460,9 +464,9 @@ fn summarize(f: &Frames, spans: &[(i64, i64)], settle: i64, freq: i64) -> Result
         && picked.iter().filter(|fr| fr.gpu >= 0.0).count() * 2 >= picked.len())
     .then(|| (gpu_ms / gpu_frame_ms).clamp(0.0, 1.0));
     if ms.len() < MIN_FRAMES {
-        return Err(format!(
-            "Слишком мало кадров ({}) — игра точно была на экране?",
-            ms.len()
+        return Err(crate::trf!(
+            "Слишком мало кадров ({n}) — игра точно была на экране?",
+            n = ms.len()
         ));
     }
     let total_ms: f64 = ms.iter().sum();
@@ -510,12 +514,12 @@ fn measure(
     )?;
     let frames = Arc::new(Mutex::new(Frames::default()));
     let reader = {
-        let out = pm.0.stdout.take().ok_or("нет вывода PresentMon")?;
+        let out = pm.0.stdout.take().ok_or(tr("нет вывода PresentMon"))?;
         let f = frames.clone();
         thread::spawn(move || read_frames(out, f))
     };
     let errors = {
-        let mut err = pm.0.stderr.take().ok_or("нет вывода PresentMon")?;
+        let mut err = pm.0.stderr.take().ok_or(tr("нет вывода PresentMon"))?;
         thread::spawn(move || {
             let mut s = String::new();
             let _ = err.read_to_string(&mut s);
@@ -540,10 +544,10 @@ fn measure(
         }
         let gm = app.state::<GameMode>();
         if gm.running_game().map(|g| g.0).as_deref() != Some(key) {
-            return Err(format!("{name}: игра закрылась до конца замера"));
+            return Err(crate::trf!("{name}: игра закрылась до конца замера", name));
         }
         if gm.is_active() != game_mode || gm.is_busy() {
-            return Err("Во время замера переключился игровой режим — такой замер не сравнить. Запусти заново.".into());
+            return Err(tr("Во время замера переключился игровой режим — такой замер не сравнить. Запусти заново.").into());
         }
 
         let now = winutil::qpc_now();
@@ -562,7 +566,7 @@ fn measure(
             (f.live_fps(freq), f.bad_format)
         };
         if bad {
-            return Err("PresentMon выдал данные в незнакомом формате".into());
+            return Err(tr("PresentMon выдал данные в незнакомом формате").into());
         }
         let recording = open.is_some() || !spans.is_empty();
         if recording && !beeped {
@@ -570,8 +574,9 @@ fn measure(
             beeped = true;
         }
         if done >= NO_FRAMES_SECS && fps.is_none() {
-            return Err(format!(
-                "PresentMon не видит кадров {name}. Игра точно на экране?"
+            return Err(crate::trf!(
+                "PresentMon не видит кадров {name}. Игра точно на экране?",
+                name
             ));
         }
 
@@ -637,17 +642,21 @@ pub fn fps_status(app: AppHandle) -> FpsStatus {
 
 #[tauri::command]
 pub fn fps_start(app: AppHandle, seconds: u32) -> Result<FpsStatus, String> {
-    let exe_path = presentmon()
-        .ok_or("Не найден PresentMon (presentmon.exe рядом с программой) — переустанови UpFPS")?;
+    let exe_path = presentmon().ok_or(tr(
+        "Не найден PresentMon (presentmon.exe рядом с программой) — переустанови UpFPS",
+    ))?;
     if !winutil::is_elevated() {
-        return Err(
-            "Для замера нужны права администратора — запусти UpFPS от имени администратора".into(),
-        );
+        return Err(tr(
+            "Для замера нужны права администратора — запусти UpFPS от имени администратора",
+        )
+        .into());
     }
     let gm = app.state::<GameMode>();
-    let (key, name) = gm.running_game().ok_or("Сначала запусти игру из списка")?;
+    let (key, name) = gm
+        .running_game()
+        .ok_or(tr("Сначала запусти игру из списка"))?;
     if gm.is_busy() {
-        return Err("Игровой режим сейчас переключается — подожди пару секунд".into());
+        return Err(tr("Игровой режим сейчас переключается — подожди пару секунд").into());
     }
     let game_mode = gm.is_active();
     let total = seconds.clamp(10, 600);
@@ -656,7 +665,7 @@ pub fn fps_start(app: AppHandle, seconds: u32) -> Result<FpsStatus, String> {
         let st = app.state::<FpsState>();
         let mut i = st.inner.lock().unwrap();
         if i.run.is_some() {
-            return Err("Замер уже идёт".into());
+            return Err(tr("Замер уже идёт").into());
         }
         i.error = None;
         i.cancel = Some(cancel.clone());
@@ -809,10 +818,10 @@ pub fn fps_card_copy(
     };
     const CF_DIB: u32 = 8;
     let tauri::ipc::InvokeBody::Raw(png) = request.body() else {
-        return Err("нет картинки".into());
+        return Err(tr("нет картинки").into());
     };
-    let img =
-        tauri::image::Image::from_bytes(png).map_err(|e| format!("картинка не читается: {e}"))?;
+    let img = tauri::image::Image::from_bytes(png)
+        .map_err(|e| crate::trf!("картинка не читается: {e}", e))?;
     let dib = dib24(img.rgba(), img.width(), img.height());
     let png_name: Vec<u16> = "PNG".encode_utf16().chain([0]).collect();
     let hwnd = window
@@ -833,7 +842,7 @@ pub fn fps_card_copy(
             std::thread::sleep(std::time::Duration::from_millis(30));
         }
         if !opened {
-            return Err("буфер обмена занят другой программой — попробуй ещё раз".into());
+            return Err(tr("буфер обмена занят другой программой — попробуй ещё раз").into());
         }
         EmptyClipboard();
         let mut ok = true;
@@ -863,7 +872,7 @@ pub fn fps_card_copy(
         if ok {
             Ok(())
         } else {
-            Err("не удалось положить картинку в буфер обмена".into())
+            Err(tr("не удалось положить картинку в буфер обмена").into())
         }
     }
 }
@@ -872,10 +881,10 @@ pub fn fps_card_copy(
 #[tauri::command]
 pub fn fps_card_save(request: tauri::ipc::Request<'_>) -> Result<String, String> {
     let tauri::ipc::InvokeBody::Raw(png) = request.body() else {
-        return Err("нет картинки".into());
+        return Err(tr("нет картинки").into());
     };
     if !png.starts_with(b"\x89PNG") {
-        return Err("это не PNG".into());
+        return Err(tr("это не PNG").into());
     }
     let name = request
         .headers()
@@ -884,11 +893,11 @@ pub fn fps_card_save(request: tauri::ipc::Request<'_>) -> Result<String, String>
         .map_or_else(|| "UpFPS.png".to_string(), safe_name);
     let dir = crate::games::pictures()
         .or_else(|| std::env::var_os("USERPROFILE").map(|p| PathBuf::from(p).join("Pictures")))
-        .ok_or("не нашёл папку «Изображения»")?
+        .ok_or(tr("не нашёл папку «Изображения»"))?
         .join("UpFPS");
-    std::fs::create_dir_all(&dir).map_err(|e| format!("не удалось создать папку: {e}"))?;
+    std::fs::create_dir_all(&dir).map_err(|e| crate::trf!("не удалось создать папку: {e}", e))?;
     let path = dir.join(name);
-    std::fs::write(&path, png).map_err(|e| format!("не удалось сохранить: {e}"))?;
+    std::fs::write(&path, png).map_err(|e| crate::trf!("не удалось сохранить: {e}", e))?;
     Ok(path.to_string_lossy().into_owned())
 }
 

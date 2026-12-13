@@ -19,6 +19,7 @@ use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager};
 
+use crate::i18n::tr;
 use crate::winutil;
 
 /// Версия протокола OpenRGB SDK, которую понимаем (сервер 1.1 умеет 6 и подстраивается).
@@ -104,7 +105,7 @@ impl<'a> Rd<'a> {
         let s = self
             .b
             .get(self.i..self.i + n)
-            .ok_or("OpenRGB прислал неполные данные об устройстве")?;
+            .ok_or(tr("OpenRGB прислал неполные данные об устройстве"))?;
         self.i += n;
         Ok(s)
     }
@@ -451,7 +452,7 @@ impl Client {
             match TcpStream::connect(("127.0.0.1", port)) {
                 Ok(s) => break s,
                 Err(_) if Instant::now() < until => std::thread::sleep(Duration::from_millis(200)),
-                Err(_) => return Err("OpenRGB не запустился".into()),
+                Err(_) => return Err(tr("OpenRGB не запустился").into()),
             }
         };
         let _ = s.set_read_timeout(Some(Duration::from_secs(5)));
@@ -461,7 +462,7 @@ impl Client {
         c.send(0, REQ_PROTOCOL, &PROTOCOL.to_le_bytes())?;
         let server = c.recv(REQ_PROTOCOL)?;
         if server.len() < 4 || u32::from_le_bytes(server[..4].try_into().unwrap()) < PROTOCOL {
-            return Err("Версия OpenRGB слишком старая".into());
+            return Err(tr("Версия OpenRGB слишком старая").into());
         }
         c.send(0, SET_CLIENT_NAME, b"UpFPS\0")?;
         Ok(c)
@@ -476,7 +477,7 @@ impl Client {
         p.extend(data);
         self.s
             .write_all(&p)
-            .map_err(|e| format!("связь с OpenRGB оборвалась: {e}"))
+            .map_err(|e| crate::trf!("связь с OpenRGB оборвалась: {e}", e))
     }
 
     /// Ждём ответ `want`; уведомления (например, «список устройств изменился») пропускаем.
@@ -485,19 +486,19 @@ impl Client {
             let mut h = [0u8; 16];
             self.s
                 .read_exact(&mut h)
-                .map_err(|e| format!("OpenRGB не ответил: {e}"))?;
+                .map_err(|e| crate::trf!("OpenRGB не ответил: {e}", e))?;
             if &h[..4] != b"ORGB" {
-                return Err("OpenRGB ответил что-то непонятное".into());
+                return Err(tr("OpenRGB ответил что-то непонятное").into());
             }
             let id = u32::from_le_bytes(h[8..12].try_into().unwrap());
             let size = u32::from_le_bytes(h[12..16].try_into().unwrap()) as usize;
             if size > 16 << 20 {
-                return Err("OpenRGB прислал слишком большой ответ".into());
+                return Err(tr("OpenRGB прислал слишком большой ответ").into());
             }
             let mut data = vec![0u8; size];
             self.s
                 .read_exact(&mut data)
-                .map_err(|e| format!("OpenRGB не ответил: {e}"))?;
+                .map_err(|e| crate::trf!("OpenRGB не ответил: {e}", e))?;
             if id == want {
                 return Ok(data);
             }
@@ -556,7 +557,7 @@ fn free_port() -> Option<u16> {
 
 /// Запуск OpenRGB как сервера и ожидание, пока он найдёт устройства.
 fn launch(exe: &Path, config: &Path) -> Result<Server, String> {
-    let port = free_port().ok_or("Не нашёл свободный порт для OpenRGB")?;
+    let port = free_port().ok_or(tr("Не нашёл свободный порт для OpenRGB"))?;
     let _ = std::fs::create_dir_all(config);
     let mut child = Command::new(exe)
         .args([
@@ -575,7 +576,7 @@ fn launch(exe: &Path, config: &Path) -> Result<Server, String> {
         .stderr(Stdio::null())
         .creation_flags(winutil::CREATE_NO_WINDOW)
         .spawn()
-        .map_err(|e| format!("Не удалось запустить OpenRGB: {e}"))?;
+        .map_err(|e| crate::trf!("Не удалось запустить OpenRGB: {e}", e))?;
     let mut client = match Client::connect(port, Instant::now() + Duration::from_secs(12)) {
         Ok(c) => c,
         Err(e) => {
@@ -810,8 +811,9 @@ fn ensure<'a>(
         slot.take().unwrap().stop();
     }
     if slot.is_none() {
-        let exe = openrgb_exe(app)
-            .ok_or("Не найден OpenRGB (папка openrgb рядом с программой) — переустанови UpFPS")?;
+        let exe = openrgb_exe(app).ok_or(tr(
+            "Не найден OpenRGB (папка openrgb рядом с программой) — переустанови UpFPS",
+        ))?;
         {
             let mut v = st.view.lock().unwrap();
             v.phase = Phase::Scanning;
@@ -853,7 +855,7 @@ fn scan(app: &AppHandle) -> Result<(), String> {
 
 /// Ставит эффект устройствам (`keys`; пусто — всем) и запоминает выбор.
 fn apply(app: &AppHandle, keys: &[String], choice: &Choice) -> Result<(), String> {
-    let color = led_color(&choice.color).ok_or("Непонятный цвет")?;
+    let color = led_color(&choice.color).ok_or(tr("Непонятный цвет"))?;
     let st = app.state::<RgbState>();
     let mut slot = st.op.lock().unwrap();
     let server = ensure(app, &mut slot, false)?;
@@ -866,7 +868,7 @@ fn apply(app: &AppHandle, keys: &[String], choice: &Choice) -> Result<(), String
         }
         let Some(cmds) = plan(c, choice.effect, color) else {
             if !keys.is_empty() {
-                failed.push(format!("{}: так не умеет", c.name));
+                failed.push(format!("{}: {}", c.name, tr("так не умеет")));
             }
             continue;
         };
@@ -883,7 +885,7 @@ fn apply(app: &AppHandle, keys: &[String], choice: &Choice) -> Result<(), String
     st.store();
     touch(app);
     st.view.lock().unwrap().devices = devices;
-    if failed.is_empty() || done > 0 && failed.iter().all(|f| f.ends_with("так не умеет"))
+    if failed.is_empty() || done > 0 && failed.iter().all(|f| f.ends_with(tr("так не умеет")))
     {
         Ok(())
     } else {
@@ -1009,9 +1011,9 @@ pub async fn rgb_apply(
 pub async fn rgb_asus_service(app: AppHandle, action: String) -> RgbStatus {
     blocking(app, move |app| {
         let st = app.state::<RgbState>();
-        let q =
-            crate::services::query(ASUS_SERVICE).ok_or("Службы подсветки ASUS нет на этом ПК.")?;
-        let fail = |e: String| format!("Не удалось: {e}");
+        let q = crate::services::query(ASUS_SERVICE)
+            .ok_or(tr("Службы подсветки ASUS нет на этом ПК."))?;
+        let fail = |e: String| crate::trf!("Не удалось: {e}", e);
         match action.as_str() {
             "stop" => {
                 crate::services::set(ASUS_SERVICE, None, false).map_err(fail)?;
@@ -1038,7 +1040,7 @@ pub async fn rgb_asus_service(app: AppHandle, action: String) -> RgbStatus {
                 st.saved.lock().unwrap().asus_start = None;
                 st.store();
             }
-            _ => return Err("неизвестное действие".into()),
+            _ => return Err(tr("неизвестное действие").into()),
         }
         Ok(())
     })

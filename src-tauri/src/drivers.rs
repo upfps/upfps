@@ -10,15 +10,65 @@ use std::sync::Mutex;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager};
 
+use crate::i18n::{Lang, tr};
+use crate::trf;
 use crate::winutil;
 
 /// Драйвер видеокарты старше — советуем обновить.
 const GPU_OLD_DAYS: u64 = 180;
 const DAY_MS: u64 = 86_400_000;
 
-const NVIDIA_SITE: &str = "https://www.nvidia.com/ru-ru/drivers/";
-const AMD_SITE: &str = "https://www.amd.com/ru/support/download/drivers.html";
-const INTEL_SITE: &str = "https://www.intel.ru/content/www/ru/ru/support/detect.html";
+// Сайты производителей — на языке интерфейса (испанский — латиноамериканские версии).
+fn nvidia_site() -> &'static str {
+    match crate::i18n::lang() {
+        Lang::Ru => "https://www.nvidia.com/ru-ru/drivers/",
+        Lang::En => "https://www.nvidia.com/en-us/drivers/",
+        Lang::Es => "https://www.nvidia.com/es-la/drivers/",
+    }
+}
+
+fn amd_site() -> &'static str {
+    match crate::i18n::lang() {
+        Lang::Ru => "https://www.amd.com/ru/support/download/drivers.html",
+        Lang::En => "https://www.amd.com/en/support/download/drivers.html",
+        Lang::Es => "https://www.amd.com/es/support/download/drivers.html",
+    }
+}
+
+/// Сайт Intel и его адрес для подписи.
+fn intel_site() -> (&'static str, &'static str) {
+    match crate::i18n::lang() {
+        Lang::Ru => (
+            "https://www.intel.ru/content/www/ru/ru/support/detect.html",
+            "intel.ru",
+        ),
+        Lang::En => (
+            "https://www.intel.com/content/www/us/en/support/detect.html",
+            "intel.com",
+        ),
+        Lang::Es => (
+            "https://www.intel.la/content/www/xl/es/support/detect.html",
+            "intel.la",
+        ),
+    }
+}
+
+/// Часть адреса Dell и Acer с языком.
+fn dell_locale() -> &'static str {
+    match crate::i18n::lang() {
+        Lang::Ru => "ru-ru",
+        Lang::En => "en-us",
+        Lang::Es => "es-mx",
+    }
+}
+
+fn acer_locale() -> &'static str {
+    match crate::i18n::lang() {
+        Lang::Ru => "ru-ru",
+        Lang::En => "us-en",
+        Lang::Es => "mx-es",
+    }
+}
 
 // ---------- устройства ----------
 
@@ -154,7 +204,7 @@ mod setupapi {
                 };
                 let name = string(set, &info, &DEVPKEY_Device_FriendlyName)
                     .or_else(|| string(set, &info, &DEVPKEY_Device_DeviceDesc))
-                    .unwrap_or_else(|| "Неизвестное устройство".into());
+                    .unwrap_or_else(|| crate::i18n::tr("Неизвестное устройство").into());
                 out.push(Dev {
                     instance: string(set, &info, &DEVPKEY_Device_InstanceId).unwrap_or_default(),
                     name,
@@ -258,7 +308,8 @@ mod setupapi {
         unsafe {
             let set = SetupDiCreateDeviceInfoList(std::ptr::null(), std::ptr::null_mut());
             if set == -1 || set == 0 {
-                return Err(format!("код {}", GetLastError()));
+                let code = GetLastError();
+                return Err(crate::trf!("код {code}", code));
             }
             let mut info = SP_DEVINFO_DATA {
                 cbSize: size_of::<SP_DEVINFO_DATA>() as u32,
@@ -266,7 +317,7 @@ mod setupapi {
             };
             let mut result = Ok(());
             if SetupDiOpenDeviceInfoW(set, id.as_ptr(), std::ptr::null_mut(), 0, &mut info) == 0 {
-                result = Err("устройство не найдено".to_string());
+                result = Err(crate::i18n::tr("устройство не найдено").to_string());
             } else {
                 let params = SP_PROPCHANGE_PARAMS {
                     ClassInstallHeader: SP_CLASSINSTALL_HEADER {
@@ -285,7 +336,8 @@ mod setupapi {
                 ) == 0
                     || SetupDiCallClassInstaller(DIF_PROPERTYCHANGE, set, &info) == 0
                 {
-                    result = Err(format!("Windows отказала (код {})", GetLastError()));
+                    let code = GetLastError();
+                    result = Err(crate::trf!("Windows отказала (код {code})", code));
                 }
             }
             SetupDiDestroyDeviceInfoList(set);
@@ -330,12 +382,12 @@ enum Kind {
 impl Kind {
     fn label(self) -> &'static str {
         match self {
-            Kind::Gpu => "Видеокарта",
-            Kind::Audio => "Звук",
-            Kind::Net => "Сеть",
+            Kind::Gpu => tr("Видеокарта"),
+            Kind::Audio => tr("Звук"),
+            Kind::Net => tr("Сеть"),
             Kind::Wifi => "Wi-Fi",
             Kind::Bluetooth => "Bluetooth",
-            Kind::Other => "Устройство",
+            Kind::Other => tr("Устройство"),
         }
     }
     fn important(self) -> bool {
@@ -344,11 +396,11 @@ impl Kind {
     /// Без чего что-то перестаёт работать — для текстов.
     fn breaks(self) -> &'static str {
         match self {
-            Kind::Gpu => "игры будут тормозить или не запустятся",
-            Kind::Audio => "может не быть звука или не определяться микрофон",
-            Kind::Net => "может не работать проводной интернет",
-            Kind::Wifi => "может не работать Wi-Fi",
-            Kind::Bluetooth => "не подключатся беспроводные наушники и геймпады",
+            Kind::Gpu => tr("игры будут тормозить или не запустятся"),
+            Kind::Audio => tr("может не быть звука или не определяться микрофон"),
+            Kind::Net => tr("может не работать проводной интернет"),
+            Kind::Wifi => tr("может не работать Wi-Fi"),
+            Kind::Bluetooth => tr("не подключатся беспроводные наушники и геймпады"),
             Kind::Other => "",
         }
     }
@@ -401,9 +453,9 @@ fn vendor_id(d: &Dev) -> Option<u32> {
 
 fn gpu_site(d: &Dev) -> Option<(&'static str, &'static str)> {
     match vendor_id(d)? {
-        0x10DE => Some((NVIDIA_SITE, "nvidia.com")),
-        0x1002 => Some((AMD_SITE, "amd.com")),
-        0x8086 => Some((INTEL_SITE, "intel.ru")),
+        0x10DE => Some((nvidia_site(), "nvidia.com")),
+        0x1002 => Some((amd_site(), "amd.com")),
+        0x8086 => Some(intel_site()),
         _ => None,
     }
 }
@@ -578,16 +630,18 @@ fn pc_support(b: &crate::hardware::Bios, cpu: &str) -> Option<PcSupport> {
             )),
             Some(Maker::Hp) => Some("https://support.hp.com/drivers".into()),
             Some(Maker::Dell) => Some(format!(
-                "https://www.dell.com/support/search/ru-ru#q={}",
+                "https://www.dell.com/support/search/{}#q={}",
+                dell_locale(),
                 enc(&model)
             )),
-            Some(Maker::Acer) => {
-                Some("https://www.acer.com/ru-ru/support/drivers-and-manuals".into())
-            }
+            Some(Maker::Acer) => Some(format!(
+                "https://www.acer.com/{}/support/drivers-and-manuals",
+                acer_locale()
+            )),
             Some(Maker::Asrock) | None => None,
         };
         return Some(PcSupport {
-            what: "Компьютер",
+            what: tr("Компьютер"),
             maker: maker_name(sys_maker, &b.sys_maker),
             model,
             host: url.as_ref().and(sys_maker.map(Maker::host)),
@@ -637,7 +691,7 @@ fn pc_support(b: &crate::hardware::Bios, cpu: &str) -> Option<PcSupport> {
         _ => (None, false),
     };
     Some(PcSupport {
-        what: "Материнская плата",
+        what: tr("Материнская плата"),
         maker: maker_name(bm, &b.board_maker),
         model,
         host: url.as_ref().and(bm.map(Maker::host)),
@@ -680,23 +734,23 @@ fn download_links(d: &Dev, k: Kind, pc: Option<&PcSupport>) -> Vec<Link> {
         && let (Some(url), Some(host)) = (&p.url, p.host)
     {
         v.push(Link {
-            label: format!("Сайт {}", p.maker),
+            label: trf!("Сайт {maker}", maker = p.maker),
             url: url.clone(),
             host,
         });
     }
     if intel_chip(d, k) {
         v.push(Link {
-            label: "Сайт Intel".into(),
-            url: INTEL_SITE.into(),
-            host: "intel.ru",
+            label: tr("Сайт Intel").into(),
+            url: intel_site().0.into(),
+            host: intel_site().1,
         });
     }
     if physical(d)
         && let Some(id) = catalog_id(d)
     {
         v.push(Link {
-            label: "Каталог Microsoft".into(),
+            label: tr("Каталог Microsoft").into(),
             url: format!(
                 "https://www.catalog.update.microsoft.com/Search.aspx?q={}",
                 enc(&id)
@@ -708,34 +762,36 @@ fn download_links(d: &Dev, k: Kind, pc: Option<&PcSupport>) -> Vec<Link> {
 }
 
 /// Подсказка, где на сайте лежит драйвер.
+/// rustfmt не трогает `trf!`: иначе он разрывает длинный текст на строки, и проверка переводов его не видит.
 fn site_hint(k: Kind, pc: Option<&PcSupport>) -> String {
     let section = match k {
         Kind::Audio => "Audio",
         Kind::Net => "LAN",
-        Kind::Wifi => "Wireless или WLAN",
+        Kind::Wifi => tr("Wireless или WLAN"),
         Kind::Bluetooth => "Bluetooth",
-        _ => "с названием устройства",
+        _ => tr("с названием устройства"),
     };
     match pc {
-        Some(p) if p.url.is_some() && p.exact => format!(
-            "Он есть на странице поддержки: {} {} {} — выбери свою Windows и найди раздел «{section}».",
-            p.what.to_lowercase(),
-            p.maker,
-            p.model
+        Some(p) if p.url.is_some() && p.exact => trf!(
+            "Он есть на странице поддержки: {what} {maker} {model} — выбери свою Windows и найди раздел «{section}».",
+            what = p.what.to_lowercase(),
+            maker = p.maker,
+            model = p.model,
+            section
         ),
-        Some(p) if p.url.is_some() => {
-            format!(
-                "Найди на сайте {} модель «{}» и скачай драйвер из раздела «{section}».",
-                p.maker, p.model
-            )
-        }
-        Some(p) => format!(
-            "Скачай его с сайта производителя: {} {} {}.",
-            p.what.to_lowercase(),
-            p.maker,
-            p.model
+        Some(p) if p.url.is_some() => trf!(
+            "Найди на сайте {maker} модель «{model}» и скачай драйвер из раздела «{section}».",
+            maker = p.maker,
+            model = p.model,
+            section
         ),
-        None => "Скачай его с сайта производителя ноутбука или материнской платы.".into(),
+        Some(p) => trf!(
+            "Скачай его с сайта производителя: {what} {maker} {model}.",
+            what = p.what.to_lowercase(),
+            maker = p.maker,
+            model = p.model
+        ),
+        None => tr("Скачай его с сайта производителя ноутбука или материнской платы.").into(),
     }
 }
 
@@ -746,9 +802,9 @@ fn basic_display(d: &Dev) -> bool {
         .is_some_and(|i| i.eq_ignore_ascii_case("display.inf"))
         || [
             "basic display",
-            "базовый видеоадаптер",
+            "базовый видеоадаптер", // i18n: нет
             "standard vga",
-            "стандартный vga",
+            "стандартный vga", // i18n: нет
         ]
         .iter()
         .any(|t| n.contains(t))
@@ -756,25 +812,25 @@ fn basic_display(d: &Dev) -> bool {
 
 fn problem_text(code: u32) -> &'static str {
     match code {
-        1 => "устройство неправильно настроено",
-        3 => "драйвер повреждён",
-        10 => "устройство не запускается",
-        12 => "конфликт ресурсов",
-        14 => "нужна перезагрузка",
-        18 => "драйвер нужно переустановить",
-        19 => "ошибка в реестре",
-        24 => "устройство не найдено или нет драйвера",
-        28 => "драйвер не установлен",
-        29 => "отключено в BIOS",
-        31 => "драйвер не загружается",
-        32 => "служба драйвера отключена",
-        37 => "ошибка запуска драйвера",
-        39 => "драйвер повреждён или отсутствует",
-        41 => "драйвер загружен, но устройство не найдено",
-        43 => "устройство сообщило о сбое",
-        48 => "Windows не даёт запустить этот драйвер",
-        52 => "у драйвера нет цифровой подписи",
-        _ => "ошибка устройства",
+        1 => tr("устройство неправильно настроено"),
+        3 => tr("драйвер повреждён"),
+        10 => tr("устройство не запускается"),
+        12 => tr("конфликт ресурсов"),
+        14 => tr("нужна перезагрузка"),
+        18 => tr("драйвер нужно переустановить"),
+        19 => tr("ошибка в реестре"),
+        24 => tr("устройство не найдено или нет драйвера"),
+        28 => tr("драйвер не установлен"),
+        29 => tr("отключено в BIOS"),
+        31 => tr("драйвер не загружается"),
+        32 => tr("служба драйвера отключена"),
+        37 => tr("ошибка запуска драйвера"),
+        39 => tr("драйвер повреждён или отсутствует"),
+        41 => tr("драйвер загружен, но устройство не найдено"),
+        43 => tr("устройство сообщило о сбое"),
+        48 => tr("Windows не даёт запустить этот драйвер"),
+        52 => tr("у драйвера нет цифровой подписи"),
+        _ => tr("ошибка устройства"),
     }
 }
 
@@ -789,7 +845,17 @@ fn fmt_date(ms: u64) -> String {
     let d = doy - (153 * mp + 2) / 5 + 1;
     let m = if mp < 10 { mp + 3 } else { mp - 9 };
     let y = yoe + era * 400 + i64::from(m <= 2);
-    format!("{d:02}.{m:02}.{y}")
+    match crate::i18n::lang() {
+        Lang::Ru => format!("{d:02}.{m:02}.{y}"),
+        // Английский — с названием месяца: «03/04» американцы и англичане читают по-разному.
+        Lang::En => {
+            const M: [&str; 12] = [
+                "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+            ];
+            format!("{} {d}, {y}", M[(m - 1) as usize])
+        }
+        Lang::Es => format!("{d:02}/{m:02}/{y}"),
+    }
 }
 
 // ---------- Windows Update ----------
@@ -830,6 +896,7 @@ fn ole_date(days: f64) -> String {
 /// антивирусы (360 Total Security и др.) не дают незнакомым программам запускать PowerShell.
 mod wua {
     use super::WuUpdate;
+    use crate::i18n::tr;
     use windows::Win32::Foundation::VARIANT_FALSE;
     use windows::Win32::System::Com::{
         CLSCTX_ALL, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoUninitialize,
@@ -858,18 +925,18 @@ mod wua {
         let code = e.code().0 as u32;
         match code {
             0x8024_402C | 0x8024_401B | 0x8024_4022 | 0x8007_2EE7 | 0x8007_2EFD | 0x8007_2EE2 => {
-                "нет связи с серверами Windows Update — проверь интернет".into()
+                tr("нет связи с серверами Windows Update — проверь интернет").into()
             }
             0x8024_0438 | 0x8024_402F => {
-                "Windows Update недоступен — проверь интернет и попробуй позже".into()
+                tr("Windows Update недоступен — проверь интернет и попробуй позже").into()
             }
-            0x8007_0422 => "служба «Центр обновления Windows» отключена".into(),
-            0x8024_0044 => "нужны права администратора".into(),
+            0x8007_0422 => tr("служба «Центр обновления Windows» отключена").into(),
+            0x8024_0044 => tr("нужны права администратора").into(),
             _ => {
                 let msg = e.message();
                 let msg = msg.trim();
                 if msg.is_empty() {
-                    format!("код 0x{code:08X}")
+                    crate::trf!("код {code}", code = format!("0x{code:08X}"))
                 } else {
                     format!("{msg} (0x{code:08X})")
                 }
@@ -954,7 +1021,7 @@ mod wua {
                 .and_then(|r| r.Updates())
                 .map_err(err)?;
             if found.Count().map_err(err)? == 0 {
-                return Err("обновление больше не предлагается — проверь заново".into());
+                return Err(tr("обновление больше не предлагается — проверь заново").into());
             }
             let u = found.get_Item(0).map_err(err)?;
             if u.EulaAccepted().map_err(err)? == VARIANT_FALSE {
@@ -968,7 +1035,7 @@ mod wua {
             dl.SetUpdates(&coll).map_err(err)?;
             let code = dl.Download().and_then(|r| r.ResultCode()).map_err(err)?;
             if code != orcSucceeded {
-                return Err(format!("не скачалось (код {})", code.0));
+                return Err(crate::trf!("не скачалось (код {code})", code = code.0));
             }
 
             let inst = s.CreateUpdateInstaller().map_err(err)?;
@@ -976,7 +1043,7 @@ mod wua {
             let res = inst.Install().map_err(err)?;
             let code = res.ResultCode().map_err(err)?;
             if code != orcSucceeded && code != orcSucceededWithErrors {
-                return Err(format!("не установилось (код {})", code.0));
+                return Err(crate::trf!("не установилось (код {code})", code = code.0));
             }
             Ok(res
                 .RebootRequired()
@@ -987,7 +1054,7 @@ mod wua {
 }
 
 fn wu_search() -> Result<Vec<WuUpdate>, String> {
-    wua::search().map_err(|e| format!("Windows Update не ответил: {e}"))
+    wua::search().map_err(|e| trf!("Windows Update не ответил: {e}", e))
 }
 
 /// Точка восстановления «перед установкой драйвера» (как «Создать» в «Защите системы»).
@@ -1000,7 +1067,7 @@ fn restore_point() -> Result<(), String> {
     let mut description = [0u16; 256];
     for (dst, src) in description
         .iter_mut()
-        .zip("UpFPS: перед установкой драйвера".encode_utf16())
+        .zip(tr("UpFPS: перед установкой драйвера").encode_utf16())
     {
         *dst = src;
     }
@@ -1014,9 +1081,9 @@ fn restore_point() -> Result<(), String> {
     // SAFETY: структуры живут на стеке до конца вызова.
     if !unsafe { SRSetRestorePointW(&info, &mut st) }.as_bool() {
         return Err(match st.nStatus.0 {
-            1058 => "защита системы выключена".into(),
-            112 => "мало места на диске".into(),
-            code => format!("код {code}"),
+            1058 => tr("защита системы выключена").into(),
+            112 => tr("мало места на диске").into(),
+            code => trf!("код {code}", code),
         });
     }
     info.dwEventType = END_SYSTEM_CHANGE;
@@ -1028,7 +1095,7 @@ fn restore_point() -> Result<(), String> {
 
 fn wu_install(id: &str) -> Result<bool, String> {
     if !id.chars().all(|c| c.is_ascii_hexdigit() || c == '-') {
-        return Err("неверный номер обновления".into());
+        return Err(tr("неверный номер обновления").into());
     }
     wua::install(id)
 }
@@ -1168,13 +1235,14 @@ fn now_ms() -> u64 {
 
 fn driver_line(d: &Dev) -> Option<String> {
     match (&d.version, d.date) {
-        (Some(v), Some(t)) => Some(format!("{v} от {}", fmt_date(t))),
+        (Some(v), Some(t)) => Some(trf!("{v} от {date}", v, date = fmt_date(t))),
         (Some(v), None) => Some(v.clone()),
         _ => None,
     }
 }
 
 /// Раскладывает устройства по уровням. Чистая функция — проверяется тестами.
+/// rustfmt не трогает `trf!`: иначе он разрывает длинный текст на строки, и проверка переводов его не видит.
 fn classify(
     devs: &[Dev],
     updates: &[WuUpdate],
@@ -1213,12 +1281,12 @@ fn classify(
 
         if d.problem == 22 {
             let text = if important {
-                format!(
-                    "Отключено вручную. Включи, если нужно: без него {}.",
-                    k.breaks()
+                trf!(
+                    "Отключено вручную. Включи, если нужно: без него {breaks}.",
+                    breaks = k.breaks()
                 )
             } else {
-                "Отключено вручную. Если ты его не отключал и не знаешь, что это, — не трогай."
+                tr("Отключено вручную. Если ты его не отключал и не знаешь, что это, — не трогай.")
                     .into()
             };
             push(Level::Ignore, text, important.then_some(Action::Enable));
@@ -1227,7 +1295,7 @@ fn classify(
         if d.problem == 14 {
             push(
                 Level::Recommended,
-                "Windows ждёт перезагрузки, чтобы запустить устройство. Перезагрузи ПК.".into(),
+                tr("Windows ждёт перезагрузки, чтобы запустить устройство. Перезагрузи ПК.").into(),
                 None,
             );
             continue;
@@ -1248,23 +1316,28 @@ fn classify(
                 };
                 let tail = match &action {
                     Some(Action::Update { .. }) => {
-                        "Подходящий драйвер есть в Windows Update.".to_string()
+                        tr("Подходящий драйвер есть в Windows Update.").to_string()
                     }
                     Some(Action::Site { .. }) => {
-                        "Скачай драйвер с сайта производителя видеокарты.".into()
+                        tr("Скачай драйвер с сайта производителя видеокарты.").into()
                     }
                     Some(Action::Search) => {
-                        "Сначала проверь Windows Update — там часто есть подходящий драйвер.".into()
+                        tr("Сначала проверь Windows Update — там часто есть подходящий драйвер.")
+                            .into()
                     }
-                    _ => format!("В Windows Update драйвера нет. {}", site_hint(k, pc)),
+                    _ => trf!(
+                        "В Windows Update драйвера нет. {hint}",
+                        hint = site_hint(k, pc)
+                    ),
                 };
                 push(
                     Level::Critical,
-                    format!(
-                        "{} (код {}): {}. {tail}",
-                        capitalize(what),
-                        d.problem,
-                        k.breaks()
+                    trf!(
+                        "{what} (код {code}): {breaks}. {tail}",
+                        what = capitalize(what),
+                        code = d.problem,
+                        breaks = k.breaks(),
+                        tail
                     ),
                     action,
                 );
@@ -1274,10 +1347,10 @@ fn classify(
             } else {
                 push(
                     Level::Ignore,
-                    format!(
-                        "{} (код {}). Служебное устройство — на игры и то, чем ты пользуешься, не влияет.",
-                        capitalize(what),
-                        d.problem
+                    trf!(
+                        "{what} (код {code}). Служебное устройство — на игры и то, чем ты пользуешься, не влияет.",
+                        what = capitalize(what),
+                        code = d.problem
                     ),
                     upd_action,
                 );
@@ -1290,18 +1363,20 @@ fn classify(
             if basic_display(d) {
                 push(
                     Level::Critical,
-                    "Стоит «Базовый видеоадаптер» Windows — видеокарта работает без драйвера: игры будут тормозить или не запустятся.".into(),
+                    tr("Стоит «Базовый видеоадаптер» Windows — видеокарта работает без драйвера: игры будут тормозить или не запустятся.").into(),
                     site,
                 );
                 continue;
             }
             let age = d.date.map(|t| now.saturating_sub(t) / DAY_MS);
             if let Some(days) = age.filter(|a| *a > GPU_OLD_DAYS) {
-                let wu = update.map(|u| format!(" В Windows Update есть версия {}, но драйвер видеокарты надёжнее ставить с сайта.", u.date)).unwrap_or_default();
+                let wu = update.map(|u| trf!(" В Windows Update есть версия {date}, но драйвер видеокарты надёжнее ставить с сайта.", date = u.date)).unwrap_or_default();
                 push(
                     Level::Recommended,
-                    format!(
-                        "Драйверу {days} дн. Новые версии исправляют вылеты и добавляют оптимизации под свежие игры.{wu}"
+                    trf!(
+                        "Драйверу {days} дн. Новые версии исправляют вылеты и добавляют оптимизации под свежие игры.{wu}",
+                        days,
+                        wu
                     ),
                     site,
                 );
@@ -1309,11 +1384,11 @@ fn classify(
             }
         } else if let Some(a) = upd_action {
             if important {
-                push(Level::Recommended, "В Windows Update есть более новый драйвер — обычно в нём исправлены ошибки. Перед установкой создадим точку восстановления.".into(), Some(a));
+                push(Level::Recommended, tr("В Windows Update есть более новый драйвер — обычно в нём исправлены ошибки. Перед установкой создадим точку восстановления.").into(), Some(a));
             } else {
                 push(
                     Level::Ignore,
-                    "В Windows Update есть обновление. На игры не влияет — ставить по желанию."
+                    tr("В Windows Update есть обновление. На игры не влияет — ставить по желанию.")
                         .into(),
                     Some(a),
                 );
@@ -1345,12 +1420,12 @@ fn classify(
         if !amd_chipset {
             items.push(Item {
                 id: "chipset:amd".into(),
-                name: "Чипсет AMD".into(),
-                kind: "Чипсет",
+                name: tr("Чипсет AMD").into(),
+                kind: tr("Чипсет"),
                 level: Level::Recommended,
-                text: "Стоит стандартный драйвер Microsoft. Родной от AMD правильнее управляет ядрами процессора и питанием.".into(),
+                text: tr("Стоит стандартный драйвер Microsoft. Родной от AMD правильнее управляет ядрами процессора и питанием.").into(),
                 driver: None,
-                action: Some(Action::Site { url: AMD_SITE, host: "amd.com" }),
+                action: Some(Action::Site { url: amd_site(), host: "amd.com" }),
                 links: Vec::new(),
                 hidden: hidden.contains("chipset:amd"),
             });
@@ -1489,26 +1564,27 @@ pub fn drivers_search(app: AppHandle) -> DriversStatus {
 
 /// Ставит обновление из Windows Update. Сначала — точка восстановления; если её не создать,
 /// без `force` не ставим и говорим почему.
+/// rustfmt не трогает `trf!`: иначе он разрывает длинный текст на строки, и проверка переводов его не видит.
 #[tauri::command]
 pub fn drivers_install(app: AppHandle, id: String, force: bool) -> Result<DriversStatus, String> {
     if !winutil::is_elevated() {
-        return Err("Для установки драйверов нужны права администратора.".into());
+        return Err(tr("Для установки драйверов нужны права администратора.").into());
     }
     {
         let st = app.state::<DriversState>();
         let mut i = st.lock();
         if i.installing.is_some() {
-            return Err("Уже идёт установка — дождись её.".into());
+            return Err(tr("Уже идёт установка — дождись её.").into());
         }
         if !i.updates.iter().any(|u| u.id == id) {
-            return Err("Такого обновления нет — проверь Windows Update заново.".into());
+            return Err(tr("Такого обновления нет — проверь Windows Update заново.").into());
         }
         // Драйвер видеокарты из Windows Update не ставим (правило 1.0).
         if i.updates
             .iter()
             .any(|u| u.id == id && u.class.eq_ignore_ascii_case("display"))
         {
-            return Err("Драйвер видеокарты ставь с сайта производителя.".into());
+            return Err(tr("Драйвер видеокарты ставь с сайта производителя.").into());
         }
         i.installing = Some(id.clone());
         i.message = None;
@@ -1520,8 +1596,9 @@ pub fn drivers_install(app: AppHandle, id: String, force: bool) -> Result<Driver
             if let Err(e) = restore_point()
                 && !force
             {
-                return Err(format!(
-                    "Не получилось создать точку восстановления ({e}). Обычно это значит, что защита системы выключена. Без неё не ставим — или нажми «Ставить без точки»."
+                return Err(trf!(
+                    "Не получилось создать точку восстановления ({e}). Обычно это значит, что защита системы выключена. Без неё не ставим — или нажми «Ставить без точки».",
+                    e
                 ));
             }
             wu_install(&id)
@@ -1532,10 +1609,10 @@ pub fn drivers_install(app: AppHandle, id: String, force: bool) -> Result<Driver
             i.installing = None;
             i.message = Some(match &r {
                 Ok(true) => (
-                    "Драйвер установлен. Перезагрузи ПК, чтобы он заработал.".into(),
+                    tr("Драйвер установлен. Перезагрузи ПК, чтобы он заработал.").into(),
                     true,
                 ),
-                Ok(false) => ("Драйвер установлен.".into(), true),
+                Ok(false) => (tr("Драйвер установлен.").into(), true),
                 Err(e) => (e.clone(), false),
             });
             if r.is_ok() {
@@ -1551,7 +1628,7 @@ pub fn drivers_install(app: AppHandle, id: String, force: bool) -> Result<Driver
 #[tauri::command]
 pub fn drivers_enable(app: AppHandle, id: String) -> Result<DriversStatus, String> {
     if !winutil::is_elevated() {
-        return Err("Чтобы включить устройство, нужны права администратора.".into());
+        return Err(tr("Чтобы включить устройство, нужны права администратора.").into());
     }
     let known = app
         .state::<DriversState>()
@@ -1560,9 +1637,9 @@ pub fn drivers_enable(app: AppHandle, id: String) -> Result<DriversStatus, Strin
         .as_ref()
         .is_some_and(|d| d.iter().any(|x| x.instance == id && x.problem == 22));
     if !known {
-        return Err("Устройство не найдено — обнови список.".into());
+        return Err(tr("Устройство не найдено — обнови список.").into());
     }
-    setupapi::enable(&id).map_err(|e| format!("Не удалось включить: {e}"))?;
+    setupapi::enable(&id).map_err(|e| trf!("Не удалось включить: {e}", e))?;
     let devs = setupapi::devices();
     app.state::<DriversState>().lock().devices = Some(devs);
     notify(&app);

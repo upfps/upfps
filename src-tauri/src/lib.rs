@@ -9,6 +9,7 @@ mod gpustats;
 mod gtarp;
 mod hardware;
 mod headset;
+mod i18n;
 mod logitech;
 mod minecraft;
 mod pawnio;
@@ -30,6 +31,11 @@ use tauri::{Manager, WindowEvent};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Вопрос установщика «предлагать ли драйвер датчиков» — ответ кодом выхода, без окна.
+    if let Some(code) = pawnio::cli_check() {
+        std::process::exit(code);
+    }
+    i18n::init();
     // Без прав администратора — перезапуск с ними (через задачу Планировщика или окно UAC).
     if !autostart::startup() {
         return;
@@ -57,6 +63,13 @@ pub fn run() {
             app.manage(rgb::RgbState::load(&handle));
             // VPN: если в прошлый раз UpFPS закрылась аварийно — сначала вернуть прокси Windows как было.
             app.manage(vpn::VpnState::load(&handle));
+            // Окна — только теперь (в tauri.conf.json у них "create": false): страница сразу
+            // вызывает команды, а им нужно состояние выше. Если окна создаёт сам Tauri, они
+            // появляются до setup, и на новом профиле WebView (первый запуск после установки)
+            // страница успевает спросить раньше — «state() called before manage()», падение.
+            for cfg in app.config().app.windows.clone() {
+                tauri::WebviewWindowBuilder::from_config(&handle, &cfg)?.build()?;
+            }
             tray::create(&handle)?;
 
             let h = handle.clone();
@@ -86,6 +99,8 @@ pub fn run() {
             _ => {}
         })
         .invoke_handler(tauri::generate_handler![
+            i18n::get_lang,
+            i18n::set_lang,
             update::update_check,
             update::update_install,
             system::system_snapshot,

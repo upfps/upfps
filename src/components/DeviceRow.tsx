@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import { LOW_BATTERY, type Device } from "../api";
+import { t } from "../i18n";
 
 /** Подпись под названием: модель, «Пора зарядить», «Заряжается» или «не на связи». */
 export function deviceNote(device: Device | undefined, scanned: boolean, missing: string): string {
-  if (!device) return scanned ? missing : "ищу…";
-  if (device.charging) return "Заряжается";
-  if (device.asleep) return `${device.name} · не на связи`;
-  if (device.battery !== null && device.battery <= LOW_BATTERY) return "Пора зарядить";
+  if (!device) return scanned ? missing : t("ищу…");
+  if (device.charging) return t("Заряжается");
+  if (device.asleep) return t("{name} · не на связи", { name: device.name });
+  if (device.battery !== null && device.battery <= LOW_BATTERY) return t("Пора зарядить");
   return device.name;
 }
 

@@ -16,23 +16,25 @@ import {
 import { MinecraftExtra } from "../components/MinecraftExtra";
 import type { PageId } from "../components/Sidebar";
 import { usePoll } from "../hooks/useLive";
+import { locale, t, tk } from "../i18n";
 
 type Props = { onNavigate: (id: PageId) => void };
 
+// Подписи в константах — tk(), перевод при выводе: t(значение).
 const IMPACT: Record<Impact, { label: string; cls: string }> = {
-  high: { label: "сильное", cls: "warn" },
-  medium: { label: "среднее", cls: "" },
-  low: { label: "слабое", cls: "dim" },
+  high: { label: tk("сильное"), cls: "warn" },
+  medium: { label: tk("среднее"), cls: "" },
+  low: { label: tk("слабое"), cls: "dim" },
 };
 
-const TIER: Record<string, string> = { strong: "мощная", mid: "средняя", weak: "слабая", unknown: "" };
+const TIER: Record<string, string> = { strong: tk("мощная"), mid: tk("средняя"), weak: tk("слабая"), unknown: "" };
 
 function fmtVram(bytes: number): string {
-  return bytes > 0 ? `${Math.round(bytes / 2 ** 30)} ГБ` : "";
+  return bytes > 0 ? t("{n} ГБ", { n: Math.round(bytes / 2 ** 30) }) : "";
 }
 
 function when(at: number): string {
-  return new Date(at).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return new Date(at).toLocaleString(locale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
 /** Одна игра в общем виде: CS2 и остальные приходят из Rust чуть по-разному. */
@@ -54,15 +56,9 @@ type Model = {
   footer: string;
 };
 
-const CS2_FOOTER =
-  "Разрешение и режим экрана не трогаем — это дело вкуса. Если FPS всё равно мало, сильнее всего помогает меньшее " +
-  "разрешение (например, 1280×960). Ещё в меню видео стоит включить «Усиление контраста игроков» — это бесплатно. " +
-  "Копия исходного файла сохраняется перед первым изменением.";
+const CS2_FOOTER = tk("Разрешение и режим экрана не трогаем — это дело вкуса. Если FPS всё равно мало, сильнее всего помогает меньшее разрешение (например, 1280×960). Ещё в меню видео стоит включить «Усиление контраста игроков» — это бесплатно. Копия исходного файла сохраняется перед первым изменением.");
 
-const GAME_FOOTER =
-  "Разрешение, режим экрана, поле зрения и лимит FPS не трогаем — это выбор игрока. Там, где написано «не меняем», " +
-  "мы не смогли точно проверить значение — такие настройки остаются как есть. Копия исходного файла сохраняется " +
-  "перед первым изменением.";
+const GAME_FOOTER = tk("Разрешение, режим экрана, поле зрения и лимит FPS не трогаем — это выбор игрока. Там, где написано «не меняем», мы не смогли точно проверить значение — такие настройки остаются как есть. Копия исходного файла сохраняется перед первым изменением.");
 
 function fromCs2(s: Cs2Status): Model {
   return {
@@ -133,8 +129,8 @@ export function GameSettings({ onNavigate }: Props) {
     <main className="page">
       <div className="page-head">
         <div>
-          <h1 className="h1">Настройки игр</h1>
-          <p className="sub">Подбор графики под твоё железо: три уровня на выбор, совет по видеокарте, монитору и замеру FPS.</p>
+          <h1 className="h1">{t("Настройки игр")}</h1>
+          <p className="sub">{t("Подбор графики под твоё железо: три уровня на выбор, совет по видеокарте, монитору и замеру FPS.")}</p>
         </div>
       </div>
 
@@ -149,12 +145,12 @@ export function GameSettings({ onNavigate }: Props) {
                 key={m.key}
                 className={`chip${current?.key === m.key ? " on" : ""}`}
                 style={m.found ? undefined : { opacity: 0.55 }}
-                title={m.found ? undefined : "Не нашли игру на этом ПК"}
+                title={m.found ? undefined : t("Не нашли игру на этом ПК")}
                 onClick={() => setSel(m.key)}
               >
                 {m.name}
-                {!m.found && " · нет"}
-                {m.running && " · запущена"}
+                {!m.found && t(" · нет")}
+                {m.running && t(" · запущена")}
               </button>
             ))}
           </div>
@@ -176,18 +172,19 @@ function HardwareLine({ hw }: { hw: Hardware | null }) {
           <>
             {hw.gpu.name}
             {hw.gpu.vramBytes > 0 && ` · ${fmtVram(hw.gpu.vramBytes)}`}
-            {TIER[hw.gpu.tier] && ` · ${TIER[hw.gpu.tier]}`}
+            {TIER[hw.gpu.tier] && ` · ${t(TIER[hw.gpu.tier])}`}
           </>
         ) : (
-          "Видеокарта не определена"
+          t("Видеокарта не определена")
         )}
         {hw?.cpu && ` · ${hw.cpu}`}
-        {disp && ` · монитор ${disp.width}×${disp.height}, ${disp.hz} Гц`}
+        {disp && " · " + t("монитор {w}×{h}, {hz} Гц", { w: disp.width, h: disp.height, hz: disp.hz })}
       </span>
       {disp && disp.hz < disp.maxHz && (
         <div className="banner warn">
-          Монитор работает на {disp.hz} Гц, а умеет {disp.maxHz} Гц. Поменяй в «Настройках Windows» — это бесплатная плавность,
-          никакие настройки игры её не заменят.
+          {t("Монитор работает на {hz} Гц, а умеет {max} Гц. Поменяй в «Настройках Windows» — это бесплатная плавность, никакие настройки игры её не заменят.",
+            { hz: disp.hz, max: disp.maxHz },
+          )}
         </div>
       )}
     </>
@@ -230,16 +227,17 @@ function GameCard({ m, onApply, onRevert, onNavigate }: CardProps) {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, flexWrap: "wrap" }}>
         <span className="eyebrow accent">
           {m.name}
-          {m.resolution && <span className="dim"> · в игре {m.resolution}</span>}
+          {m.resolution && <span className="dim"> · {t("в игре {res}", { res: m.resolution })}</span>}
         </span>
-        {m.running && <span className="small warn">{m.name} запущена</span>}
+        {m.running && <span className="small warn">{t("{name} запущена", { name: m.name })}</span>}
       </div>
 
       {!m.found ? (
         <div className="subpanel">
           <span className="small">
-            Не нашёл {m.name} на этом ПК. Если игра установлена — запусти её хотя бы раз, зайди в настройки графики и закрой: файл
-            настроек появится.
+            {t("Не нашёл {name} на этом ПК. Если игра установлена — запусти её хотя бы раз, зайди в настройки графики и закрой: файл настроек появится.",
+              { name: m.name },
+            )}
           </span>
         </div>
       ) : (
@@ -249,7 +247,7 @@ function GameCard({ m, onApply, onRevert, onNavigate }: CardProps) {
           {m.recommendation && (
             <div className="subpanel">
               <span style={{ fontWeight: 600 }}>
-                Советуем: <span className="ok">{m.presets.find((p) => p.id === m.recommendation!.preset)?.name}</span>
+                {t("Советуем:")} <span className="ok">{m.presets.find((p) => p.id === m.recommendation!.preset)?.name}</span>
               </span>
               {m.recommendation.reasons.map((r) => (
                 <span key={r} className="small">
@@ -258,9 +256,14 @@ function GameCard({ m, onApply, onRevert, onNavigate }: CardProps) {
               ))}
               {m.bench && (
                 <span className="small dim">
-                  Последний замер: {Math.round(m.bench.avgFps)} FPS, 1% low {Math.round(m.bench.low1Fps)}
-                  {m.bench.gpuShare != null && `, видеокарта загружена на ${Math.round(m.bench.gpuShare * 100)}%`} ·{" "}
-                  {m.benchFresh ? "с нынешними настройками" : "сделан до их изменения — замерь заново"}
+                  {t("Последний замер: {avg} FPS, 1% low {low}", {
+                    avg: Math.round(m.bench.avgFps),
+                    low: Math.round(m.bench.low1Fps),
+                  })}
+                  {m.bench.gpuShare != null &&
+                    ", " + t("видеокарта загружена на {n}%", { n: Math.round(m.bench.gpuShare * 100) })}{" "}
+                  ·{" "}
+                  {m.benchFresh ? t("с нынешними настройками") : t("сделан до их изменения — замерь заново")}
                 </span>
               )}
             </div>
@@ -278,17 +281,17 @@ function GameCard({ m, onApply, onRevert, onNavigate }: CardProps) {
             {preset && (
               <span className="small">
                 {preset.about}
-                {m.currentPreset === preset.id && <b> Уже стоит.</b>}
+                {m.currentPreset === preset.id && <b> {t("Уже стоит.")}</b>}
               </span>
             )}
           </div>
 
           <div className="gs-table">
             <div className="gs-row gs-head">
-              <span>Настройка</span>
-              <span>Сейчас</span>
+              <span>{t("Настройка")}</span>
+              <span>{t("Сейчас")}</span>
               <span>{preset?.name ?? ""}</span>
-              <span>Влияние на FPS</span>
+              <span>{t("Влияние на FPS")}</span>
             </div>
             {m.settings.map((x) => {
               const to = next(x);
@@ -299,14 +302,14 @@ function GameCard({ m, onApply, onRevert, onNavigate }: CardProps) {
                     {x.title}
                     <span className="phint">{x.note}</span>
                   </span>
-                  <span className={diff ? "dim" : undefined}>{x.current ?? `своё (${x.currentRaw})`}</span>
+                  <span className={diff ? "dim" : undefined}>{x.current ?? t("своё ({raw})", { raw: x.currentRaw })}</span>
                   <span
                     className={diff ? "ok" : "dim"}
-                    title={to === null ? "Значение для этого уровня не удалось точно проверить — не трогаем" : undefined}
+                    title={to === null ? t("Значение для этого уровня не удалось точно проверить — не трогаем") : undefined}
                   >
-                    {to === null ? "не меняем" : diff ? to : "не меняется"}
+                    {to === null ? t("не меняем") : diff ? to : t("не меняется")}
                   </span>
-                  <span className={IMPACT[x.impact].cls}>{IMPACT[x.impact].label}</span>
+                  <span className={IMPACT[x.impact].cls}>{t(IMPACT[x.impact].label)}</span>
                 </div>
               );
             })}
@@ -317,34 +320,42 @@ function GameCard({ m, onApply, onRevert, onNavigate }: CardProps) {
               className="btn primary"
               disabled={locked || !preset || changes === 0}
               onClick={() =>
-                preset && run(() => onApply(m.key, preset.id), `Готово: «${preset.name}» записан в настройки ${m.name}.`)
+                preset &&
+                run(
+                  () => onApply(m.key, preset.id),
+                  t("Готово: «{preset}» записан в настройки {game}.", { preset: preset.name, game: m.name }),
+                )
               }
             >
-              {changes === 0 ? "Уже применено" : `Применить «${preset?.name}» · ${changes} изм.`}
+              {changes === 0
+                ? t("Уже применено")
+                : t("Применить «{preset}» · {n} изм.", { preset: preset?.name ?? "", n: changes })}
             </button>
             {m.backup && (
               <button
                 className="btn ghost"
                 disabled={m.running}
-                onClick={() => run(() => onRevert(m.key), `Настройки ${m.name} возвращены как были до UpFPS.`)}
+                onClick={() => run(() => onRevert(m.key), t("Настройки {game} возвращены как были до UpFPS.", { game: m.name }))}
                 title={m.backup.title}
               >
-                Вернуть как было ({when(m.backup.savedAt)})
+                {t("Вернуть как было ({date})", { date: when(m.backup.savedAt) })}
               </button>
             )}
             {m.running && (
-              <span className="small warn">Закрой {m.name}: при выходе игра перезапишет файл своими настройками.</span>
+              <span className="small warn">
+                {t("Закрой {name}: при выходе игра перезапишет файл своими настройками.", { name: m.name })}
+              </span>
             )}
           </div>
 
           {done && (
             <div className="banner ok">
               <span>
-                {done} Запусти игру и проверь меню графики. Чтобы увидеть разницу в цифрах, сделай замер FPS{" "}
+                {done} {t("Запусти игру и проверь меню графики. Чтобы увидеть разницу в цифрах, сделай замер FPS")}{" "}
                 <button className="link" onClick={() => onNavigate("monitoring")}>
-                  в «Мониторинге»
+                  {t("в «Мониторинге»")}
                 </button>{" "}
-                до и после — в одном и том же месте.
+                {t("до и после — в одном и том же месте.")}
               </span>
             </div>
           )}
@@ -355,7 +366,7 @@ function GameCard({ m, onApply, onRevert, onNavigate }: CardProps) {
               {n}
             </span>
           ))}
-          <span className="small dim">{m.footer}</span>
+          <span className="small dim">{t(m.footer)}</span>
         </>
       )}
     </section>

@@ -42,10 +42,10 @@ pub fn with_sys<T>(app: &AppHandle, f: impl FnOnce(&mut Inner) -> T) -> Result<T
     let mut guard: MutexGuard<'_, Option<Inner>> = state
         .0
         .lock()
-        .map_err(|_| "состояние системы недоступно".to_string())?;
+        .map_err(|_| crate::i18n::tr("состояние системы недоступно").to_string())?;
     let inner = guard
         .as_mut()
-        .ok_or_else(|| "не удалось прочитать данные системы".to_string())?;
+        .ok_or_else(|| crate::i18n::tr("не удалось прочитать данные системы").to_string())?;
     Ok(f(inner))
 }
 

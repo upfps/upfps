@@ -35,3 +35,8 @@ UpFPS-handoff.zip
 *.pem
 *.pfx
 .env*
+
+# Переводы: рабочие файлы scripts/i18n.py
+src/i18n/missing.json
+src/i18n/parts/
+__pycache__/

@@ -19,6 +19,7 @@ use winreg::enums::HKEY_CURRENT_USER;
 use crate::fps::{self, Benchmark};
 use crate::games::{self, Measured, Recommendation};
 use crate::hardware::{self, GpuTier, Hardware};
+use crate::i18n::{tk, tr};
 use crate::processes;
 
 /// Ключ процесса CS2 (как в списке игр).
@@ -59,12 +60,14 @@ const CMAA: &str = "setting.r_csgo_cmaa_enable";
 const SETTINGS: &[Setting] = &[
     Setting {
         id: "msaa",
-        title: "Сглаживание",
+        title: tk("Сглаживание"),
         impact: Impact::High,
-        note: "MSAA 4x и 8x — одна из самых тяжёлых настроек. CMAA2 сглаживает края почти бесплатно.",
+        note: tk(
+            "MSAA 4x и 8x — одна из самых тяжёлых настроек. CMAA2 сглаживает края почти бесплатно.",
+        ),
         nvidia: false,
         options: &[
-            o("Нет", &[(MSAA, "0"), (CMAA, "0")]),
+            o(tk("Нет"), &[(MSAA, "0"), (CMAA, "0")]),
             o("CMAA2", &[(MSAA, "0"), (CMAA, "1")]),
             o("2x MSAA", &[(MSAA, "2"), (CMAA, "0")]),
             o("4x MSAA", &[(MSAA, "4"), (CMAA, "0")]),
@@ -73,116 +76,130 @@ const SETTINGS: &[Setting] = &[
     },
     Setting {
         id: "shadows",
-        title: "Качество теней",
+        title: tk("Качество теней"),
         impact: Impact::Medium,
-        note: "От него зависит, как далеко видны тени игроков — по ним замечают соперника из-за угла.",
+        note: tk(
+            "От него зависит, как далеко видны тени игроков — по ним замечают соперника из-за угла.",
+        ),
         nvidia: false,
         options: &[
-            o("Низко", &[("setting.videocfg_shadow_quality", "0")]),
-            o("Средне", &[("setting.videocfg_shadow_quality", "1")]),
-            o("Высоко", &[("setting.videocfg_shadow_quality", "2")]),
-            o("Очень высоко", &[("setting.videocfg_shadow_quality", "3")]),
+            o(tk("Низко"), &[("setting.videocfg_shadow_quality", "0")]),
+            o(tk("Средне"), &[("setting.videocfg_shadow_quality", "1")]),
+            o(tk("Высоко"), &[("setting.videocfg_shadow_quality", "2")]),
+            o(
+                tk("Очень высоко"),
+                &[("setting.videocfg_shadow_quality", "3")],
+            ),
         ],
     },
     Setting {
         id: "dynamicShadows",
-        title: "Динамические тени",
+        title: tk("Динамические тени"),
         impact: Impact::Medium,
-        note: "Valve предупреждает: с «Только солнце» в помещениях не видно теней игроков.",
+        note: tk("Valve предупреждает: с «Только солнце» в помещениях не видно теней игроков."),
         nvidia: false,
         options: &[
             o(
-                "Только солнце",
+                tk("Только солнце"),
                 &[("setting.videocfg_dynamic_shadows", "0")],
             ),
-            o("Все", &[("setting.videocfg_dynamic_shadows", "1")]),
+            o(tk("Все"), &[("setting.videocfg_dynamic_shadows", "1")]),
         ],
     },
     Setting {
         id: "textures",
-        title: "Детализация моделей и текстур",
+        title: tk("Детализация моделей и текстур"),
         impact: Impact::Low,
-        note: "На FPS почти не влияет, расходует видеопамять.",
+        note: tk("На FPS почти не влияет, расходует видеопамять."),
         nvidia: false,
         options: &[
-            o("Низко", &[("setting.videocfg_texture_detail", "0")]),
-            o("Средне", &[("setting.videocfg_texture_detail", "1")]),
-            o("Высоко", &[("setting.videocfg_texture_detail", "2")]),
+            o(tk("Низко"), &[("setting.videocfg_texture_detail", "0")]),
+            o(tk("Средне"), &[("setting.videocfg_texture_detail", "1")]),
+            o(tk("Высоко"), &[("setting.videocfg_texture_detail", "2")]),
         ],
     },
     Setting {
         id: "filtering",
-        title: "Фильтрация текстур",
+        title: tk("Фильтрация текстур"),
         impact: Impact::Low,
-        note: "Чёткость поверхностей под углом; стоит немного.",
+        note: tk("Чёткость поверхностей под углом; стоит немного."),
         nvidia: false,
         options: &[
-            o("Билинейная", &[("setting.r_texturefilteringquality", "0")]),
-            o("Трилинейная", &[("setting.r_texturefilteringquality", "1")]),
             o(
-                "Анизотропная 2x",
+                tk("Билинейная"),
+                &[("setting.r_texturefilteringquality", "0")],
+            ),
+            o(
+                tk("Трилинейная"),
+                &[("setting.r_texturefilteringquality", "1")],
+            ),
+            o(
+                tk("Анизотропная 2x"),
                 &[("setting.r_texturefilteringquality", "2")],
             ),
             o(
-                "Анизотропная 4x",
+                tk("Анизотропная 4x"),
                 &[("setting.r_texturefilteringquality", "3")],
             ),
             o(
-                "Анизотропная 8x",
+                tk("Анизотропная 8x"),
                 &[("setting.r_texturefilteringquality", "4")],
             ),
             o(
-                "Анизотропная 16x",
+                tk("Анизотропная 16x"),
                 &[("setting.r_texturefilteringquality", "5")],
             ),
         ],
     },
     Setting {
         id: "shaders",
-        title: "Детализация шейдеров",
+        title: tk("Детализация шейдеров"),
         impact: Impact::High,
-        note: "Заметно стоит FPS и ничего не даёт в игре.",
+        note: tk("Заметно стоит FPS и ничего не даёт в игре."),
         nvidia: false,
         options: &[
-            o("Низко", &[("setting.shaderquality", "0")]),
-            o("Высоко", &[("setting.shaderquality", "1")]),
+            o(tk("Низко"), &[("setting.shaderquality", "0")]),
+            o(tk("Высоко"), &[("setting.shaderquality", "1")]),
         ],
     },
     Setting {
         id: "particles",
-        title: "Детализация частиц",
+        title: tk("Детализация частиц"),
         impact: Impact::High,
-        note: "Сильнее всего FPS проседает в дымах, молотовых и взрывах.",
+        note: tk("Сильнее всего FPS проседает в дымах, молотовых и взрывах."),
         nvidia: false,
         options: &[
-            o("Низко", &[("setting.videocfg_particle_detail", "0")]),
-            o("Средне", &[("setting.videocfg_particle_detail", "1")]),
-            o("Высоко", &[("setting.videocfg_particle_detail", "2")]),
-            o("Очень высоко", &[("setting.videocfg_particle_detail", "3")]),
+            o(tk("Низко"), &[("setting.videocfg_particle_detail", "0")]),
+            o(tk("Средне"), &[("setting.videocfg_particle_detail", "1")]),
+            o(tk("Высоко"), &[("setting.videocfg_particle_detail", "2")]),
+            o(
+                tk("Очень высоко"),
+                &[("setting.videocfg_particle_detail", "3")],
+            ),
         ],
     },
     Setting {
         id: "ao",
-        title: "Затенение (Ambient Occlusion)",
+        title: tk("Затенение (Ambient Occlusion)"),
         impact: Impact::Medium,
-        note: "Мягкие тени в углах: красиво, но соперника не показывает.",
+        note: tk("Мягкие тени в углах: красиво, но соперника не показывает."),
         nvidia: false,
         options: &[
-            o("Выкл.", &[("setting.videocfg_ao_detail", "0")]),
-            o("Средне", &[("setting.videocfg_ao_detail", "2")]),
-            o("Высоко", &[("setting.videocfg_ao_detail", "3")]),
+            o(tk("Выкл."), &[("setting.videocfg_ao_detail", "0")]),
+            o(tk("Средне"), &[("setting.videocfg_ao_detail", "2")]),
+            o(tk("Высоко"), &[("setting.videocfg_ao_detail", "3")]),
         ],
     },
     Setting {
         id: "hdr",
-        title: "Расширенный динамический диапазон",
+        title: tk("Расширенный динамический диапазон"),
         impact: Impact::Low,
-        note: "Качество рендера, а не HDR монитора. «Производительность» чуть быстрее.",
+        note: tk("Качество рендера, а не HDR монитора. «Производительность» чуть быстрее."),
         nvidia: false,
         options: &[
-            o("Качество", &[("setting.videocfg_hdr_detail", "-1")]),
+            o(tk("Качество"), &[("setting.videocfg_hdr_detail", "-1")]),
             o(
-                "Производительность",
+                tk("Производительность"),
                 &[("setting.videocfg_hdr_detail", "3")],
             ),
         ],
@@ -191,40 +208,49 @@ const SETTINGS: &[Setting] = &[
         id: "fsr",
         title: "FidelityFX Super Resolution",
         impact: Impact::Medium,
-        note: "Растягивает картинку из меньшего разрешения и размывает её. Если FPS не хватает, честнее снизить разрешение.",
+        note: tk(
+            "Растягивает картинку из меньшего разрешения и размывает её. Если FPS не хватает, честнее снизить разрешение.",
+        ),
         nvidia: false,
         options: &[
-            o("Выкл.", &[("setting.videocfg_fsr_detail", "0")]),
-            o("Ультра качество", &[("setting.videocfg_fsr_detail", "1")]),
-            o("Качество", &[("setting.videocfg_fsr_detail", "2")]),
-            o("Баланс", &[("setting.videocfg_fsr_detail", "3")]),
+            o(tk("Выкл."), &[("setting.videocfg_fsr_detail", "0")]),
             o(
-                "Производительность",
+                tk("Ультра качество"),
+                &[("setting.videocfg_fsr_detail", "1")],
+            ),
+            o(tk("Качество"), &[("setting.videocfg_fsr_detail", "2")]),
+            o(tk("Баланс"), &[("setting.videocfg_fsr_detail", "3")]),
+            o(
+                tk("Производительность"),
                 &[("setting.videocfg_fsr_detail", "4")],
             ),
         ],
     },
     Setting {
         id: "vsync",
-        title: "Вертикальная синхронизация",
+        title: tk("Вертикальная синхронизация"),
         impact: Impact::High,
-        note: "Ограничивает FPS частотой монитора и добавляет задержку. Включать только вместе с G-Sync и Reflex.",
+        note: tk(
+            "Ограничивает FPS частотой монитора и добавляет задержку. Включать только вместе с G-Sync и Reflex.",
+        ),
         nvidia: false,
         options: &[
-            o("Выкл.", &[("setting.mat_vsync", "0")]),
-            o("Вкл.", &[("setting.mat_vsync", "1")]),
+            o(tk("Выкл."), &[("setting.mat_vsync", "0")]),
+            o(tk("Вкл."), &[("setting.mat_vsync", "1")]),
         ],
     },
     Setting {
         id: "reflex",
         title: "NVIDIA Reflex",
         impact: Impact::Low,
-        note: "Снижает задержку ввода. «+ Boost» — ещё чуть меньше задержка ценой энергопотребления.",
+        note: tk(
+            "Снижает задержку ввода. «+ Boost» — ещё чуть меньше задержка ценой энергопотребления.",
+        ),
         nvidia: true,
         options: &[
-            o("Выкл.", &[("setting.r_low_latency", "0")]),
-            o("Вкл.", &[("setting.r_low_latency", "1")]),
-            o("Вкл. + Boost", &[("setting.r_low_latency", "2")]),
+            o(tk("Выкл."), &[("setting.r_low_latency", "0")]),
+            o(tk("Вкл."), &[("setting.r_low_latency", "1")]),
+            o(tk("Вкл. + Boost"), &[("setting.r_low_latency", "2")]),
         ],
     },
 ];
@@ -240,21 +266,25 @@ struct Preset {
 const PRESETS: &[Preset] = &[
     Preset {
         id: "max",
-        name: "Максимум FPS",
-        about: "Для слабых ПК: всё на минимум. Динамические тени остаются «Все», чтобы видеть тени игроков в помещениях.",
+        name: tk("Максимум FPS"),
+        about: tk(
+            "Для слабых ПК: всё на минимум. Динамические тени остаются «Все», чтобы видеть тени игроков в помещениях.",
+        ),
         //     msaa sh dyn tex filt shd part ao hdr fsr vs rfx
         picks: [0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1],
     },
     Preset {
         id: "balanced",
-        name: "Золотая середина",
-        about: "Как у большинства профи: тяжёлое (шейдеры, частицы, затенение, MSAA) выключено, тени и чёткость оставлены.",
+        name: tk("Золотая середина"),
+        about: tk(
+            "Как у большинства профи: тяжёлое (шейдеры, частицы, затенение, MSAA) выключено, тени и чёткость оставлены.",
+        ),
         picks: [1, 1, 1, 1, 3, 0, 0, 0, 0, 0, 0, 1],
     },
     Preset {
         id: "quality",
-        name: "Качество",
-        about: "Для мощных ПК с большим запасом FPS: красивее, но кадров меньше.",
+        name: tk("Качество"),
+        about: tk("Для мощных ПК с большим запасом FPS: красивее, но кадров меньше."),
         picks: [3, 2, 1, 2, 5, 1, 1, 1, 0, 0, 0, 1],
     },
 ];
@@ -407,7 +437,7 @@ fn recommend(
     m: Option<Measured>,
     current: Option<&'static str>,
 ) -> Recommendation {
-    games::recommend("CS2", ", например 1280×960", tier, gpu, hz, m, current)
+    games::recommend("CS2", tr(", например 1280×960"), tier, gpu, hz, m, current)
 }
 
 // ---------- копия и состояние ----------
@@ -488,6 +518,7 @@ pub fn preset_now() -> Option<String> {
         _ => None,
     };
     let nvidia = is_nvidia(&cfg, &hardware::detect(prefer));
+    // По-русски: пишется в замер (fps.json), экран переводит при выводе.
     preset(current_preset(&cfg, nvidia)?).map(|p| p.name.to_string())
 }
 
@@ -512,10 +543,10 @@ pub fn status(app: &AppHandle) -> Cs2Status {
                 let cur = current_option(s, &cfg);
                 SettingView {
                     id: s.id,
-                    title: s.title,
+                    title: tr(s.title),
                     impact: s.impact,
-                    note: s.note,
-                    current: cur.map(|c| s.options[c].label),
+                    note: tr(s.note),
+                    current: cur.map(|c| tr(s.options[c].label)),
                     current_raw: s.options[0]
                         .values
                         .iter()
@@ -524,7 +555,7 @@ pub fn status(app: &AppHandle) -> Cs2Status {
                         .join(" / "),
                     presets: PRESETS
                         .iter()
-                        .map(|p| s.options[p.picks[i]].label)
+                        .map(|p| tr(s.options[p.picks[i]].label))
                         .collect(),
                 }
             })
@@ -574,8 +605,8 @@ pub fn status(app: &AppHandle) -> Cs2Status {
             .iter()
             .map(|p| PresetView {
                 id: p.id,
-                name: p.name,
-                about: p.about,
+                name: tr(p.name),
+                about: tr(p.about),
             })
             .collect(),
         current_preset: current,
@@ -589,14 +620,15 @@ pub fn status(app: &AppHandle) -> Cs2Status {
 /// Пишем через временный файл рядом, чтобы при сбое не остался обрезанный файл.
 pub(crate) fn write_file(path: &Path, text: &str) -> Result<(), String> {
     let tmp = path.with_extension("upfps.tmp");
-    std::fs::write(&tmp, text).map_err(|e| format!("не удалось записать настройки: {e}"))?;
+    std::fs::write(&tmp, text).map_err(|e| crate::trf!("не удалось записать настройки: {e}", e))?;
     std::fs::rename(&tmp, path).map_err(|e| {
         let _ = std::fs::remove_file(&tmp);
-        format!("не удалось записать настройки: {e}")
+        crate::trf!("не удалось записать настройки: {e}", e)
     })
 }
 
-const CLOSE_GAME: &str = "Сначала закрой CS2: при выходе игра перезапишет файл своими настройками.";
+const CLOSE_GAME: &str =
+    tk("Сначала закрой CS2: при выходе игра перезапишет файл своими настройками.");
 
 #[tauri::command]
 pub fn cs2_status(app: AppHandle) -> Cs2Status {
@@ -605,29 +637,31 @@ pub fn cs2_status(app: AppHandle) -> Cs2Status {
 
 #[tauri::command]
 pub fn cs2_apply(app: AppHandle, preset: String) -> Result<Cs2Status, String> {
-    let p = self::preset(&preset).ok_or("неизвестный уровень настроек")?;
+    let p = self::preset(&preset).ok_or(tr("неизвестный уровень настроек"))?;
     if cs2_running(&app) {
-        return Err(CLOSE_GAME.into());
+        return Err(tr(CLOSE_GAME).into());
     }
-    let path = video_cfg()
-        .ok_or("Не нашёл файл настроек CS2. Запусти игру хотя бы раз и зайди в настройки видео.")?;
+    let path = video_cfg().ok_or(tr(
+        "Не нашёл файл настроек CS2. Запусти игру хотя бы раз и зайди в настройки видео.",
+    ))?;
     let text = std::fs::read_to_string(&path)
-        .map_err(|e| format!("не удалось прочитать настройки: {e}"))?;
+        .map_err(|e| crate::trf!("не удалось прочитать настройки: {e}", e))?;
     let cfg = parse(&text);
 
     // Копия исходного файла — один раз, до первого изменения: её и вернёт «Как было».
     let dir = backup_dir(&app);
     if read_backup(&app).is_none() {
-        std::fs::create_dir_all(&dir).map_err(|e| format!("не удалось сохранить копию: {e}"))?;
+        std::fs::create_dir_all(&dir)
+            .map_err(|e| crate::trf!("не удалось сохранить копию: {e}", e))?;
         std::fs::write(dir.join("cs2_video.txt"), &text)
-            .map_err(|e| format!("не удалось сохранить копию: {e}"))?;
+            .map_err(|e| crate::trf!("не удалось сохранить копию: {e}", e))?;
         let info = BackupInfo {
             path: path.to_string_lossy().into_owned(),
             saved_at: now_ms(),
         };
         let json = serde_json::to_string_pretty(&info).unwrap_or_default();
         std::fs::write(dir.join("backup.json"), json)
-            .map_err(|e| format!("не удалось сохранить копию: {e}"))?;
+            .map_err(|e| crate::trf!("не удалось сохранить копию: {e}", e))?;
     }
 
     let hw = hardware::detect(None);
@@ -641,13 +675,13 @@ pub fn cs2_apply(app: AppHandle, preset: String) -> Result<Cs2Status, String> {
 
 #[tauri::command]
 pub fn cs2_revert(app: AppHandle) -> Result<Cs2Status, String> {
-    let info = read_backup(&app).ok_or("Возвращать нечего: UpFPS настройки CS2 не менял.")?;
+    let info = read_backup(&app).ok_or(tr("Возвращать нечего: UpFPS настройки CS2 не менял."))?;
     if cs2_running(&app) {
-        return Err(CLOSE_GAME.into());
+        return Err(tr(CLOSE_GAME).into());
     }
     let dir = backup_dir(&app);
     let text = std::fs::read_to_string(dir.join("cs2_video.txt"))
-        .map_err(|e| format!("копия настроек не читается: {e}"))?;
+        .map_err(|e| crate::trf!("копия настроек не читается: {e}", e))?;
     write_file(Path::new(&info.path), &text)?;
     let _ = std::fs::remove_file(dir.join("cs2_video.txt"));
     let _ = std::fs::remove_file(dir.join("backup.json"));

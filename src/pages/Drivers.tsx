@@ -11,19 +11,23 @@ import {
   type DriversStatus,
 } from "../api";
 import { useDrivers } from "../hooks/useLive";
+import { locale, t, tk } from "../i18n";
 
+/** Заголовки — ключи словаря: при выводе t(title). */
 const SECTIONS: { level: DriverLevel; title: string; cls: string }[] = [
-  { level: "critical", title: "Критично — без этого что-то не работает", cls: "warn" },
-  { level: "recommended", title: "Рекомендуется — влияет на FPS и стабильность", cls: "accent" },
-  { level: "ignore", title: "Можно не трогать — на игры не влияет", cls: "" },
+  { level: "critical", title: tk("Критично — без этого что-то не работает"), cls: "warn" },
+  { level: "recommended", title: tk("Рекомендуется — влияет на FPS и стабильность"), cls: "accent" },
+  { level: "ignore", title: tk("Можно не трогать — на игры не влияет"), cls: "" },
 ];
 
 function time(at: number): string {
-  return new Date(at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+  return new Date(at).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });
 }
 
 function mb(bytes: number): string {
-  return bytes >= 1 << 20 ? `${(bytes / (1 << 20)).toFixed(1)} МБ` : `${Math.max(1, Math.round(bytes / 1024))} КБ`;
+  return bytes >= 1 << 20
+    ? t("{n} МБ", { n: (bytes / (1 << 20)).toFixed(1) })
+    : t("{n} КБ", { n: Math.max(1, Math.round(bytes / 1024)) });
 }
 
 function Row({
@@ -45,26 +49,26 @@ function Row({
     source = `Windows Update · ${mb(a.size)}`;
     button = (
       <button className="btn primary" disabled={busy || !!s.installing || !s.isAdmin} onClick={() => onRun(() => installDriver(a.id, false), a.id)}>
-        {installing ? "Ставлю…" : "Установить"}
+        {installing ? t("Ставлю…") : t("Установить")}
       </button>
     );
   } else if (a?.kind === "site") {
     source = a.host;
     button = (
       <button className="btn" onClick={() => openUrl(a.url)}>
-        Скачать
+        {t("Скачать")}
       </button>
     );
   } else if (a?.kind === "enable") {
     button = (
       <button className="btn" disabled={busy || !s.isAdmin} onClick={() => onRun(() => enableDevice(d.id))}>
-        Включить
+        {t("Включить")}
       </button>
     );
   } else if (a?.kind === "search") {
     button = (
       <button className="btn" disabled={busy || s.wu.searching} onClick={() => onRun(searchDrivers)}>
-        Проверить Windows Update
+        {t("Проверить Windows Update")}
       </button>
     );
   }
@@ -80,16 +84,15 @@ function Row({
         <span className="small">{d.text}</span>
         {(d.driver || source) && (
           <span className="small dim">
-            {d.driver && `Сейчас: ${d.driver}`}
+            {d.driver && t("Сейчас: {value}", { value: d.driver })}
             {d.driver && source && " · "}
-            {source && `Откуда: ${source}`}
+            {source && t("Откуда: {source}", { source })}
             {a?.kind === "update" && ` · ${a.title}`}
           </span>
         )}
         {catalog && (
           <span className="small dim">
-            Каталог Microsoft — для опытных: там архив .cab. Распакуй его, затем в диспетчере устройств: «Обновить драйвер» →
-            «Найти драйверы на этом компьютере» → папка с архивом.
+            {t("Каталог Microsoft — для опытных: там архив .cab. Распакуй его, затем в диспетчере устройств: «Обновить драйвер» → «Найти драйверы на этом компьютере» → папка с архивом.")}
           </span>
         )}
       </div>
@@ -102,7 +105,7 @@ function Row({
         ))}
         {d.level === "ignore" && (
           <button className="btn ghost" disabled={busy} onClick={() => onRun(() => hideDriver(d.id, !d.hidden))}>
-            {d.hidden ? "Показать" : "Скрыть"}
+            {d.hidden ? t("Показать") : t("Скрыть")}
           </button>
         )}
       </div>
@@ -136,7 +139,7 @@ export function Drivers() {
   if (!s || !s.scanned) {
     return (
       <main className="page">
-        <h1 className="h1">Драйверы</h1>
+        <h1 className="h1">{t("Драйверы")}</h1>
         <span className="skeleton" />
       </main>
     );
@@ -146,15 +149,17 @@ export function Drivers() {
   const hiddenCount = s.items.filter((d) => d.hidden).length;
   const count = (l: DriverLevel) => s.items.filter((d) => d.level === l && !d.hidden).length;
   const attention = count("critical") + count("recommended");
-  const noRestorePoint = s.message?.includes("точку восстановления") && !s.messageOk && lastInstall;
+  // Сообщение приходит из Rust уже переведённым — ищем слова «точку восстановления» на языке интерфейса.
+  const noRestorePoint = s.message?.includes(t("точку восстановления")) && !s.messageOk && lastInstall;
 
   return (
     <main className="page">
       <div className="page-head">
         <div>
-          <h1 className="h1">Драйверы</h1>
+          <h1 className="h1">{t("Драйверы")}</h1>
           <p className="sub">
-            Проверено {s.total} устройств · {attention > 0 ? `${attention} требуют внимания` : "всё важное в порядке"}
+            {t("Проверено {n} устройств", { n: s.total })} ·{" "}
+            {attention > 0 ? t("{n} требуют внимания", { n: attention }) : t("всё важное в порядке")}
           </p>
           {s.pc && (
             <p className="sub" style={{ marginTop: 2 }}>
@@ -163,7 +168,7 @@ export function Drivers() {
                 <>
                   {" · "}
                   <button className="link" onClick={() => openUrl(s.pc!.url!)}>
-                    драйверы на {s.pc.host}
+                    {t("драйверы на {host}", { host: s.pc.host ?? "" })}
                   </button>
                 </>
               )}
@@ -173,36 +178,38 @@ export function Drivers() {
         <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
           <span className="small dim">
             {s.wu.searching
-              ? "Спрашиваю Windows Update — до пары минут…"
+              ? t("Спрашиваю Windows Update — до пары минут…")
               : s.wu.at
-                ? `Windows Update проверен в ${time(s.wu.at)}: ${s.wu.found} обновл.`
-                : "Windows Update ещё не проверяли"}
+                ? t("Windows Update проверен в {time}: {n} обновл.", { time: time(s.wu.at), n: s.wu.found })
+                : t("Windows Update ещё не проверяли")}
           </span>
           <button className="btn" disabled={busy || s.wu.searching} onClick={() => run(searchDrivers)}>
-            {s.wu.at ? "Проверить снова" : "Проверить Windows Update"}
+            {s.wu.at ? t("Проверить снова") : t("Проверить Windows Update")}
           </button>
           <button className="btn ghost" disabled={busy} onClick={() => run(scanDrivers)}>
-            Обновить список
+            {t("Обновить список")}
           </button>
         </div>
       </div>
 
       <div className="chips">
-        <span className="chip static">Критично · {count("critical")}</span>
-        <span className="chip static">Рекомендуется · {count("recommended")}</span>
-        <span className="chip static">Можно не трогать · {count("ignore")}</span>
-        <span className="chip static">В порядке · {s.okCount}</span>
+        <span className="chip static">{t("Критично · {n}", { n: count("critical") })}</span>
+        <span className="chip static">{t("Рекомендуется · {n}", { n: count("recommended") })}</span>
+        <span className="chip static">{t("Можно не трогать · {n}", { n: count("ignore") })}</span>
+        <span className="chip static">{t("В порядке · {n}", { n: s.okCount })}</span>
       </div>
 
       {s.installing && (
-        <div className="banner">Ставлю драйвер: создаю точку восстановления, скачиваю и устанавливаю. Это может занять несколько минут.</div>
+        <div className="banner">
+          {t("Ставлю драйвер: создаю точку восстановления, скачиваю и устанавливаю. Это может занять несколько минут.")}
+        </div>
       )}
       {s.message && !s.installing && (
         <div className={`banner ${s.messageOk ? "ok" : "warn"}`}>
           <span>{s.message}</span>
           {noRestorePoint && (
             <button className="btn ghost" disabled={busy} onClick={() => run(() => installDriver(lastInstall!, true), lastInstall!)}>
-              Ставить без точки
+              {t("Ставить без точки")}
             </button>
           )}
         </div>
@@ -210,7 +217,7 @@ export function Drivers() {
       {s.wu.error && <div className="banner warn">{s.wu.error}</div>}
       {error && <div className="banner warn">{error}</div>}
       {!s.isAdmin && (
-        <div className="banner warn">Ставить драйверы и включать устройства можно только с правами администратора.</div>
+        <div className="banner warn">{t("Ставить драйверы и включать устройства можно только с правами администратора.")}</div>
       )}
 
       {SECTIONS.map(({ level, title, cls }) => {
@@ -219,7 +226,7 @@ export function Drivers() {
         return (
           <section key={level} className="card" style={{ gap: 0, padding: 0 }}>
             <span className={`eyebrow ${cls}`} style={{ padding: "16px 20px 8px" }}>
-              {title}
+              {t(title)}
             </span>
             {list.map((d) => (
               <Row key={d.id} d={d} s={s} busy={busy} onRun={run} />
@@ -230,15 +237,15 @@ export function Drivers() {
 
       {hiddenCount > 0 && (
         <button className="link" style={{ alignSelf: "flex-start" }} onClick={() => setShowHidden(!showHidden)}>
-          {showHidden ? "Не показывать скрытые" : `Показать скрытые (${hiddenCount})`}
+          {showHidden ? t("Не показывать скрытые") : t("Показать скрытые ({n})", { n: hiddenCount })}
         </button>
       )}
 
       <section className="card" style={{ gap: 8 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-          <span className="eyebrow ok">В порядке · {s.okCount}</span>
+          <span className="eyebrow ok">{t("В порядке · {n}", { n: s.okCount })}</span>
           <button className="link" onClick={() => setShowOk(!showOk)}>
-            {showOk ? "Свернуть" : "Главное железо"}
+            {showOk ? t("Скрыть") : t("Главное железо")}
           </button>
         </div>
         {showOk &&
@@ -251,8 +258,7 @@ export function Drivers() {
       </section>
 
       <span className="small dim">
-        Драйверы только из Windows Update и с официальных сайтов производителей. Никаких сторонних сборников. Перед установкой
-        создаём точку восстановления. Драйвер видеокарты не ставим сами — только ссылка на сайт NVIDIA, AMD или Intel.
+        {t("Драйверы только из Windows Update и с официальных сайтов производителей. Никаких сторонних сборников. Перед установкой создаём точку восстановления. Драйвер видеокарты не ставим сами — только ссылка на сайт NVIDIA, AMD или Intel.")}
       </span>
     </main>
   );

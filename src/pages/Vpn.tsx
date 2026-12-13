@@ -23,76 +23,78 @@ import {
   type VpnStatus,
 } from "../api";
 import { useVpn } from "../hooks/useLive";
+import { locale, t, tk } from "../i18n";
 import avatar from "../assets/fantomas/avatar.webp";
 import hero from "../assets/fantomas/hero.webp";
 
 // Тексты — как на fantomas.store, в тех же формулировках, что сайт и канал.
 
+// Подписи в константах — tk(), перевод при выводе: t(значение, { bot, reserve, channel }).
 const STEPS = [
-  { title: "Открой бота", text: `Перейди в ${VPN_BOT} и нажми «Старт» — 3 дня и 15 ГБ придут сразу, без оплаты.` },
-  { title: "Скопируй ключ", text: "В боте открой «Моя подписка» и нажми на ссылку — она скопируется." },
-  { title: "Вставь в UpFPS", text: "В поле «Подключение» выше — и нажми «Включить VPN»." },
+  { title: tk("Открой бота"), text: tk("Перейди в {bot} и нажми «Старт» — 3 дня и 15 ГБ придут сразу, без оплаты.") },
+  { title: tk("Скопируй ключ"), text: tk("В боте открой «Моя подписка» и нажми на ссылку — она скопируется.") },
+  { title: tk("Вставь в UpFPS"), text: tk("В поле «Подключение» выше — и нажми «Включить VPN».") },
 ];
 
 const FAQ = [
   {
-    q: "Как работает пробный период?",
-    a: "Открой бота и нажми «Старт» — 3 дня и 15 ГБ придут сразу. Без оплаты и без карты.",
+    q: tk("Как работает пробный период?"),
+    a: tk("Открой бота и нажми «Старт» — 3 дня и 15 ГБ придут сразу. Без оплаты и без карты."),
   },
   {
-    q: "Сколько устройств можно подключить?",
-    a: "В «Персональном» — 2, в «Комфорте» — 3, в «Семейном» и «Бизнесе» — без лимита. Лишние отключаются в боте: «Мои устройства».",
+    q: tk("Сколько устройств можно подключить?"),
+    a: tk("В «Персональном» — 2, в «Комфорте» — 3, в «Семейном» и «Бизнесе» — без лимита. Лишние отключаются в боте: «Мои устройства»."),
   },
   {
-    q: "VPN снизит пинг?",
-    a: "Нет: трафик идёт через лишний сервер. Поэтому игры в UpFPS идут мимо VPN, и пинг в них как без него.",
+    q: tk("VPN снизит пинг?"),
+    a: tk("Нет: трафик идёт через лишний сервер. Поэтому игры в UpFPS идут мимо VPN, и пинг в них как без него."),
   },
   {
-    q: "Что UpFPS меняет в Windows?",
-    a: "«Только программы» — настройку прокси Windows; при выключении VPN или выходе из UpFPS она возвращается как была. «Весь компьютер» — временный сетевой адаптер, он пропадает при выключении.",
+    q: tk("Что UpFPS меняет в Windows?"),
+    a: tk("«Только программы» — настройку прокси Windows; при выключении VPN или выходе из UpFPS она возвращается как была. «Весь компьютер» — временный сетевой адаптер, он пропадает при выключении."),
   },
   {
-    q: "Куда уходит ключ?",
-    a: "Ключ хранится только на этом ПК и отправляется только на сервер подписки. Какие сайты ты открываешь, UpFPS не записывает.",
+    q: tk("Куда уходит ключ?"),
+    a: tk("Ключ хранится только на этом ПК и отправляется только на сервер подписки. Какие сайты ты открываешь, UpFPS не записывает."),
   },
   {
-    q: "Что если бот станет недоступен?",
-    a: `VPN в UpFPS продолжит работать. Нажми «Старт» в запасном боте ${VPN_RESERVE_BOT} и подпишись на канал ${VPN_CHANNEL} — там всегда актуальный адрес.`,
+    q: tk("Что если бот станет недоступен?"),
+    a: tk("VPN в UpFPS продолжит работать. Нажми «Старт» в запасном боте {reserve} и подпишись на канал {channel} — там всегда актуальный адрес."),
   },
 ];
 
 const MODES: { id: VpnMode; title: string; badge?: string; lines: string[] }[] = [
   {
     id: "proxy",
-    title: "Только программы",
-    badge: "советуем",
+    title: tk("Только программы"),
+    badge: tk("советуем"),
     lines: [
-      "Через VPN идут браузеры, Discord и другие программы, которые берут настройки интернета из Windows.",
-      "Игры работают напрямую, как без VPN, — пинг не меняется.",
+      tk("Через VPN идут браузеры, Discord и другие программы, которые берут настройки интернета из Windows."),
+      tk("Игры работают напрямую, как без VPN, — пинг не меняется."),
     ],
   },
   {
     id: "tun",
-    title: "Весь компьютер",
+    title: tk("Весь компьютер"),
     lines: [
-      "Через VPN идёт всё: любые программы, даже те, что не слушаются настроек Windows.",
-      "Игры можно пустить мимо VPN — галочка ниже.",
+      tk("Через VPN идёт всё: любые программы, даже те, что не слушаются настроек Windows."),
+      tk("Игры можно пустить мимо VPN — галочка ниже."),
     ],
   },
 ];
 
-const fmtTime = (ms: number) => new Date(ms).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
-const fmtDate = (ms: number) => new Date(ms).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+const fmtTime = (ms: number) => new Date(ms).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });
+const fmtDate = (ms: number) => new Date(ms).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" });
 
 function ago(ms: number): string {
   const min = Math.floor((Date.now() - ms) / 60000);
-  if (min < 1) return "только что";
-  if (min < 60) return `${min} мин назад`;
+  if (min < 1) return t("только что");
+  if (min < 60) return t("{n} мин назад", { n: min });
   const h = Math.floor(min / 60);
-  return h < 48 ? `${h} ч назад` : `${Math.floor(h / 24)} дн назад`;
+  return h < 48 ? t("{n} ч назад", { n: h }) : t("{n} дн назад", { n: Math.floor(h / 24) });
 }
 
-const modeTitle = (m: VpnMode) => MODES.find((x) => x.id === m)!.title;
+const modeTitle = (m: VpnMode) => t(MODES.find((x) => x.id === m)!.title);
 const open = (url: string) => () => openUrl(url);
 
 const TgIcon = ({ color = "currentColor" }: { color?: string }) => (
@@ -111,8 +113,8 @@ const icon = (d: ReactNode) => (
 const BENEFITS = [
   {
     icon: icon(<path d="M13 2 4 14h7l-1 8 9-12h-7z" />),
-    title: "Быстро и стабильно",
-    text: "Серверы в Европе и российский узел для стабильной связи.",
+    title: tk("Быстро и стабильно"),
+    text: tk("Серверы в Европе и российский узел для стабильной связи."),
   },
   {
     icon: icon(
@@ -121,8 +123,8 @@ const BENEFITS = [
         <path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18" />
       </>,
     ),
-    title: "Банки без выключения VPN",
-    text: "Госуслуги и банки открываются как обычно.",
+    title: tk("Банки без выключения VPN"),
+    text: tk("Госуслуги и банки открываются как обычно."),
   },
   {
     icon: icon(
@@ -132,8 +134,8 @@ const BENEFITS = [
         <rect x="17" y="8" width="5" height="12" rx="1.2" />
       </>,
     ),
-    title: "Устройства под контролем",
-    text: "Видишь все и отключаешь лишние в один тап.",
+    title: tk("Устройства под контролем"),
+    text: tk("Видишь все и отключаешь лишние в один тап."),
   },
   {
     icon: icon(
@@ -144,8 +146,8 @@ const BENEFITS = [
         <path d="M7.5 6h9A5.5 5.5 0 0 1 22 11.5v.5a4 4 0 0 1-7.2 2.4L14 13.5h-4l-.8.9A4 4 0 0 1 2 12v-.5A5.5 5.5 0 0 1 7.5 6z" />
       </>,
     ),
-    title: "Игры мимо VPN",
-    text: "UpFPS пускает игры напрямую — пинг как без VPN.",
+    title: tk("Игры мимо VPN"),
+    text: tk("UpFPS пускает игры напрямую — пинг как без VPN."),
   },
 ];
 
@@ -156,7 +158,7 @@ function LinkForm({ s, busy, run }: { s: VpnStatus; busy: boolean; run: (f: () =
   return (
     <>
       <span className="small">
-        Вставь ключ из бота — ссылку из «Моя подписка», она начинается с <span className="mono">https://</span>.
+        {t("Вставь ключ из бота — ссылку из «Моя подписка», она начинается с")} <span className="mono">https://</span>.
       </span>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         <input
@@ -170,13 +172,13 @@ function LinkForm({ s, busy, run }: { s: VpnStatus; busy: boolean; run: (f: () =
           onKeyDown={(e) => e.key === "Enter" && save()}
         />
         <button className="btn" disabled={busy || s.fetching || !link.trim()} onClick={save}>
-          {s.fetching ? "Загружаю серверы…" : "Сохранить ключ"}
+          {s.fetching ? t("Загружаю серверы…") : t("Сохранить ключ")}
         </button>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-        <span className="small dim">Нет ключа?</span>
+        <span className="small dim">{t("Нет ключа?")}</span>
         <button className="fx-btn ghost sm" onClick={open(VPN_LINKS.bot)}>
-          <TgIcon /> Получить 3 дня бесплатно
+          <TgIcon /> {t("Получить 3 дня бесплатно")}
         </button>
       </div>
     </>
@@ -198,36 +200,37 @@ function Connection({ s, busy, run }: { s: VpnStatus; busy: boolean; run: (f: ()
         "server" in patch ? (patch.server ?? null) : s.server,
       ),
     );
-  const autoName = s.servers[0] ?? "";
+  // Имя первого сервера приходит из подписки — сравниваем как есть.
+  const autoSelect = (s.servers[0] ?? "").includes("Автовыбор"); // i18n: нет
 
   return (
     <>
       <div style={{ display: "flex", alignItems: "center", gap: 20, flexWrap: "wrap" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 6, flex: "1 1 300px" }}>
-          <span className={"eyebrow" + (on ? " ok" : "")}>{on ? "Включён" : connecting ? "Подключаюсь" : "Выключен"}</span>
+          <span className={"eyebrow" + (on ? " ok" : "")}>{on ? t("Включён") : connecting ? t("Подключаюсь") : t("Выключен")}</span>
           <span className={"fx-state" + (on ? " on" : "")}>
-            {on ? "VPN работает" : connecting ? "Подключаюсь…" : "VPN выключен"}
+            {on ? t("VPN работает") : connecting ? t("Подключаюсь…") : t("VPN выключен")}
           </span>
           {on && s.activeMode && (
             <span className="small">
-              {s.activeServer} · {modeTitle(s.activeMode)} · с {fmtTime(s.connectedAt)}
+              {t(s.activeServer ?? "")} · {modeTitle(s.activeMode)} · {t("с {time}", { time: fmtTime(s.connectedAt) })}
             </span>
           )}
           {on && s.check && s.check.ok && (
-            <span className="small ok">Интернет через VPN есть · ответ за {s.check.ms} мс</span>
+            <span className="small ok">{t("Интернет через VPN есть · ответ за {ms} мс", { ms: s.check.ms })}</span>
           )}
           {on && s.check && !s.check.ok && (
             <span className="small warn">
-              Через VPN нет ответа ({s.check.error}). Попробуй другой сервер.{" "}
+              {t("Через VPN нет ответа ({error}). Попробуй другой сервер.", { error: s.check.error ?? "" })}{" "}
               <button className="link" disabled={busy} onClick={() => run(vpnCheck)}>
-                Проверить ещё раз
+                {t("Проверить ещё раз")}
               </button>
             </span>
           )}
         </div>
         {on || connecting ? (
           <button className="btn" style={{ height: 52, padding: "0 24px" }} disabled={busy || connecting} onClick={() => run(vpnDisconnect)}>
-            Выключить VPN
+            {t("Выключить VPN")}
           </button>
         ) : (
           <button
@@ -235,7 +238,7 @@ function Connection({ s, busy, run }: { s: VpnStatus; busy: boolean; run: (f: ()
             disabled={busy || s.fetching || !s.engineFound || needAdmin || expired}
             onClick={() => run(vpnConnect)}
           >
-            Включить VPN
+            {t("Включить VPN")}
           </button>
         )}
       </div>
@@ -243,24 +246,24 @@ function Connection({ s, busy, run }: { s: VpnStatus; busy: boolean; run: (f: ()
       {expired && (
         <div className="banner warn" style={{ alignItems: "center", flexWrap: "wrap" }}>
           <span style={{ flex: "1 1 260px" }}>
-            Подписка закончилась {fmtDate(s.expire!)}. Продли её в боте и нажми «Обновить список».
+            {t("Подписка закончилась {date}. Продли её в боте и нажми «Обновить список».", { date: fmtDate(s.expire!) })}
           </span>
           <button className="fx-btn sm" onClick={open(VPN_LINKS.plans)}>
-            Продлить
+            {t("Продлить")}
           </button>
         </div>
       )}
       {expiresSoon && (
         <span className="small warn">
-          Подписка заканчивается {fmtDate(s.expire!)}.{" "}
+          {t("Подписка заканчивается {date}.", { date: fmtDate(s.expire!) })}{" "}
           <button className="link" onClick={open(VPN_LINKS.plans)}>
-            Продлить в боте
+            {t("Продлить в боте")}
           </button>
         </span>
       )}
 
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <span style={{ fontWeight: 600, fontSize: 14 }}>Сервер</span>
+        <span style={{ fontWeight: 600, fontSize: 14 }}>{t("Сервер")}</span>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
           <select
             className="input"
@@ -271,18 +274,19 @@ function Connection({ s, busy, run }: { s: VpnStatus; busy: boolean; run: (f: ()
           >
             {s.servers.map((name, i) => (
               <option key={name + i} value={i === 0 ? "" : name}>
-                {name}
+                {/* Имена — из подписки; переводится только запасное «Сервер» у безымянных. */}
+                {t(name)}
               </option>
             ))}
           </select>
-          {autoName.includes("Автовыбор") && (
-            <span className="small dim">«Автовыбор» сам берёт самый быстрый сервер и переключается, если тот упал.</span>
+          {autoSelect && (
+            <span className="small dim">{t("«Автовыбор» сам берёт самый быстрый сервер и переключается, если тот упал.")}</span>
           )}
         </div>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <span style={{ fontWeight: 600, fontSize: 14 }}>Что пускать через VPN</span>
+        <span style={{ fontWeight: 600, fontSize: 14 }}>{t("Что пускать через VPN")}</span>
         <div className="vpn-modes">
           {MODES.map((m) => (
             <button
@@ -293,25 +297,24 @@ function Connection({ s, busy, run }: { s: VpnStatus; busy: boolean; run: (f: ()
             >
               <span className="vpn-mode-head">
                 <span className="vpn-radio" />
-                {m.title}
-                {m.badge && <span className="fx-pill">{m.badge}</span>}
+                {t(m.title)}
+                {m.badge && <span className="fx-pill">{t(m.badge)}</span>}
               </span>
               {m.lines.map((l) => (
                 <span key={l} className="small">
-                  {l}
+                  {t(l)}
                 </span>
               ))}
             </button>
           ))}
         </div>
         <span className="small dim">
-          Не знаешь, что выбрать, — бери «Только программы». Если нужная программа всё равно идёт мимо VPN, переключи на
-          «Весь компьютер».
-          {on && " Смена режима или сервера переподключит VPN на пару секунд."}
+          {t("Не знаешь, что выбрать, — бери «Только программы». Если нужная программа всё равно идёт мимо VPN, переключи на «Весь компьютер».")}
+          {on && " " + t("Смена режима или сервера переподключит VPN на пару секунд.")}
         </span>
         {needAdmin && (
           <span className="small warn">
-            Режиму «Весь компьютер» нужны права администратора: закрой UpFPS и запусти её от имени администратора.
+            {t("Режиму «Весь компьютер» нужны права администратора: закрой UpFPS и запусти её от имени администратора.")}
           </span>
         )}
       </div>
@@ -326,10 +329,9 @@ function Connection({ s, busy, run }: { s: VpnStatus; busy: boolean; run: (f: ()
             style={{ marginTop: 1 }}
           />
           <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            <span style={{ fontWeight: 600 }}>Игры — мимо VPN (советуем)</span>
+            <span style={{ fontWeight: 600 }}>{t("Игры — мимо VPN (советуем)")}</span>
             <span className="small">
-              Игры, Steam, лаунчеры и античиты идут напрямую: пинг как без VPN, античит не ругается. Без галочки игры
-              тоже пойдут через VPN — пинг вырастет.
+              {t("Игры, Steam, лаунчеры и античиты идут напрямую: пинг как без VPN, античит не ругается. Без галочки игры тоже пойдут через VPN — пинг вырастет.")}
             </span>
           </span>
         </label>
@@ -337,21 +339,22 @@ function Connection({ s, busy, run }: { s: VpnStatus; busy: boolean; run: (f: ()
 
       <div className="fx-foot">
         <span className="small dim" style={{ flex: "1 1 320px" }}>
-          Ключ <span className="mono">{s.linkHint}</span> · {s.servers.length}{" "}
+          {t("Ключ")} <span className="mono">{s.linkHint}</span> · {s.servers.length}{" "}
           {plural(s.servers.length, "сервер", "сервера", "серверов")}
-          {s.expire !== null && !expired && ` · подписка до ${fmtDate(s.expire)}`}
-          {s.fetchedAt > 0 && ` · список обновлён ${ago(s.fetchedAt)}`}
-          <br />В боте это устройство называется «{s.deviceName}» («Мои устройства»).
+          {s.expire !== null && !expired && " · " + t("подписка до {date}", { date: fmtDate(s.expire) })}
+          {s.fetchedAt > 0 && " · " + t("список обновлён {ago}", { ago: ago(s.fetchedAt) })}
+          <br />
+          {t("В боте это устройство называется «{name}» («Мои устройства»).", { name: s.deviceName })}
         </span>
         <button className="btn ghost" disabled={busy || s.fetching} onClick={() => run(vpnRefresh)}>
-          {s.fetching ? "Обновляю…" : "Обновить список"}
+          {s.fetching ? t("Обновляю…") : t("Обновить список")}
         </button>
         <button
           className="btn ghost"
           disabled={busy || connecting}
-          onClick={() => window.confirm("Удалить ключ с этого ПК? VPN выключится.") && run(vpnForget)}
+          onClick={() => window.confirm(t("Удалить ключ с этого ПК? VPN выключится.")) && run(vpnForget)}
         >
-          Удалить ключ
+          {t("Удалить ключ")}
         </button>
       </div>
     </>
@@ -368,29 +371,29 @@ function Hero() {
             FANTOMAS <b>VPN</b>
           </span>
         </div>
-        <span className="fx-eyebrow">Твой маршрут. Твои правила.</span>
+        <span className="fx-eyebrow">{t("Твой маршрут. Твои правила.")}</span>
         <h1 className="fx-h1">
-          Защищённый
+          {t("Защищённый")}
           <br />
-          <span>интернет.</span>
+          <span>{t("интернет.")}</span>
         </h1>
         <p className="fx-lead">
-          Безопасное соединение для компьютера — прямо в UpFPS. Включается одной кнопкой, игры идут мимо VPN.
+          {t("Безопасное соединение для компьютера — прямо в UpFPS. Включается одной кнопкой, игры идут мимо VPN.")}
         </p>
         <div className="fx-trial">
           <span className="fx-trial-icon">✦</span>
           <span>
-            <b>3 дня бесплатно</b>
+            <b>{t("3 дня бесплатно")}</b>
             <br />
-            <span className="small">Попробуй {VPN_FULL_NAME} — без оплаты и без карты</span>
+            <span className="small">{t("Попробуй {name} — без оплаты и без карты", { name: VPN_FULL_NAME })}</span>
           </span>
         </div>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
           <button className="fx-btn" onClick={open(VPN_LINKS.bot)}>
-            <TgIcon color="#06111f" /> Попробовать бесплатно
+            <TgIcon color="#06111f" /> {t("Попробовать бесплатно")}
           </button>
           <button className="fx-btn ghost" onClick={open(VPN_SITE)}>
-            Сайт {VPN_SITE_LABEL}
+            {t("Сайт {site}", { site: VPN_SITE_LABEL })}
           </button>
         </div>
       </div>
@@ -430,24 +433,24 @@ export function Vpn() {
       <Hero />
 
       <section className="card" style={{ gap: 18 }}>
-        <Heading eyebrow="В UpFPS" title="Подключение" />
+        <Heading eyebrow={t("В UpFPS")} title={t("Подключение")} />
         {!s ? (
           <div className="skeleton" style={{ height: 120 }} />
         ) : !s.engineFound ? (
-          <div className="banner warn">Не найден движок VPN рядом с программой. Переустанови UpFPS.</div>
+          <div className="banner warn">{t("Не найден движок VPN рядом с программой. Переустанови UpFPS.")}</div>
         ) : s.linkSet && s.servers.length > 0 ? (
           <Connection s={s} busy={busy} run={run} />
         ) : s.linkSet ? (
           <>
             <span className="small">
-              Ключ <span className="mono">{s.linkHint}</span> сохранён, но список серверов ещё не загружен.
+              {t("Ключ")} <span className="mono">{s.linkHint}</span> {t("сохранён, но список серверов ещё не загружен.")}
             </span>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
               <button className="btn" disabled={busy || s.fetching} onClick={() => run(vpnRefresh)}>
-                {s.fetching ? "Загружаю серверы…" : "Загрузить серверы"}
+                {s.fetching ? t("Загружаю серверы…") : t("Загрузить серверы")}
               </button>
               <button className="btn ghost" disabled={busy} onClick={() => run(vpnForget)}>
-                Ввести другой ключ
+                {t("Ввести другой ключ")}
               </button>
             </div>
           </>
@@ -461,52 +464,53 @@ export function Vpn() {
         {BENEFITS.map((b) => (
           <div key={b.title} className="fx-benefit">
             <span className="fx-benefit-icon">{b.icon}</span>
-            <span style={{ fontWeight: 700, fontSize: 14 }}>{b.title}</span>
-            <span className="small">{b.text}</span>
+            <span style={{ fontWeight: 700, fontSize: 14 }}>{t(b.title)}</span>
+            <span className="small">{t(b.text)}</span>
           </div>
         ))}
       </div>
 
       <section className="card" style={{ gap: 18 }}>
         <Heading
-          eyebrow="Твой выбор"
+          eyebrow={t("Твой выбор")}
           title={
             <>
-              Один VPN. <span>Разные маршруты.</span>
+              {t("Один VPN.")} <span>{t("Разные маршруты.")}</span>
             </>
           }
         />
-        <span className="small">Для себя, семьи или команды. Во всех тарифах ты сам видишь подключённые устройства и отключаешь лишние.</span>
+        <span className="small">
+          {t("Для себя, семьи или команды. Во всех тарифах ты сам видишь подключённые устройства и отключаешь лишние.")}
+        </span>
         <div className="fx-plans">
           {VPN_PLANS.map((p) => (
             <div key={p.name} className="fx-plan">
-              <span className="fx-eyebrow sm">{p.tag}</span>
-              <span className="fx-plan-name">{p.name}</span>
+              <span className="fx-eyebrow sm">{t(p.tag)}</span>
+              <span className="fx-plan-name">{t(p.name)}</span>
               <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                 <span className="fx-price">{p.rub} ₽</span>
-                <span className="small">или {p.stars} ⭐ · 30 дней</span>
+                <span className="small">{t("или {stars} ⭐ · 30 дней", { stars: p.stars })}</span>
               </span>
               <span className="small">
-                {p.devices} · {p.traffic} трафика
+                {t(p.devices)} · {t("{traffic} трафика", { traffic: t(p.traffic) })}
               </span>
               <button className="fx-btn ghost sm" style={{ marginTop: "auto" }} onClick={open(VPN_LINKS.plans)}>
-                Купить
+                {t("Купить")}
               </button>
             </div>
           ))}
         </div>
         <span className="small dim">
-          На 3, 6 и 12 месяцев — дешевле до 35%. Оплата по СБП и банковской картой, в боте — ещё звёздами Telegram, через
-          CryptoBot, xRocket или USDT. UpFPS остаётся бесплатной: VPN — отдельная подписка.
+          {t("На 3, 6 и 12 месяцев — дешевле до 35%. Оплата по СБП и банковской картой, в боте — ещё звёздами Telegram, через CryptoBot, xRocket или USDT. UpFPS остаётся бесплатной: VPN — отдельная подписка.")}
         </span>
       </section>
 
       <section className="card" style={{ gap: 18 }}>
         <Heading
-          eyebrow="Проще, чем кажется"
+          eyebrow={t("Проще, чем кажется")}
           title={
             <>
-              Три шага — <span>и ты в деле.</span>
+              {t("Три шага —")} <span>{t("и ты в деле.")}</span>
             </>
           }
         />
@@ -514,14 +518,14 @@ export function Vpn() {
           {STEPS.map((st, i) => (
             <div key={st.title} className="fx-step">
               <span className="fx-step-n">{String(i + 1).padStart(2, "0")}</span>
-              <span style={{ fontWeight: 700, fontSize: 14 }}>{st.title}</span>
-              <span className="small">{st.text}</span>
+              <span style={{ fontWeight: 700, fontSize: 14 }}>{t(st.title)}</span>
+              <span className="small">{t(st.text, { bot: VPN_BOT })}</span>
             </div>
           ))}
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 16 }}>
           <button className="fx-btn" onClick={open(VPN_LINKS.bot)}>
-            <TgIcon color="#06111f" /> Открыть Telegram-бота
+            <TgIcon color="#06111f" /> {t("Открыть Telegram-бота")}
           </button>
           <span className="mono dim" style={{ fontSize: 13 }}>
             {VPN_BOT}
@@ -531,19 +535,19 @@ export function Vpn() {
 
       <section className="card" style={{ gap: 16 }}>
         <Heading
-          eyebrow="Есть вопросы?"
+          eyebrow={t("Есть вопросы?")}
           title={
             <>
-              Всё по делу. <span>Без лишнего.</span>
+              {t("Всё по делу.")} <span>{t("Без лишнего.")}</span>
             </>
           }
         />
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 20 }}>
           {FAQ.map((f) => (
             <div key={f.q} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <span style={{ fontWeight: 600, fontSize: 14 }}>{f.q}</span>
+              <span style={{ fontWeight: 600, fontSize: 14 }}>{t(f.q)}</span>
               <span className="small" style={{ lineHeight: 1.5 }}>
-                {f.a}
+                {t(f.a, { reserve: VPN_RESERVE_BOT, channel: VPN_CHANNEL })}
               </span>
             </div>
           ))}
@@ -554,15 +558,15 @@ export function Vpn() {
         <span className="fx-logo sm">
           FANTOMAS <b>VPN</b>
         </span>
-        <span className="small dim">Выбирай свой маршрут.</span>
+        <span className="small dim">{t("Выбирай свой маршрут.")}</span>
         <span style={{ flex: 1 }} />
         {[
-          ["Сайт", VPN_SITE],
-          ["Новости", VPN_LINKS.news],
-          ["Запасной бот", VPN_LINKS.reserve],
-          ["Поддержка", VPN_LINKS.support],
-          ["Соглашение", VPN_LINKS.terms],
-          ["Конфиденциальность", VPN_LINKS.privacy],
+          [t("Сайт"), VPN_SITE],
+          [t("Новости"), VPN_LINKS.news],
+          [t("Запасной бот"), VPN_LINKS.reserve],
+          [t("Поддержка"), VPN_LINKS.support],
+          [t("Соглашение"), VPN_LINKS.terms],
+          [t("Конфиденциальность"), VPN_LINKS.privacy],
         ].map(([label, url]) => (
           <button key={label} className="link" onClick={open(url)}>
             {label}

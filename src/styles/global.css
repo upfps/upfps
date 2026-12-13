@@ -1029,3 +1029,25 @@ select.input option { background: var(--card); color: var(--text); }
 }
 .nav-update b { color: var(--accent); font-family: var(--font-mono); }
 .nav-update .btn { align-self: flex-start; }
+
+/* ---------- язык ---------- */
+.nav-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+.nav-foot .nav-version { margin: 0; padding: 0; }
+.nav-lang {
+  font: inherit;
+  font-size: 12px;
+  color: var(--text-3);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 3px 6px;
+  cursor: pointer;
+}
+.nav-lang:hover { color: var(--text-2); border-color: var(--border-strong, var(--border)); }
+.nav-lang option { background: var(--card); color: var(--text); }

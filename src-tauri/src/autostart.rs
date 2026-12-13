@@ -44,7 +44,7 @@ fn task_xml(exe: &str, user: &str, logon: bool) -> String {
     let user = xml_escape(user);
     let (description, triggers, policy, args) = if logon {
         (
-            "UpFPS: запуск в трее при входе в Windows",
+            "UpFPS: запуск в трее при входе в Windows", // i18n: нет
             format!(
                 "\n  <Triggers>\n    <LogonTrigger>\n      <Enabled>true</Enabled>\n      <UserId>{user}</UserId>\n      <Delay>PT10S</Delay>\n    </LogonTrigger>\n  </Triggers>"
             ),
@@ -55,7 +55,7 @@ fn task_xml(exe: &str, user: &str, logon: bool) -> String {
         // Без расписания. Parallel: пока UpFPS открыта, задача числится запущенной, и с IgnoreNew
         // ярлык не показал бы окно; новая копия сама отдаёт управление уже открытой.
         (
-            "UpFPS: запуск с ярлыка с правами администратора, разрешение дано при установке",
+            "UpFPS: запуск с ярлыка с правами администратора, разрешение дано при установке", // i18n: нет
             String::new(),
             "Parallel",
             "",
@@ -148,7 +148,7 @@ fn create_task(name: &str, xml: &str) -> std::io::Result<std::process::Output> {
 
 pub fn enable() -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-    let user = current_user().ok_or("не удалось определить пользователя")?;
+    let user = current_user().ok_or(crate::i18n::tr("не удалось определить пользователя"))?;
     let xml = task_xml(&exe.to_string_lossy(), &user, true);
     scheduler_result(create_task(TASK_NAME, &xml))
 }
@@ -156,9 +156,12 @@ pub fn enable() -> Result<(), String> {
 fn scheduler_result(out: std::io::Result<std::process::Output>) -> Result<(), String> {
     match out {
         Ok(o) if o.status.success() => Ok(()),
-        Ok(_) => Err("Планировщик заданий отказал: нужны права администратора.".into()),
-        Err(e) => Err(format!(
-            "Не удалось обратиться к Планировщику заданий ({e})."
+        Ok(_) => {
+            Err(crate::i18n::tr("Планировщик заданий отказал: нужны права администратора.").into())
+        }
+        Err(e) => Err(crate::trf!(
+            "Не удалось обратиться к Планировщику заданий ({e}).",
+            e
         )),
     }
 }
@@ -166,7 +169,7 @@ fn scheduler_result(out: std::io::Result<std::process::Output>) -> Result<(), St
 /// Задача для запуска с ярлыка без окна UAC (вызывает установщик, у него уже есть права).
 fn register_launch() -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-    let user = current_user().ok_or("не удалось определить пользователя")?;
+    let user = current_user().ok_or(crate::i18n::tr("не удалось определить пользователя"))?;
     let xml = task_xml(&exe.to_string_lossy(), &user, false);
     scheduler_result(create_task(LAUNCH_TASK, &xml))
 }
@@ -179,6 +182,14 @@ fn register_launch() -> Result<(), String> {
 /// а если задачи нет — обычным окном UAC. Отказались — работаем с тем, что есть.
 pub fn startup() -> bool {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    // Установщик передаёт язык, выбранный при установке (LANGID NSIS).
+    if let Some(id) = args
+        .iter()
+        .find_map(|a| a.strip_prefix("--lang="))
+        .and_then(|v| v.parse::<u32>().ok())
+    {
+        crate::i18n::save(crate::i18n::Lang::from_langid(id));
+    }
     if args.iter().any(|a| a == REGISTER_ARG) {
         std::process::exit(if register_launch().is_ok() { 0 } else { 1 });
     }

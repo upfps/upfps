@@ -8,15 +8,18 @@ use tauri::{
 };
 use tauri_plugin_positioner::{Position, WindowExt};
 
+use crate::i18n::tr;
 use crate::{autostart, gamemode};
 
 pub const MAIN: &str = "main";
 pub const POPUP: &str = "tray";
 
-/// Пункты меню с галочками: их состояние обновляем, когда оно меняется где-то ещё.
+/// Пункты меню: галочки обновляем, когда состояние меняется где-то ещё, а надписи — при смене языка.
 pub struct TrayMenu {
+    open: MenuItem<Wry>,
     game: CheckMenuItem<Wry>,
     autostart: CheckMenuItem<Wry>,
+    quit: MenuItem<Wry>,
 }
 
 pub fn show_main<R: Runtime>(app: &AppHandle<R>) {
@@ -44,15 +47,20 @@ fn toggle_popup<R: Runtime>(app: &AppHandle<R>) {
     let _ = popup.set_focus();
 }
 
-/// Галочки в меню — по настоящему состоянию.
+/// Галочки в меню — по настоящему состоянию; надписи и подсказка — на текущем языке.
 pub fn sync_menu(app: &AppHandle) {
     let Some(menu) = app.try_state::<TrayMenu>() else {
         return;
     };
+    let _ = menu.open.set_text(tr("Открыть UpFPS"));
+    let _ = menu.game.set_text(tr("Игровой режим"));
+    let _ = menu.autostart.set_text(tr("Запускать вместе с Windows"));
+    let _ = menu.quit.set_text(tr("Выход"));
     if let Some(gm) = app.try_state::<gamemode::GameMode>() {
         let _ = menu.game.set_checked(gm.is_active());
     }
     let _ = menu.autostart.set_checked(autostart::cached(app));
+    refresh_tooltip(app);
 }
 
 /// Иконка: логотип; жёлтая точка — мышь пора заряжать.
@@ -82,37 +90,40 @@ pub fn refresh_tooltip(app: &AppHandle) {
         .and_then(|d| d.mouse())
         && let Some(b) = m.battery
     {
-        let note = if m.charging {
-            ", заряжается"
+        parts.push(if m.charging {
+            crate::trf!("мышь {b}%, заряжается", b)
         } else if m.asleep {
-            ", не на связи"
+            crate::trf!("мышь {b}%, не на связи", b)
         } else {
-            ""
-        };
-        parts.push(format!("мышь {b}%{note}"));
+            crate::trf!("мышь {b}%", b)
+        });
     }
     if let Some(best) = app
         .try_state::<crate::ping::PingState>()
         .and_then(|p| p.best())
         && let Some(ms) = best.ms
     {
-        parts.push(format!("пинг {ms} мс ({})", best.name));
+        parts.push(crate::trf!(
+            "пинг {ms} мс ({region})",
+            ms,
+            region = tr(best.name)
+        ));
     }
     let _ = tray.set_tooltip(Some(parts.join(" · ")));
 }
 
 pub fn create(app: &AppHandle) -> tauri::Result<()> {
-    let open = MenuItem::with_id(app, "open", "Открыть UpFPS", true, None::<&str>)?;
-    let game = CheckMenuItem::with_id(app, "game", "Игровой режим", true, false, None::<&str>)?;
+    let open = MenuItem::with_id(app, "open", tr("Открыть UpFPS"), true, None::<&str>)?;
+    let game = CheckMenuItem::with_id(app, "game", tr("Игровой режим"), true, false, None::<&str>)?;
     let autostart = CheckMenuItem::with_id(
         app,
         "autostart",
-        "Запускать вместе с Windows",
+        tr("Запускать вместе с Windows"),
         true,
         false,
         None::<&str>,
     )?;
-    let quit = MenuItem::with_id(app, "quit", "Выход", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", tr("Выход"), true, None::<&str>)?;
     let sep1 = PredefinedMenuItem::separator(app)?;
     let sep2 = PredefinedMenuItem::separator(app)?;
     let menu = Menu::with_items(app, &[&open, &sep1, &game, &autostart, &sep2, &quit])?;
@@ -164,7 +175,12 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
         builder = builder.icon(icon.clone());
     }
     builder.build(app)?;
-    app.manage(TrayMenu { game, autostart });
+    app.manage(TrayMenu {
+        open,
+        game,
+        autostart,
+        quit,
+    });
     sync_menu(app);
     Ok(())
 }

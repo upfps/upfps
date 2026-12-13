@@ -5,6 +5,7 @@ import { useGameMode } from "../hooks/useGameMode";
 import { useDevices, usePing } from "../hooks/useLive";
 import { DeviceRow } from "../components/DeviceRow";
 import { Bolt, IconHeadset, IconMouse } from "../components/Icons";
+import { t } from "../i18n";
 
 function Tile({ label, value, title }: { label: string; value: string; title?: string }) {
   return (
@@ -59,7 +60,7 @@ export function TrayPopup() {
         <label
           className="check"
           style={{ fontSize: 12, gap: 8, color: gm.status?.active ? "var(--accent)" : undefined }}
-          title={gm.status?.active ? "Выключить и вернуть как было" : "Закрыть фон и включить игровые настройки"}
+          title={gm.status?.active ? t("Выключить и вернуть как было") : t("Закрыть фон и включить игровые настройки")}
         >
           <input
             type="checkbox"
@@ -67,21 +68,21 @@ export function TrayPopup() {
             disabled={!gm.status || gm.status.busy}
             onChange={(e) => gm.run(setGameMode(e.target.checked))}
           />
-          {gm.status?.busy ? (gm.status.active ? "Возвращаю…" : "Включаю…") : "Игровой режим"}
+          {gm.status?.busy ? (gm.status.active ? t("Возвращаю…") : t("Включаю…")) : t("Игровой режим")}
         </label>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <span className="eyebrow" style={{ fontSize: 10 }}>
-          Устройства
+          {t("Устройства")}
         </span>
-        <DeviceRow icon={<IconMouse />} title="Мышь" device={mouse} scanned={scanned} missing="не найдена" />
+        <DeviceRow icon={<IconMouse />} title={t("Мышь")} device={mouse} scanned={scanned} missing={t("не найдена")} />
         <DeviceRow
           icon={<IconHeadset />}
-          title="Наушники"
+          title={t("Наушники")}
           device={headset}
           scanned={scanned}
-          missing="беспроводные не найдены"
+          missing={t("беспроводные не найдены")}
         />
       </div>
 
@@ -90,16 +91,16 @@ export function TrayPopup() {
         <Tile
           label="CPU"
           value={!snap ? "—" : snap.cpuTemp != null ? `${Math.round(snap.cpuTemp)}°` : `${Math.round(snap.cpuLoad)}%`}
-          title={snap?.cpuTemp != null ? `Загрузка ${Math.round(snap.cpuLoad)}%` : "Загрузка процессора"}
+          title={snap?.cpuTemp != null ? t("Загрузка {n}%", { n: Math.round(snap.cpuLoad) }) : t("Загрузка процессора")}
         />
         <Tile
-          label="ОЗУ"
+          label={t("ОЗУ")}
           value={snap ? `${Math.round((snap.ramUsedBytes / snap.ramTotalBytes) * 100)}%` : "—"}
         />
         <Tile
-          label="Пинг"
-          value={best?.ms != null ? `${best.ms} мс` : "—"}
-          title={best ? `${best.name} — ${PING_TARGET}` : `Нет ответа: ${PING_TARGET}`}
+          label={t("Пинг")}
+          value={best?.ms != null ? t("{n} мс", { n: best.ms }) : "—"}
+          title={best ? `${best.name} — ${t(PING_TARGET)}` : t("Нет ответа: {target}", { target: t(PING_TARGET) })}
         />
       </div>
 
@@ -108,7 +109,7 @@ export function TrayPopup() {
         style={{ height: 44, justifyContent: "center", background: "transparent", marginTop: "auto" }}
         onClick={() => invoke("show_main_window")}
       >
-        Открыть UpFPS
+        {t("Открыть UpFPS")}
       </button>
     </div>
   );
