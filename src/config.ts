@@ -1,0 +1,44 @@
+// Тексты и ссылки, которые меняются без правки компонентов.
+
+/** Наш VPN — FANTOMAS VPN (название — латиницей, как на сайте и в боте). */
+export const VPN_NAME = "FANTOMAS";
+export const VPN_FULL_NAME = "FANTOMAS VPN";
+
+/**
+ * Сайт VPN. Ссылки на бота идут через `/bot` сайта: если бот сменится, сайт сам отправит в новый.
+ * Адреса серверов VPN сюда не пишем — они приходят только из ключа пользователя.
+ */
+export const VPN_SITE = "https://fantomas.store";
+export const VPN_SITE_LABEL = "fantomas.store";
+export const VPN_LINKS = {
+  /** Бот: «Старт» — 3 дня бесплатно. */
+  bot: `${VPN_SITE}/bot`,
+  plans: `${VPN_SITE}/bot?start=plans`,
+  /** Страница поддержки на сайте (бот поддержки и почта). */
+  support: `${VPN_SITE}/support`,
+  /** Канал новостей. */
+  news: `${VPN_SITE}/news`,
+  /** Запасной бот — если с основным что-то случится. */
+  reserve: `${VPN_SITE}/reserve`,
+  terms: `${VPN_SITE}/terms`,
+  privacy: `${VPN_SITE}/privacy`,
+};
+export const VPN_BOT = "@Fantomasvpn_bot";
+export const VPN_RESERVE_BOT = "@fantomasrez_bot";
+export const VPN_CHANNEL = "@fantomasvpn";
+
+/**
+ * Тарифы — как на fantomas.store (сверено 12.12.2026). Цены меняются в боте и на сайте;
+ * если поменялись там — поправить здесь.
+ */
+export const VPN_PLANS = [
+  { tag: "Для себя", name: "Персональный", rub: 129, stars: 79, devices: "2 устройства", traffic: "100 ГБ" },
+  { tag: "Больше возможностей", name: "Комфорт", rub: 199, stars: 119, devices: "3 устройства", traffic: "200 ГБ" },
+  { tag: "Для близких", name: "Семейный", rub: 319, stars: 199, devices: "Без лимита устройств", traffic: "300 ГБ" },
+  { tag: "Для команды", name: "Бизнес", rub: 579, stars: 349, devices: "Без лимита устройств", traffic: "500 ГБ" },
+];
+export const VPN_TRIAL = "3 дня и 15 ГБ бесплатно";
+
+/** Telegram-бот самой UpFPS (не VPN). */
+export const TELEGRAM_BOT = "@uupfps_bot";
+export const TELEGRAM_BOT_URL = "https://t.me/uupfps_bot?start=upfps";

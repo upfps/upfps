@@ -1,0 +1,13 @@
+OpenRGB 1.1 (release_1.1, commit 8e16de2) — Open source RGB lighting control.
+License: GNU General Public License v2.0 (OpenRGB-LICENSE.txt).
+Unmodified official Windows 64-bit build: OpenRGB_1.1_Windows_64_8e16de2.zip
+SHA-256 of the archive: 63291726c6fc84eb479ef2ee752e97e1187f6ce9c49fd27eee40ded588a8172a
+Source code: https://codeberg.org/OpenRGB/OpenRGB/src/tag/release_1.1
+Downloads:   https://codeberg.org/OpenRGB/OpenRGB/releases/tag/release_1.1
+UpFPS starts it as a local SDK server (127.0.0.1) only while lighting is being changed.
+
+UpFPS ships OpenRGB 1.1 without SmbusI801.bin, SmbusPIIX4.bin, SmbusNCT6793.bin,
+SmbusIntelSkylakeIMC.bin and LpcIO.bin (PawnIO modules from the official zip):
+without them OpenRGB never accesses SMBus / Super I/O. Writing to SMBus while
+another program (Armoury Crate, iCUE, HWiNFO) uses it has corrupted DDR5 SPD
+chips (OpenRGB issues #1171, #4934). All other files are unmodified.

@@ -1,0 +1,103 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "UpFPS",
+  "version": "0.1.0",
+  "identifier": "app.upfps.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "UpFPS",
+        "url": "index.html",
+        "width": 1200,
+        "height": 820,
+        "minWidth": 960,
+        "minHeight": 640,
+        "center": true,
+        "decorations": false,
+        "visible": false,
+        "backgroundColor": "#0E1013"
+      },
+      {
+        "label": "tray",
+        "title": "UpFPS",
+        "url": "tray.html",
+        "width": 340,
+        "height": 400,
+        "resizable": false,
+        "maximizable": false,
+        "minimizable": false,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false,
+        "backgroundColor": "#15181D"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src ipc: http://ipc.localhost",
+      "devCsp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "createUpdaterArtifacts": true,
+    "targets": [
+      "nsis"
+    ],
+    "externalBin": [
+      "binaries/presentmon",
+      "binaries/xray",
+      "binaries/headsetcontrol"
+    ],
+    "resources": {
+      "binaries/PresentMon-LICENSE.txt": "licenses/PresentMon-LICENSE.txt",
+      "binaries/xray/Xray-LICENSE.txt": "licenses/Xray-LICENSE.txt",
+      "binaries/xray/Wintun-LICENSE.txt": "licenses/Wintun-LICENSE.txt",
+      "binaries/xray/wintun.dll": "wintun.dll",
+      "binaries/xray/geoip.dat": "xray/geoip.dat",
+      "binaries/xray/geosite.dat": "xray/geosite.dat",
+      "binaries/openrgb": "openrgb",
+      "binaries/openrgb/OpenRGB-LICENSE.txt": "licenses/OpenRGB-LICENSE.txt",
+      "binaries/openrgb/OpenRGB-SOURCE.txt": "licenses/OpenRGB-SOURCE.txt",
+      "binaries/HeadsetControl-LICENSE.txt": "licenses/HeadsetControl-LICENSE.txt",
+      "binaries/HeadsetControl-SOURCE.txt": "licenses/HeadsetControl-SOURCE.txt",
+      "binaries/pawnio/PawnIO_setup.exe": "pawnio/PawnIO_setup.exe",
+      "binaries/pawnio/PawnIO-SOURCE.txt": "licenses/PawnIO-SOURCE.txt",
+      "binaries/pawnio/PawnIO.Modules-COPYING.txt": "licenses/PawnIO.Modules-COPYING.txt"
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "perMachine",
+        "languages": [
+          "Russian"
+        ],
+        "installerHooks": "./windows/hooks.nsh"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDY3NkIxMkZBQjZDNzlBN0QKUldSOW1zZTIraEpyWjNxcDFSeEJvWlg3b2hwTXBwSGFuQkd6anV5SWJUUEpmRndmZ1RuSUNjdnEK",
+      "endpoints": [
+        "https://upfps.com/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}

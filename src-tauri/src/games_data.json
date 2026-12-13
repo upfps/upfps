@@ -1,0 +1,5299 @@
+[
+ {
+  "key": "aces",
+  "name": "War Thunder",
+  "appId": 236390,
+  "exe": [
+   "aces"
+  ],
+  "cmd": [],
+  "format": "blk",
+  "files": [
+   {
+    "base": "game",
+    "path": "config.blk"
+   }
+  ],
+  "version": null,
+  "alwaysWrite": {
+   "graphicsQuality:t": "custom"
+  },
+  "notes": [
+   "War Thunder при запуске проверяет файл: всё, что вне пределов меню, сбрасывает. UpFPS пишет только значения из меню и ставит режим «Свои настройки».",
+   "Оптимизация в NVIDIA App может сбрасывать эти настройки при каждом запуске — если пользуешься, выключи её для War Thunder."
+  ],
+  "settings": [
+   {
+    "id": "textures",
+    "title": "Качество текстур",
+    "impact": "low",
+    "note": "Видеопамять; при её нехватке игра сама понижает.",
+    "options": [
+     {
+      "label": "Низко",
+      "values": {
+       "graphics/texquality:t": "low"
+      },
+      "verified": true
+     },
+     {
+      "label": "Средне",
+      "values": {
+       "graphics/texquality:t": "medium"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высоко",
+      "values": {
+       "graphics/texquality:t": "high"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "shadows",
+    "title": "Качество теней",
+    "impact": "medium",
+    "note": "ultralow — только в режиме старых видеокарт, не писать.",
+    "options": [
+     {
+      "label": "Низко",
+      "values": {
+       "graphics/shadowQuality:t": "low"
+      },
+      "verified": true
+     },
+     {
+      "label": "Средне",
+      "values": {
+       "graphics/shadowQuality:t": "medium"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высоко",
+      "values": {
+       "graphics/shadowQuality:t": "high"
+      },
+      "verified": true
+     },
+     {
+      "label": "Ультра",
+      "values": {
+       "graphics/shadowQuality:t": "ultrahigh"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "water",
+    "title": "Качество воды",
+    "impact": "medium",
+    "note": "",
+    "options": [
+     {
+      "label": "Низко",
+      "values": {
+       "graphics/waterQuality:t": "low"
+      },
+      "verified": true
+     },
+     {
+      "label": "Средне",
+      "values": {
+       "graphics/waterQuality:t": "medium"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высоко",
+      "values": {
+       "graphics/waterQuality:t": "high"
+      },
+      "verified": true
+     },
+     {
+      "label": "Ультра",
+      "values": {
+       "graphics/waterQuality:t": "ultrahigh"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "waterFx",
+    "title": "Качество эффектов воды",
+    "impact": "low",
+    "note": "",
+    "options": [
+     {
+      "label": "Низко",
+      "values": {
+       "graphics/waterEffectsQuality:t": "low"
+      },
+      "verified": true
+     },
+     {
+      "label": "Средне",
+      "values": {
+       "graphics/waterEffectsQuality:t": "medium"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высоко",
+      "values": {
+       "graphics/waterEffectsQuality:t": "high"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "fx",
+    "title": "Качество эффектов",
+    "impact": "medium",
+    "note": "«Высоко» → «Средне» даёт 4–8% (Switchblade). ultrahigh недоступно с SSAA — не писать.",
+    "options": [
+     {
+      "label": "Низко",
+      "values": {
+       "graphics/fxQuality:t": "low"
+      },
+      "verified": true
+     },
+     {
+      "label": "Средне",
+      "values": {
+       "graphics/fxQuality:t": "medium"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высоко",
+      "values": {
+       "graphics/fxQuality:t": "high"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "haze",
+    "title": "Дрожание воздуха",
+    "impact": "low",
+    "note": "В меню 0–100, в файле 0.0–1.0.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "graphics/fxDistortionStrength:r": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "graphics/fxDistortionStrength:r": "1"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "terrain",
+    "title": "Качество ландшафта",
+    "impact": "medium",
+    "note": "Слайдер 0–5 (5 — только с прямыми декалями). Около 6% (Switchblade).",
+    "options": [
+     {
+      "label": "0",
+      "values": {
+       "graphics/landquality:i": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "1",
+      "values": {
+       "graphics/landquality:i": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "2",
+      "values": {
+       "graphics/landquality:i": "2"
+      },
+      "verified": true
+     },
+     {
+      "label": "3",
+      "values": {
+       "graphics/landquality:i": "3"
+      },
+      "verified": true
+     },
+     {
+      "label": "4",
+      "values": {
+       "graphics/landquality:i": "4"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "displacement",
+    "title": "Смещение рельефа",
+    "impact": "low",
+    "note": "Диапазон 0–4.",
+    "options": [
+     {
+      "label": "0",
+      "values": {
+       "graphics/displacementQuality:i": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "1",
+      "values": {
+       "graphics/displacementQuality:i": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "2",
+      "values": {
+       "graphics/displacementQuality:i": "2"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "farTerrain",
+    "title": "Детали дальнего ландшафта",
+    "impact": "low",
+    "note": "4096 = выкл., 8192 = вкл.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "graphics/lastClipSize:i": "4096"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "graphics/lastClipSize:i": "8192"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "treeRange",
+    "title": "Дальность деревьев",
+    "impact": "medium",
+    "note": "От 0.5 до предела из settings.blk (обычно 3.0), шаг 0.1. Gaijin: деревья и дома на всех пресетах видны примерно одинаково далеко.",
+    "options": [
+     {
+      "label": "50%",
+      "values": {
+       "graphics/rendinstDistMul:r": "0.5"
+      },
+      "verified": true
+     },
+     {
+      "label": "85%",
+      "values": {
+       "graphics/rendinstDistMul:r": "0.85"
+      },
+      "verified": true
+     },
+     {
+      "label": "100%",
+      "values": {
+       "graphics/rendinstDistMul:r": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "130%",
+      "values": {
+       "graphics/rendinstDistMul:r": "1.3"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "objectRange",
+    "title": "Дальность объектов",
+    "impact": "medium",
+    "note": "Тот же диапазон.",
+    "options": [
+     {
+      "label": "50%",
+      "values": {
+       "graphics/rendinstExDistMul:r": "0.5"
+      },
+      "verified": true
+     },
+     {
+      "label": "85%",
+      "values": {
+       "graphics/rendinstExDistMul:r": "0.85"
+      },
+      "verified": true
+     },
+     {
+      "label": "100%",
+      "values": {
+       "graphics/rendinstExDistMul:r": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "130%",
+      "values": {
+       "graphics/rendinstExDistMul:r": "1.3"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "grassRange",
+    "title": "Дальность травы",
+    "impact": "medium",
+    "note": "0.1–1.8; меньше 0.1 игра поднимет обратно.",
+    "options": [
+     {
+      "label": "10%",
+      "values": {
+       "graphics/grassRadiusMul:r": "0.1"
+      },
+      "verified": true
+     },
+     {
+      "label": "75%",
+      "values": {
+       "graphics/grassRadiusMul:r": "0.75"
+      },
+      "verified": true
+     },
+     {
+      "label": "100%",
+      "values": {
+       "graphics/grassRadiusMul:r": "1"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "grassQuality",
+    "title": "Качество травы (скрыто в меню)",
+    "impact": "low",
+    "note": "Ставят пресеты, в меню не видно.",
+    "options": [
+     {
+      "label": "Низко",
+      "values": {
+       "graphics/grassQuality:t": "low"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высоко",
+      "values": {
+       "graphics/grassQuality:t": "high"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "volfog",
+    "title": "Объёмный туман (скрыто в меню)",
+    "impact": "low",
+    "note": "Ставят пресеты, в меню не видно.",
+    "options": [
+     {
+      "label": "Низко",
+      "values": {
+       "graphics/volfogQuality:t": "low"
+      },
+      "verified": true
+     },
+     {
+      "label": "Средне",
+      "values": {
+       "graphics/volfogQuality:t": "medium"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высоко",
+      "values": {
+       "graphics/volfogQuality:t": "high"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "physics",
+    "title": "Качество физики",
+    "impact": "medium",
+    "note": "Диапазон 0–5; нагрузка на процессор.",
+    "options": [
+     {
+      "label": "1",
+      "values": {
+       "graphics/physicsQuality:i": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "3",
+      "values": {
+       "graphics/physicsQuality:i": "3"
+      },
+      "verified": true
+     },
+     {
+      "label": "4",
+      "values": {
+       "graphics/physicsQuality:i": "4"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "cloudsAir",
+    "title": "Качество облаков (в полёте)",
+    "impact": "low",
+    "note": "В файле инвертировано: 2 — низко, 0 — высоко.",
+    "options": [
+     {
+      "label": "Низко",
+      "values": {
+       "graphics/cloudsQuality:i": "2"
+      },
+      "verified": true
+     },
+     {
+      "label": "Средне",
+      "values": {
+       "graphics/cloudsQuality:i": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высоко",
+      "values": {
+       "graphics/cloudsQuality:i": "0"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "sky",
+    "title": "Качество неба",
+    "impact": "low",
+    "note": "Тоже инвертировано: 2 — низко.",
+    "options": [
+     {
+      "label": "Низко",
+      "values": {
+       "graphics/skyQuality:i": "2"
+      },
+      "verified": true
+     },
+     {
+      "label": "Средне",
+      "values": {
+       "graphics/skyQuality:i": "1"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "cloudsGround",
+    "title": "Качество облаков (на земле)",
+    "impact": "low",
+    "note": "1024–4096 с шагом 256.",
+    "options": [
+     {
+      "label": "1024",
+      "values": {
+       "graphics/panoramaResolution:i": "1024"
+      },
+      "verified": true
+     },
+     {
+      "label": "2048",
+      "values": {
+       "graphics/panoramaResolution:i": "2048"
+      },
+      "verified": true
+     },
+     {
+      "label": "2560",
+      "values": {
+       "graphics/panoramaResolution:i": "2560"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "gi",
+    "title": "Глобальное освещение",
+    "impact": "medium",
+    "note": "",
+    "options": [
+     {
+      "label": "Низко",
+      "values": {
+       "graphics/giQuality:t": "low"
+      },
+      "verified": true
+     },
+     {
+      "label": "Средне",
+      "values": {
+       "graphics/giQuality:t": "medium"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высоко",
+      "values": {
+       "graphics/giQuality:t": "high"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "ssao",
+    "title": "Качество SSAO",
+    "impact": "medium",
+    "note": "В меню 1–2; 0 игра поднимет до 1.",
+    "options": [
+     {
+      "label": "Низко",
+      "values": {
+       "render/ssaoQuality:i": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высоко",
+      "values": {
+       "render/ssaoQuality:i": "2"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "ssr",
+    "title": "Качество отражений",
+    "impact": "medium",
+    "note": "Диапазон 0–4, пресеты используют 0–2.",
+    "options": [
+     {
+      "label": "0",
+      "values": {
+       "render/ssrQuality:i": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "1",
+      "values": {
+       "render/ssrQuality:i": "1"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "selfReflection",
+    "title": "Собственные отражения",
+    "impact": "low",
+    "note": "",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "render/selfReflection:b": "no"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "render/selfReflection:b": "yes"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "contactShadows",
+    "title": "Тени мелких объектов",
+    "impact": "low",
+    "note": "0–2.",
+    "options": [
+     {
+      "label": "0",
+      "values": {
+       "graphics/contactShadowsQuality:i": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "1",
+      "values": {
+       "graphics/contactShadowsQuality:i": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "2",
+      "values": {
+       "graphics/contactShadowsQuality:i": "2"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "aniso",
+    "title": "Анизотропная фильтрация",
+    "impact": "low",
+    "note": "Почти бесплатно (Switchblade).",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "graphics/anisotropy:i": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "2x",
+      "values": {
+       "graphics/anisotropy:i": "2"
+      },
+      "verified": true
+     },
+     {
+      "label": "4x",
+      "values": {
+       "graphics/anisotropy:i": "4"
+      },
+      "verified": true
+     },
+     {
+      "label": "8x",
+      "values": {
+       "graphics/anisotropy:i": "8"
+      },
+      "verified": true
+     },
+     {
+      "label": "16x",
+      "values": {
+       "graphics/anisotropy:i": "16"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "aa",
+    "title": "Сглаживание",
+    "impact": "low",
+    "note": "TAA ~3% (Switchblade). Строки dlss/xess/fsr выведены из подписей — не писать.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "video/antialiasing_mode:t": "off"
+      },
+      "verified": true
+     },
+     {
+      "label": "FXAA (низк.)",
+      "values": {
+       "video/antialiasing_mode:t": "low_fxaa"
+      },
+      "verified": true
+     },
+     {
+      "label": "FXAA (выс.)",
+      "values": {
+       "video/antialiasing_mode:t": "high_fxaa"
+      },
+      "verified": true
+     },
+     {
+      "label": "TAA",
+      "values": {
+       "video/antialiasing_mode:t": "taa"
+      },
+      "verified": true
+     },
+     {
+      "label": "TSR",
+      "values": {
+       "video/antialiasing_mode:t": "tsr"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "bloom",
+    "title": "Качество свечения",
+    "impact": "low",
+    "note": "Диапазон 0–3.",
+    "options": [
+     {
+      "label": "0",
+      "values": {
+       "graphics/bloomQuality:i": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "1",
+      "values": {
+       "graphics/bloomQuality:i": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "3",
+      "values": {
+       "graphics/bloomQuality:i": "3"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "lensFlares",
+    "title": "Блики линз",
+    "impact": "low",
+    "note": "Мешают видеть.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "graphics/lenseFlares:b": "no"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "graphics/lenseFlares:b": "yes"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "localTone",
+    "title": "Локальная тональная коррекция",
+    "impact": "low",
+    "note": "",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "graphics/localTone:b": "no"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "graphics/localTone:b": "yes"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "motionBlur",
+    "title": "Размытие в движении",
+    "impact": "low",
+    "note": "Диапазон 0–10.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "graphics/motionBlurStrength:i": "0"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "mirror",
+    "title": "Отражения в зеркалах кабины",
+    "impact": "low",
+    "note": "Диапазон 0–10.",
+    "options": [
+     {
+      "label": "0",
+      "values": {
+       "graphics/mirrorQuality:i": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "5",
+      "values": {
+       "graphics/mirrorQuality:i": "5"
+      },
+      "verified": true
+     },
+     {
+      "label": "10",
+      "values": {
+       "graphics/mirrorQuality:i": "10"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "tracks",
+    "title": "Следы гусениц и шин",
+    "impact": "low",
+    "note": "",
+    "options": [
+     {
+      "label": "Нет",
+      "values": {
+       "graphics/tireTracksQuality:i": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Средне",
+      "values": {
+       "graphics/tireTracksQuality:i": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высоко",
+      "values": {
+       "graphics/tireTracksQuality:i": "2"
+      },
+      "verified": true
+     },
+     {
+      "label": "Ультра",
+      "values": {
+       "graphics/tireTracksQuality:i": "3"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "shore",
+    "title": "Улучшенный берег",
+    "impact": "low",
+    "note": "",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "graphics/advancedShore:b": "no"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "graphics/advancedShore:b": "yes"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "riGpu",
+    "title": "GPU-объекты (без подписи в меню)",
+    "impact": "low",
+    "note": "Ставят пресеты.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "graphics/riGpuObjects:b": "no"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "graphics/riGpuObjects:b": "yes"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "renderRes",
+    "title": "Разрешение рендеринга",
+    "impact": "high",
+    "note": "Ниже 100% — цели мутнее. UpFPS держит 100% (как FSR выкл. в CS2); 85% можно предложить вручную очень слабым ПК.",
+    "options": [
+     {
+      "label": "100%",
+      "values": {
+       "graphics/backgroundScale:r": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "85%",
+      "values": {
+       "graphics/backgroundScale:r": "0.85"
+      },
+      "verified": true
+     },
+     {
+      "label": "70%",
+      "values": {
+       "graphics/backgroundScale:r": "0.7"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "ssaa",
+    "title": "SSAA",
+    "impact": "high",
+    "note": "4.0 = 4X — в 3–4 раза дороже; несовместимо с трассировкой лучей.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "graphics/ssaa:r": "1"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "rt",
+    "title": "Трассировка лучей",
+    "impact": "high",
+    "note": "Оба ключа должны совпадать. Нужен DirectX 12; по Switchblade — чисто косметика. UpFPS только выключает.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "graphics/enableBVH:b": "no",
+       "graphics/bvhMode:t": "off"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "latency",
+    "title": "Низкая задержка (Reflex / Anti-Lag 2 / Xe LL)",
+    "impact": "low",
+    "note": "2 (Boost) — только NVIDIA; 4 — экспериментальный режим NVIDIA, не писать.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "video/latency:i": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "video/latency:i": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл. + Boost",
+      "values": {
+       "video/latency:i": "2"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "vsync",
+    "title": "Вертикальная синхронизация",
+    "impact": "high",
+    "note": "",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "video/vsync:b": "no"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "video/vsync:b": "yes"
+      },
+      "verified": true
+     }
+    ]
+   }
+  ],
+  "presets": {
+   "max": {
+    "name": "Максимум FPS",
+    "about": "Официальный пресет игры «Низкие» (не «Минимальные» — те включают режим старых видеокарт и требуют перезапуска), но разрешение рендера 100%.",
+    "picks": {
+     "textures": "Средне",
+     "shadows": "Низко",
+     "water": "Низко",
+     "waterFx": "Низко",
+     "fx": "Низко",
+     "haze": "Выкл.",
+     "terrain": "0",
+     "displacement": "1",
+     "farTerrain": "Выкл.",
+     "treeRange": "50%",
+     "objectRange": "50%",
+     "grassRange": "10%",
+     "grassQuality": "Низко",
+     "volfog": "Низко",
+     "physics": "1",
+     "cloudsAir": "Низко",
+     "sky": "Низко",
+     "cloudsGround": "1024",
+     "gi": "Низко",
+     "ssao": "Низко",
+     "ssr": "0",
+     "selfReflection": "Выкл.",
+     "contactShadows": "0",
+     "aniso": "Выкл.",
+     "aa": "Выкл.",
+     "bloom": "1",
+     "lensFlares": "Выкл.",
+     "localTone": "Выкл.",
+     "motionBlur": "Выкл.",
+     "mirror": "0",
+     "tracks": "Нет",
+     "shore": "Выкл.",
+     "riGpu": "Выкл.",
+     "renderRes": "100%",
+     "ssaa": "Выкл.",
+     "rt": "Выкл.",
+     "latency": "Вкл.",
+     "vsync": "Выкл."
+    }
+   },
+   "balanced": {
+    "name": "Золотая середина",
+    "about": "Официальный пресет «Высокие», но без бликов линз и размытия.",
+    "picks": {
+     "textures": "Высоко",
+     "shadows": "Средне",
+     "water": "Высоко",
+     "waterFx": "Средне",
+     "fx": "Средне",
+     "haze": "Вкл.",
+     "terrain": "2",
+     "displacement": "1",
+     "farTerrain": "Выкл.",
+     "treeRange": "100%",
+     "objectRange": "100%",
+     "grassRange": "75%",
+     "grassQuality": "Высоко",
+     "volfog": "Средне",
+     "physics": "3",
+     "cloudsAir": "Средне",
+     "sky": "Средне",
+     "cloudsGround": "2048",
+     "gi": "Низко",
+     "ssao": "Низко",
+     "ssr": "0",
+     "selfReflection": "Вкл.",
+     "contactShadows": "0",
+     "aniso": "8x",
+     "aa": "TSR",
+     "bloom": "3",
+     "lensFlares": "Выкл.",
+     "localTone": "Выкл.",
+     "motionBlur": "Выкл.",
+     "mirror": "5",
+     "tracks": "Высоко",
+     "shore": "Выкл.",
+     "riGpu": "Вкл.",
+     "renderRes": "100%",
+     "ssaa": "Выкл.",
+     "rt": "Выкл.",
+     "latency": "Вкл.",
+     "vsync": "Выкл."
+    }
+   },
+   "quality": {
+    "name": "Качество",
+    "about": "Официальный пресет «Максимальные». Трассировку лучей не трогаем (DirectX 12 и запас видеопамяти — выбор игрока).",
+    "picks": {
+     "textures": "Высоко",
+     "shadows": "Высоко",
+     "water": "Высоко",
+     "waterFx": "Высоко",
+     "fx": "Высоко",
+     "haze": "Вкл.",
+     "terrain": "3",
+     "displacement": "2",
+     "farTerrain": "Вкл.",
+     "treeRange": "130%",
+     "objectRange": "130%",
+     "grassRange": "100%",
+     "grassQuality": "Высоко",
+     "volfog": "Средне",
+     "physics": "4",
+     "cloudsAir": "Средне",
+     "sky": "Средне",
+     "cloudsGround": "2560",
+     "gi": "Средне",
+     "ssao": "Высоко",
+     "ssr": "1",
+     "selfReflection": "Вкл.",
+     "contactShadows": "1",
+     "aniso": "16x",
+     "aa": "TSR",
+     "bloom": "3",
+     "lensFlares": "Вкл.",
+     "localTone": "Вкл.",
+     "motionBlur": "Выкл.",
+     "mirror": "10",
+     "tracks": "Высоко",
+     "shore": "Вкл.",
+     "riGpu": "Вкл.",
+     "renderRes": "100%",
+     "ssaa": "Выкл.",
+     "latency": "Вкл.",
+     "vsync": "Выкл."
+    }
+   }
+  }
+ },
+ {
+  "key": "rustclient",
+  "name": "Rust",
+  "appId": 252490,
+  "exe": [
+   "rustclient",
+   "rust"
+  ],
+  "cmd": [],
+  "format": "cfg",
+  "files": [
+   {
+    "base": "game",
+    "path": "cfg\\client.cfg"
+   }
+  ],
+  "version": null,
+  "alwaysWrite": {},
+  "notes": [
+   "Выбор общего пресета в меню Rust перезапишет эти значения."
+  ],
+  "settings": [
+   {
+    "id": "drawDistance",
+    "title": "Дальность прорисовки",
+    "impact": "medium",
+    "note": "Диапазон 500–2500 м; на максимуме до −10% FPS (замер pcoptimizedsettings).",
+    "options": [
+     {
+      "label": "1500 м",
+      "values": {
+       "graphics.drawdistance": "1500"
+      },
+      "verified": true
+     },
+     {
+      "label": "2000 м",
+      "values": {
+       "graphics.drawdistance": "2000"
+      },
+      "verified": true
+     },
+     {
+      "label": "2500 м",
+      "values": {
+       "graphics.drawdistance": "2500"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "lodBias",
+    "title": "Смещение LOD",
+    "impact": "medium",
+    "note": "Множитель, по умолчанию 1. Возле больших построек до ±50% FPS (замер). Диапазон и подпись в меню не подтверждены.",
+    "options": [
+     {
+      "label": "0.5",
+      "values": {
+       "graphics.lodbias": "0.5"
+      },
+      "verified": false
+     },
+     {
+      "label": "1 (по умолчанию)",
+      "values": {
+       "graphics.lodbias": "1"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "objectQuality",
+    "title": "Качество объектов",
+    "impact": "medium",
+    "note": "Диапазон 0–200.",
+    "options": [
+     {
+      "label": "0",
+      "values": {
+       "mesh.quality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "100",
+      "values": {
+       "mesh.quality": "100"
+      },
+      "verified": true
+     },
+     {
+      "label": "200",
+      "values": {
+       "mesh.quality": "200"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "treeQuality",
+    "title": "Качество деревьев",
+    "impact": "low",
+    "note": "Диапазон 0–200; до −5% FPS.",
+    "options": [
+     {
+      "label": "0",
+      "values": {
+       "tree.quality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "100",
+      "values": {
+       "tree.quality": "100"
+      },
+      "verified": true
+     },
+     {
+      "label": "200",
+      "values": {
+       "tree.quality": "200"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "treeMeshes",
+    "title": "Макс. число моделей деревьев",
+    "impact": "low",
+    "note": "Диапазон 10–100.",
+    "options": [
+     {
+      "label": "10",
+      "values": {
+       "tree.meshes": "10"
+      },
+      "verified": true
+     },
+     {
+      "label": "50",
+      "values": {
+       "tree.meshes": "50"
+      },
+      "verified": true
+     },
+     {
+      "label": "100",
+      "values": {
+       "tree.meshes": "100"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "terrainQuality",
+    "title": "Качество ландшафта",
+    "impact": "medium",
+    "note": "Диапазон 0–100.",
+    "options": [
+     {
+      "label": "0",
+      "values": {
+       "terrain.quality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "50",
+      "values": {
+       "terrain.quality": "50"
+      },
+      "verified": true
+     },
+     {
+      "label": "100",
+      "values": {
+       "terrain.quality": "100"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "grassQuality",
+    "title": "Качество травы",
+    "impact": "low",
+    "note": "Диапазон 0–100, ~2% FPS. Полностью траву выключить нельзя (серверная настройка).",
+    "options": [
+     {
+      "label": "0",
+      "values": {
+       "grass.quality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "50",
+      "values": {
+       "grass.quality": "50"
+      },
+      "verified": true
+     },
+     {
+      "label": "100",
+      "values": {
+       "grass.quality": "100"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "grassDisplacement",
+    "title": "Примятие травы",
+    "impact": "low",
+    "note": "Трава мнётся под игроками.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "grass.displacement": "False"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "grass.displacement": "True"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "decorQuality",
+    "title": "Качество декора",
+    "impact": "low",
+    "note": "Диапазон 0–100; меньше мусора на земле.",
+    "options": [
+     {
+      "label": "0",
+      "values": {
+       "decor.quality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "50",
+      "values": {
+       "decor.quality": "50"
+      },
+      "verified": true
+     },
+     {
+      "label": "100",
+      "values": {
+       "decor.quality": "100"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "particleQuality",
+    "title": "Качество частиц",
+    "impact": "medium",
+    "note": "Диапазон 0–100; заметно в рейдах.",
+    "options": [
+     {
+      "label": "0",
+      "values": {
+       "particle.quality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "75",
+      "values": {
+       "particle.quality": "75"
+      },
+      "verified": true
+     },
+     {
+      "label": "100",
+      "values": {
+       "particle.quality": "100"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "waterQuality",
+    "title": "Качество воды",
+    "impact": "medium",
+    "note": "0–2; у воды до −10% FPS.",
+    "options": [
+     {
+      "label": "0",
+      "values": {
+       "water.quality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "1",
+      "values": {
+       "water.quality": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "2",
+      "values": {
+       "water.quality": "2"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "waterReflections",
+    "title": "Отражения в воде",
+    "impact": "medium",
+    "note": "0–2; 0 дал +8% FPS (замер).",
+    "options": [
+     {
+      "label": "0",
+      "values": {
+       "water.reflections": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "1",
+      "values": {
+       "water.reflections": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "2",
+      "values": {
+       "water.reflections": "2"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "shadowPreset",
+    "title": "Качество теней",
+    "impact": "medium",
+    "note": "С марта 2026 тени — один пресет; меню пишет ещё и graphics.shadowmode. Соответствие пунктам не проверено — в пресеты UpFPS не входит.",
+    "options": [
+     {
+      "label": "0",
+      "values": {
+       "graphicssettings.shadowqualitypreset": "0"
+      },
+      "verified": false
+     },
+     {
+      "label": "1",
+      "values": {
+       "graphicssettings.shadowqualitypreset": "1"
+      },
+      "verified": false
+     },
+     {
+      "label": "2",
+      "values": {
+       "graphicssettings.shadowqualitypreset": "2"
+      },
+      "verified": false
+     },
+     {
+      "label": "3 (по умолчанию)",
+      "values": {
+       "graphicssettings.shadowqualitypreset": "3"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "shadowLights",
+    "title": "Макс. теней от источников света",
+    "impact": "low",
+    "note": "1–3, минимум 1 с марта 2026; 2–4% FPS ночью.",
+    "options": [
+     {
+      "label": "1",
+      "values": {
+       "graphics.shadowlights": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "2",
+      "values": {
+       "graphics.shadowlights": "2"
+      },
+      "verified": true
+     },
+     {
+      "label": "3",
+      "values": {
+       "graphics.shadowlights": "3"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "contactShadows",
+    "title": "Контактные тени",
+    "impact": "low",
+    "note": "2–3% FPS.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "graphics.contactshadows": "False"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "graphics.contactshadows": "True"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "aa",
+    "title": "Сглаживание",
+    "impact": "medium",
+    "note": "TSSAA дороже всех и размывает в движении. Соответствие из гайда 2024 г., до переделки меню в 2025 г. — перепроверить.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "effects.antialiasing": "0"
+      },
+      "verified": false
+     },
+     {
+      "label": "FXAA",
+      "values": {
+       "effects.antialiasing": "1"
+      },
+      "verified": false
+     },
+     {
+      "label": "SMAA",
+      "values": {
+       "effects.antialiasing": "2"
+      },
+      "verified": false
+     },
+     {
+      "label": "TSSAA",
+      "values": {
+       "effects.antialiasing": "3"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "ao",
+    "title": "Затенение (AO)",
+    "impact": "medium",
+    "note": "До −6% FPS.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "effects.ao": "False"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "effects.ao": "True"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "bloom",
+    "title": "Свечение (HQ Bloom)",
+    "impact": "low",
+    "note": "Мешает видеть.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "effects.bloom": "False"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "effects.bloom": "True"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "sunShafts",
+    "title": "Солнечные лучи",
+    "impact": "medium",
+    "note": "3–4% FPS, слепит.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "effects.shafts": "False"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "effects.shafts": "True"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "lensDirt",
+    "title": "Грязь на линзе",
+    "impact": "low",
+    "note": "Мешает видеть.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "effects.lensdirt": "False"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "effects.lensdirt": "True"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "motionBlur",
+    "title": "Размытие в движении",
+    "impact": "low",
+    "note": "Мешает видеть.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "effects.motionblur": "False"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "effects.motionblur": "True"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "vignette",
+    "title": "Виньетка",
+    "impact": "low",
+    "note": "Затемняет края экрана.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "effects.vignet": "False"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "effects.vignet": "True"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "dof",
+    "title": "Глубина резкости",
+    "impact": "low",
+    "note": "Размывает фон.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "graphics.dof": "False"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "graphics.dof": "True"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "sharpen",
+    "title": "Резкость",
+    "impact": "low",
+    "note": "Почти бесплатно, помогает чёткости.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "effects.sharpen": "False"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "effects.sharpen": "True"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "af",
+    "title": "Анизотропная фильтрация",
+    "impact": "low",
+    "note": "1 = выкл. На встроенной графике расходует пропускную способность памяти.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "graphics.af": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "2x",
+      "values": {
+       "graphics.af": "2"
+      },
+      "verified": true
+     },
+     {
+      "label": "4x",
+      "values": {
+       "graphics.af": "4"
+      },
+      "verified": true
+     },
+     {
+      "label": "8x",
+      "values": {
+       "graphics.af": "8"
+      },
+      "verified": true
+     },
+     {
+      "label": "16x",
+      "values": {
+       "graphics.af": "16"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "parallax",
+    "title": "Параллакс",
+    "impact": "low",
+    "note": "0–2.",
+    "options": [
+     {
+      "label": "0",
+      "values": {
+       "graphics.parallax": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "1",
+      "values": {
+       "graphics.parallax": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "2",
+      "values": {
+       "graphics.parallax": "2"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "clouds",
+    "title": "Объёмные облака",
+    "impact": "low",
+    "note": "Официальные уровни 1–4 (Facepunch); 0 встречается в файлах, но что значит — не подтверждено.",
+    "options": [
+     {
+      "label": "1 (минимум)",
+      "values": {
+       "graphics.volumetric_clouds": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "2",
+      "values": {
+       "graphics.volumetric_clouds": "2"
+      },
+      "verified": true
+     },
+     {
+      "label": "3",
+      "values": {
+       "graphics.volumetric_clouds": "3"
+      },
+      "verified": true
+     },
+     {
+      "label": "4 (максимум)",
+      "values": {
+       "graphics.volumetric_clouds": "4"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "maxGibs",
+    "title": "Макс. обломков",
+    "impact": "low",
+    "note": "Диапазон 0–2000; обломки в рейдах дают скачки нагрузки на процессор.",
+    "options": [
+     {
+      "label": "0",
+      "values": {
+       "effects.maxgibs": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "1",
+      "values": {
+       "effects.maxgibs": "1"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "creationEffects",
+    "title": "Эффекты строительства",
+    "impact": "low",
+    "note": "Мелочь.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "effects.creationeffects": "False"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "effects.creationeffects": "True"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "reflex",
+    "title": "NVIDIA Reflex",
+    "impact": "low",
+    "note": "Снижает задержку.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "graphics.reflexmode": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "graphics.reflexmode": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл. + Boost",
+      "values": {
+       "graphics.reflexmode": "2"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "renderScale",
+    "title": "Масштаб рендеринга",
+    "impact": "high",
+    "note": "Диапазон 0.5–1.0; ниже 1 — мутно. UpFPS держит 100%, как и в CS2 (FSR выкл.).",
+    "options": [
+     {
+      "label": "100%",
+      "values": {
+       "graphics.renderscale": "1"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "texRes",
+    "title": "Разрешение текстур",
+    "impact": "low",
+    "note": "Смысл значений — по документации Unity (0 полное, 1 половина, 2 четверть); подпись в меню не подтверждена. По видеопамяти: до 2 ГБ — четверть, 3–6 ГБ — половина, 8 ГБ+ — полное.",
+    "options": [
+     {
+      "label": "Полное",
+      "values": {
+       "graphicssettings.globaltexturemipmaplimit": "0"
+      },
+      "verified": false
+     },
+     {
+      "label": "Половина",
+      "values": {
+       "graphicssettings.globaltexturemipmaplimit": "1"
+      },
+      "verified": false
+     },
+     {
+      "label": "Четверть",
+      "values": {
+       "graphicssettings.globaltexturemipmaplimit": "2"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "vsync",
+    "title": "Вертикальная синхронизация",
+    "impact": "high",
+    "note": "Диапазон 0–4; 0 = выкл.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "graphics.vsync": "0"
+      },
+      "verified": true
+     }
+    ]
+   }
+  ],
+  "presets": {
+   "max": {
+    "name": "Максимум FPS",
+    "about": "Всё минимально, но дальность не ниже 1500 м: по замеру 1500–2000 м всего ~5% медленнее 500 м, а меньше — не видно игроков.",
+    "picks": {
+     "drawDistance": "1500 м",
+     "lodBias": "0.5",
+     "objectQuality": "0",
+     "treeQuality": "0",
+     "treeMeshes": "10",
+     "terrainQuality": "0",
+     "grassQuality": "0",
+     "grassDisplacement": "Выкл.",
+     "decorQuality": "0",
+     "particleQuality": "0",
+     "waterQuality": "0",
+     "waterReflections": "0",
+     "shadowLights": "1",
+     "contactShadows": "Выкл.",
+     "aa": "Выкл.",
+     "ao": "Выкл.",
+     "bloom": "Выкл.",
+     "sunShafts": "Выкл.",
+     "lensDirt": "Выкл.",
+     "motionBlur": "Выкл.",
+     "vignette": "Выкл.",
+     "dof": "Выкл.",
+     "sharpen": "Выкл.",
+     "af": "2x",
+     "parallax": "0",
+     "clouds": "1 (минимум)",
+     "maxGibs": "0",
+     "creationEffects": "Выкл.",
+     "reflex": "Вкл.",
+     "renderScale": "100%",
+     "texRes": "Половина",
+     "vsync": "Выкл."
+    }
+   },
+   "balanced": {
+    "name": "Золотая середина",
+    "about": "Средние значения, все «мешающие» эффекты (свечение, лучи, размытие, виньетка, грязь) выключены, затенение выключено.",
+    "picks": {
+     "drawDistance": "2000 м",
+     "lodBias": "1 (по умолчанию)",
+     "objectQuality": "100",
+     "treeQuality": "100",
+     "treeMeshes": "50",
+     "terrainQuality": "50",
+     "grassQuality": "50",
+     "grassDisplacement": "Вкл.",
+     "decorQuality": "50",
+     "particleQuality": "75",
+     "waterQuality": "1",
+     "waterReflections": "1",
+     "shadowLights": "1",
+     "contactShadows": "Выкл.",
+     "aa": "SMAA",
+     "ao": "Выкл.",
+     "bloom": "Выкл.",
+     "sunShafts": "Выкл.",
+     "lensDirt": "Выкл.",
+     "motionBlur": "Выкл.",
+     "vignette": "Выкл.",
+     "dof": "Выкл.",
+     "sharpen": "Вкл.",
+     "af": "16x",
+     "parallax": "1",
+     "clouds": "2",
+     "maxGibs": "1",
+     "creationEffects": "Выкл.",
+     "reflex": "Вкл.",
+     "renderScale": "100%",
+     "texRes": "Половина",
+     "vsync": "Выкл."
+    }
+   },
+   "quality": {
+    "name": "Качество",
+    "about": "Максимальные значения меню; размытие, виньетка, грязь на линзе и глубина резкости остаются выключенными.",
+    "picks": {
+     "drawDistance": "2500 м",
+     "lodBias": "1 (по умолчанию)",
+     "objectQuality": "200",
+     "treeQuality": "200",
+     "treeMeshes": "100",
+     "terrainQuality": "100",
+     "grassQuality": "100",
+     "grassDisplacement": "Вкл.",
+     "decorQuality": "100",
+     "particleQuality": "100",
+     "waterQuality": "2",
+     "waterReflections": "2",
+     "shadowLights": "3",
+     "contactShadows": "Вкл.",
+     "aa": "SMAA",
+     "ao": "Вкл.",
+     "bloom": "Вкл.",
+     "sunShafts": "Вкл.",
+     "lensDirt": "Выкл.",
+     "motionBlur": "Выкл.",
+     "vignette": "Выкл.",
+     "dof": "Выкл.",
+     "sharpen": "Вкл.",
+     "af": "16x",
+     "parallax": "2",
+     "clouds": "4 (максимум)",
+     "maxGibs": "1",
+     "creationEffects": "Вкл.",
+     "reflex": "Вкл.",
+     "renderScale": "100%",
+     "texRes": "Полное",
+     "vsync": "Выкл."
+    }
+   }
+  }
+ },
+ {
+  "key": "dota2",
+  "name": "Dota 2",
+  "appId": 570,
+  "exe": [
+   "dota2"
+  ],
+  "cmd": [],
+  "format": "kv",
+  "files": [
+   {
+    "base": "userdata",
+    "path": "local\\cfg\\video.txt"
+   }
+  ],
+  "version": null,
+  "alwaysWrite": {},
+  "notes": [
+   "Dota 2 по умолчанию ограничивает FPS на 120. Если монитор 144 Гц и выше — подними лимит в настройках игры (Видео → Макс. FPS)."
+  ],
+  "settings": [
+   {
+    "id": "shadows",
+    "title": "Качество теней",
+    "impact": "high",
+    "note": "Самая тяжёлая настройка. 0 — в автонастройке Valve для слабого ПК, 3 — для мощного; 1 и 2 выведены по порядку пунктов меню (Liquipedia: Low/Mid/High/Ultra).",
+    "options": [
+     {
+      "label": "Низко (без теней)",
+      "values": {
+       "setting.cl_globallight_shadow_mode": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Средне",
+      "values": {
+       "setting.cl_globallight_shadow_mode": "1"
+      },
+      "verified": false
+     },
+     {
+      "label": "Высоко",
+      "values": {
+       "setting.cl_globallight_shadow_mode": "2"
+      },
+      "verified": false
+     },
+     {
+      "label": "Ультра",
+      "values": {
+       "setting.cl_globallight_shadow_mode": "3"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "textures",
+    "title": "Качество текстур",
+    "impact": "low",
+    "note": "В основном расходует видеопамять. Liquipedia связывает пункт с другой переменной; в video.txt Dota её нет, а в меню Deadlock тот же ключ подписан Low=2/Med=1/High=0 — для Dota не подтверждено.",
+    "options": [
+     {
+      "label": "Низко",
+      "values": {
+       "setting.r_texture_stream_mip_bias": "2"
+      },
+      "verified": false
+     },
+     {
+      "label": "Средне",
+      "values": {
+       "setting.r_texture_stream_mip_bias": "1"
+      },
+      "verified": false
+     },
+     {
+      "label": "Высоко",
+      "values": {
+       "setting.r_texture_stream_mip_bias": "0"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "fxaa",
+    "title": "Сглаживание",
+    "impact": "low",
+    "note": "FXAA, стоит мало.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.r_dota_fxaa": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "setting.r_dota_fxaa": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "specular",
+    "title": "Блики (Specular)",
+    "impact": "low",
+    "note": "Отражения света на поверхностях.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.r_deferred_specular": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "setting.r_deferred_specular": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "bloom",
+    "title": "Свечение бликов и источников света",
+    "impact": "low",
+    "note": "Работает только вместе с бликами.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.r_deferred_specular_bloom": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "setting.r_deferred_specular_bloom": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "additive",
+    "title": "Дополнительные проходы освещения",
+    "impact": "medium",
+    "note": "Подсветка от способностей и источников света.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.r_deferred_additive_pass": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "setting.r_deferred_additive_pass": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "worldLight",
+    "title": "Освещение мира",
+    "impact": "medium",
+    "note": "Динамические источники света на объектах. В автонастройке для слабого ПК — 0, для мощного — 1.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.r_deferred_simple_light": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "setting.r_deferred_simple_light": "1"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "ao",
+    "title": "Затенение (Ambient Occlusion)",
+    "impact": "medium",
+    "note": "Мягкие тени в углах; на игру не влияет.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.r_ssao": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "setting.r_ssao": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "fog",
+    "title": "Атмосферный туман",
+    "impact": "low",
+    "note": "Слои тумана над картой.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.r_deferred_height_fog": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "setting.r_deferred_height_fog": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "water",
+    "title": "Качественная вода",
+    "impact": "low",
+    "note": "Ключ инвертирован: true — «дешёвая» вода, то есть галочка снята.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.dota_cheap_water": "true"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "setting.dota_cheap_water": "false"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "normalMaps",
+    "title": "Карты нормалей",
+    "impact": "low",
+    "note": "Объём на моделях и земле.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.r_dota_normal_maps": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "setting.r_dota_normal_maps": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "parallax",
+    "title": "Параллакс земли",
+    "impact": "low",
+    "note": "Работает только с картами нормалей.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.r_dota_allow_parallax_mapping": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "setting.r_dota_allow_parallax_mapping": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "grass",
+    "title": "Трава",
+    "impact": "low",
+    "note": "В меню это галочка; в образцах встречаются 0 (слабый ПК) и 2 (мощный). Что именно пишет галочка — вывод по образцам.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.r_grass_quality": "0"
+      },
+      "verified": false
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "setting.r_grass_quality": "2"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "treeWind",
+    "title": "Ветер в деревьях",
+    "impact": "low",
+    "note": "Покачивание деревьев.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.r_dota_allow_wind_on_trees": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "setting.r_dota_allow_wind_on_trees": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "cloth",
+    "title": "Симуляция ткани",
+    "impact": "low",
+    "note": "Нагружает в основном процессор.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.dota_ambient_cloth": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "setting.dota_ambient_cloth": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "creatures",
+    "title": "Фоновые существа",
+    "impact": "low",
+    "note": "Зверьки на карте; без них картинка чище.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.dota_ambient_creatures": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "setting.dota_ambient_creatures": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "portrait",
+    "title": "Анимированный портрет",
+    "impact": "low",
+    "note": "Портрет героя в интерфейсе.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.dota_portrait_animate": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "setting.dota_portrait_animate": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "dashboard",
+    "title": "Качественное главное меню",
+    "impact": "low",
+    "note": "Влияет только на меню, не на матч.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.r_dashboard_render_quality": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "setting.r_dashboard_render_quality": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "computeShaders",
+    "title": "Вычислительные шейдеры",
+    "impact": "low",
+    "note": "Подсказка Valve: на DX11/Vulkan обычно ускоряют игру. Что галочка пишет именно этот ключ — вывод по названию и образцам.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.r_dota_bloom_compute_shader": "0"
+      },
+      "verified": false
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "setting.r_dota_bloom_compute_shader": "1"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "reflex",
+    "title": "NVIDIA Reflex / AMD Anti-Lag 2",
+    "impact": "low",
+    "note": "Снижает задержку ввода, FPS почти не меняет.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.r_low_latency": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "setting.r_low_latency": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл. + Boost",
+      "values": {
+       "setting.r_low_latency": "2"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "vsync",
+    "title": "Вертикальная синхронизация",
+    "impact": "high",
+    "note": "Ограничивает FPS частотой монитора и добавляет задержку.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.mat_vsync": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "setting.mat_vsync": "1"
+      },
+      "verified": true
+     }
+    ]
+   }
+  ],
+  "presets": {
+   "max": {
+    "name": "Максимум FPS",
+    "about": "Как автонастройка Valve для слабого ПК: тени, туман, затенение, трава и всё «живое» выключены.",
+    "picks": {
+     "shadows": "Низко (без теней)",
+     "textures": "Низко",
+     "fxaa": "Выкл.",
+     "specular": "Выкл.",
+     "bloom": "Выкл.",
+     "additive": "Выкл.",
+     "worldLight": "Выкл.",
+     "ao": "Выкл.",
+     "fog": "Выкл.",
+     "water": "Выкл.",
+     "normalMaps": "Выкл.",
+     "parallax": "Выкл.",
+     "grass": "Выкл.",
+     "treeWind": "Выкл.",
+     "cloth": "Выкл.",
+     "creatures": "Выкл.",
+     "portrait": "Выкл.",
+     "dashboard": "Выкл.",
+     "computeShaders": "Вкл.",
+     "reflex": "Вкл.",
+     "vsync": "Выкл."
+    }
+   },
+   "balanced": {
+    "name": "Золотая середина",
+    "about": "Тяжёлое (затенение, туман, трава, ткань) выключено, освещение и сглаживание оставлены — способности хорошо читаются.",
+    "picks": {
+     "shadows": "Средне",
+     "textures": "Средне",
+     "fxaa": "Вкл.",
+     "specular": "Вкл.",
+     "bloom": "Выкл.",
+     "additive": "Вкл.",
+     "worldLight": "Вкл.",
+     "ao": "Выкл.",
+     "fog": "Выкл.",
+     "water": "Выкл.",
+     "normalMaps": "Вкл.",
+     "parallax": "Выкл.",
+     "grass": "Выкл.",
+     "treeWind": "Выкл.",
+     "cloth": "Выкл.",
+     "creatures": "Выкл.",
+     "portrait": "Выкл.",
+     "dashboard": "Выкл.",
+     "computeShaders": "Вкл.",
+     "reflex": "Вкл.",
+     "vsync": "Выкл."
+    }
+   },
+   "quality": {
+    "name": "Качество",
+    "about": "Как автонастройка Valve для мощной видеокарты (дамп 2026 г.): всё включено, тени «Ультра».",
+    "picks": {
+     "shadows": "Ультра",
+     "textures": "Высоко",
+     "fxaa": "Вкл.",
+     "specular": "Вкл.",
+     "bloom": "Вкл.",
+     "additive": "Вкл.",
+     "worldLight": "Вкл.",
+     "ao": "Вкл.",
+     "fog": "Вкл.",
+     "water": "Вкл.",
+     "normalMaps": "Вкл.",
+     "parallax": "Вкл.",
+     "grass": "Вкл.",
+     "treeWind": "Вкл.",
+     "cloth": "Вкл.",
+     "creatures": "Вкл.",
+     "portrait": "Вкл.",
+     "dashboard": "Вкл.",
+     "computeShaders": "Вкл.",
+     "reflex": "Вкл.",
+     "vsync": "Выкл."
+    }
+   }
+  }
+ },
+ {
+  "key": "deadlock",
+  "name": "Deadlock",
+  "appId": 1422450,
+  "exe": [
+   "deadlock"
+  ],
+  "cmd": [],
+  "format": "kv",
+  "files": [
+   {
+    "base": "game",
+    "path": "game\\citadel\\cfg\\video.txt"
+   },
+   {
+    "base": "userdata",
+    "path": "local\\cfg\\video.txt"
+   }
+  ],
+  "version": null,
+  "alwaysWrite": {},
+  "notes": [
+   "После крупных обновлений Valve может сбросить файл настроек — тогда примени уровень снова."
+  ],
+  "settings": [
+   {
+    "id": "shadows",
+    "title": "Качество теней",
+    "impact": "high",
+    "note": "Выключить тени в меню нельзя — минимум «Низко».",
+    "options": [
+     {
+      "label": "Низко",
+      "values": {
+       "setting.r_citadel_shadow_quality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Средне",
+      "values": {
+       "setting.r_citadel_shadow_quality": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высоко",
+      "values": {
+       "setting.r_citadel_shadow_quality": "2"
+      },
+      "verified": true
+     },
+     {
+      "label": "Ультра",
+      "values": {
+       "setting.r_citadel_shadow_quality": "3"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "ssao",
+    "title": "Затенение (SSAO)",
+    "impact": "medium",
+    "note": "Valve в подсказке: стоимость умеренная и постоянная.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.r_citadel_ssao_quality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Низко",
+      "values": {
+       "setting.r_citadel_ssao_quality": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Средне",
+      "values": {
+       "setting.r_citadel_ssao_quality": "2"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высоко",
+      "values": {
+       "setting.r_citadel_ssao_quality": "3"
+      },
+      "verified": true
+     },
+     {
+      "label": "Ультра",
+      "values": {
+       "setting.r_citadel_ssao_quality": "4"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "shader",
+    "title": "Детализация шейдеров",
+    "impact": "medium",
+    "note": "Сложность освещения поверхностей. Заменил старый ключ setting.shaderquality.",
+    "options": [
+     {
+      "label": "Низко",
+      "values": {
+       "setting.r_citadel_shader_quality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Средне",
+      "values": {
+       "setting.r_citadel_shader_quality": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высоко",
+      "values": {
+       "setting.r_citadel_shader_quality": "2"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "fog",
+    "title": "Качество тумана",
+    "impact": "medium",
+    "note": "Разрешение объёмного тумана.",
+    "options": [
+     {
+      "label": "Низко",
+      "values": {
+       "setting.r_citadel_fog_quality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высоко",
+      "values": {
+       "setting.r_citadel_fog_quality": "1"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "textures",
+    "title": "Качество текстур",
+    "impact": "low",
+    "note": "В основном видеопамять. Значения больше 2 не писать: по сообщениям игроков ломаются эффекты.",
+    "options": [
+     {
+      "label": "Низко",
+      "values": {
+       "setting.r_texture_stream_mip_bias": "2"
+      },
+      "verified": true
+     },
+     {
+      "label": "Средне",
+      "values": {
+       "setting.r_texture_stream_mip_bias": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высоко",
+      "values": {
+       "setting.r_texture_stream_mip_bias": "0"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "aa",
+    "title": "Сглаживание",
+    "impact": "low",
+    "note": "Valve: стоимость небольшая.",
+    "options": [
+     {
+      "label": "Нет",
+      "values": {
+       "setting.r_citadel_antialiasing": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "FXAA",
+      "values": {
+       "setting.r_citadel_antialiasing": "1"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "postBloom",
+    "title": "Свечение (постобработка)",
+    "impact": "low",
+    "note": "Valve: стоимость небольшая.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.r_post_bloom": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "setting.r_post_bloom": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "effectsBloom",
+    "title": "Свечение эффектов",
+    "impact": "low",
+    "note": "Valve: стоимость небольшая.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.r_effects_bloom": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "setting.r_effects_bloom": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "dof",
+    "title": "Глубина резкости",
+    "impact": "low",
+    "note": "Valve: на производительность почти не влияет.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.r_depth_of_field": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "setting.r_depth_of_field": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "motionBlur",
+    "title": "Размытие в движении",
+    "impact": "low",
+    "note": "Строки в меню сейчас нет, значение ставят пресеты Valve (Low — 0, остальные — 1). Что делает 1 — не проверено.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.r_citadel_motion_blur": "0"
+      },
+      "verified": false
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "setting.r_citadel_motion_blur": "1"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "dashboard",
+    "title": "Качественное главное меню",
+    "impact": "low",
+    "note": "Только меню; строки в настройках нет, ставят пресеты Valve.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.r_dashboard_render_quality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "setting.r_dashboard_render_quality": "1"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "reflex",
+    "title": "NVIDIA Reflex / AMD Anti-Lag 2",
+    "impact": "low",
+    "note": "Снижает задержку. Valve: Boost может немного снизить FPS.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.r_low_latency": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "setting.r_low_latency": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл. + Boost",
+      "values": {
+       "setting.r_low_latency": "2"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "vsync",
+    "title": "Вертикальная синхронизация",
+    "impact": "high",
+    "note": "Добавляет задержку; во всех пресетах Valve выключена.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "setting.mat_vsync": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "setting.mat_vsync": "1"
+      },
+      "verified": true
+     }
+    ]
+   }
+  ],
+  "presets": {
+   "max": {
+    "name": "Максимум FPS",
+    "about": "Ровно официальный пресет Valve «Low» (video_defaults_0.txt).",
+    "picks": {
+     "shadows": "Низко",
+     "ssao": "Выкл.",
+     "shader": "Низко",
+     "fog": "Низко",
+     "textures": "Низко",
+     "aa": "Нет",
+     "postBloom": "Выкл.",
+     "effectsBloom": "Выкл.",
+     "dof": "Выкл.",
+     "motionBlur": "Выкл.",
+     "dashboard": "Выкл.",
+     "reflex": "Вкл.",
+     "vsync": "Выкл."
+    }
+   },
+   "balanced": {
+    "name": "Золотая середина",
+    "about": "Пресет Valve «Medium», но без свечения и размытия — картинка чище.",
+    "picks": {
+     "shadows": "Средне",
+     "ssao": "Выкл.",
+     "shader": "Средне",
+     "fog": "Низко",
+     "textures": "Средне",
+     "aa": "FXAA",
+     "postBloom": "Выкл.",
+     "effectsBloom": "Выкл.",
+     "dof": "Выкл.",
+     "motionBlur": "Выкл.",
+     "dashboard": "Выкл.",
+     "reflex": "Вкл.",
+     "vsync": "Выкл."
+    }
+   },
+   "quality": {
+    "name": "Качество",
+    "about": "Пресет Valve «High», но без размытия в движении и глубины резкости.",
+    "picks": {
+     "shadows": "Высоко",
+     "ssao": "Высоко",
+     "shader": "Высоко",
+     "fog": "Высоко",
+     "textures": "Высоко",
+     "aa": "FXAA",
+     "postBloom": "Вкл.",
+     "effectsBloom": "Вкл.",
+     "dof": "Выкл.",
+     "motionBlur": "Выкл.",
+     "dashboard": "Вкл.",
+     "reflex": "Вкл.",
+     "vsync": "Выкл."
+    }
+   }
+  }
+ },
+ {
+  "key": "gta5",
+  "name": "GTA V Legacy",
+  "appId": 271590,
+  "exe": [
+   "gta5",
+   "playgtav",
+   "fivem",
+   "fivem_*"
+  ],
+  "cmd": [],
+  "format": "xml",
+  "files": [
+   {
+    "base": "documents",
+    "path": "Rockstar Games\\GTA V\\settings.xml"
+   },
+   {
+    "base": "appdata",
+    "path": "CitizenFX\\gta5_settings.xml"
+   }
+  ],
+  "version": "27",
+  "alwaysWrite": {},
+  "notes": [
+   "Только версия Legacy (DirectX 11). Для GTA V Enhanced настройки пока не подбираем.",
+   "Оптимизация в NVIDIA App может перезаписать этот файл.",
+   "FiveM (RP-серверы) берёт настройки из своей копии — UpFPS правит и её. Пока FiveM открыт, ничего не меняем.",
+   "Majestic RP и GTA5RP берут настройки из «Документов» — пресеты действуют. Лаунчер Majestic во время игры не закрывай: игра закроется вместе с ним.",
+   "RMRP держит графику в своём лаунчере (для слабых ПК — пресет «Картошка»): там пресет UpFPS может не подействовать.",
+   "Выше ~140 FPS GTA V Legacy начинает подтормаживать (особенность движка): ограничь FPS в драйвере видеокарты, например до 120."
+  ],
+  "settings": [
+   {
+    "id": "textures",
+    "title": "Качество текстур",
+    "impact": "low",
+    "note": "Почти не стоит FPS, расходует видеопамять. «Очень высокое» ставим только при 8 ГБ видеопамяти и больше, «Высокое» — от 4 ГБ: при нехватке видеопамяти (особенно на RP-серверах с их одеждой и картами) пропадают текстуры.",
+    "options": [
+     {
+      "label": "Обычное",
+      "values": {
+       "graphics/TextureQuality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высокое",
+      "values": {
+       "graphics/TextureQuality": "1"
+      },
+      "verified": true,
+      "minVramMb": 3500
+     },
+     {
+      "label": "Очень высокое",
+      "values": {
+       "graphics/TextureQuality": "2"
+      },
+      "verified": true,
+      "minVramMb": 7800
+     }
+    ]
+   },
+   {
+    "id": "shader",
+    "title": "Качество шейдеров",
+    "impact": "low",
+    "note": "2–3% FPS; «Обычное» ломает фильтрацию текстур (NVIDIA).",
+    "options": [
+     {
+      "label": "Обычное",
+      "values": {
+       "graphics/ShaderQuality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высокое",
+      "values": {
+       "graphics/ShaderQuality": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Очень высокое",
+      "values": {
+       "graphics/ShaderQuality": "2"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "shadows",
+    "title": "Качество теней",
+    "impact": "medium",
+    "note": "Официальный диапазон 1–3 (0 — скрытый «Низкий»).",
+    "options": [
+     {
+      "label": "Обычное",
+      "values": {
+       "graphics/ShadowQuality": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высокое",
+      "values": {
+       "graphics/ShadowQuality": "2"
+      },
+      "verified": true
+     },
+     {
+      "label": "Очень высокое",
+      "values": {
+       "graphics/ShadowQuality": "3"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "softShadows",
+    "title": "Мягкие тени",
+    "impact": "medium",
+    "note": "До 4–5% FPS. 4 и 5 — AMD CHS и NVIDIA PCSS (зависят от видеокарты, не писать).",
+    "options": [
+     {
+      "label": "Резкие",
+      "values": {
+       "graphics/Shadow_SoftShadows": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Мягкие",
+      "values": {
+       "graphics/Shadow_SoftShadows": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Мягче",
+      "values": {
+       "graphics/Shadow_SoftShadows": "2"
+      },
+      "verified": true
+     },
+     {
+      "label": "Самые мягкие",
+      "values": {
+       "graphics/Shadow_SoftShadows": "3"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "hiResShadows",
+    "title": "Тени высокого разрешения",
+    "impact": "low",
+    "note": "Видеопамять.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "graphics/UltraShadows_Enabled": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "graphics/UltraShadows_Enabled": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "longShadows",
+    "title": "Длинные тени",
+    "impact": "low",
+    "note": "Около 3 FPS (NVIDIA).",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "graphics/Shadow_LongShadows": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "graphics/Shadow_LongShadows": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "reflection",
+    "title": "Качество отражений",
+    "impact": "medium",
+    "note": "«Ультра» на 5–6% дороже «Обычного».",
+    "options": [
+     {
+      "label": "Обычное",
+      "values": {
+       "graphics/ReflectionQuality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высокое",
+      "values": {
+       "graphics/ReflectionQuality": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Очень высокое",
+      "values": {
+       "graphics/ReflectionQuality": "2"
+      },
+      "verified": true
+     },
+     {
+      "label": "Ультра",
+      "values": {
+       "graphics/ReflectionQuality": "3"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "water",
+    "title": "Качество воды",
+    "impact": "low",
+    "note": "«Обычное» делает воду плоской — держать не ниже «Высокого» (NVIDIA).",
+    "options": [
+     {
+      "label": "Обычное",
+      "values": {
+       "graphics/WaterQuality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высокое",
+      "values": {
+       "graphics/WaterQuality": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Очень высокое",
+      "values": {
+       "graphics/WaterQuality": "2"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "particles",
+    "title": "Качество частиц",
+    "impact": "medium",
+    "note": "6–10 FPS в насыщенных сценах (NVIDIA).",
+    "options": [
+     {
+      "label": "Обычное",
+      "values": {
+       "graphics/ParticleQuality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высокое",
+      "values": {
+       "graphics/ParticleQuality": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Очень высокое",
+      "values": {
+       "graphics/ParticleQuality": "2"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "grass",
+    "title": "Качество травы",
+    "impact": "high",
+    "note": "Самая дорогая настройка в Legacy. Forceflow даёт 0–3, страница Rockstar — 0–5: противоречие.",
+    "options": [
+     {
+      "label": "Обычное",
+      "values": {
+       "graphics/GrassQuality": "0"
+      },
+      "verified": false
+     },
+     {
+      "label": "Высокое",
+      "values": {
+       "graphics/GrassQuality": "1"
+      },
+      "verified": false
+     },
+     {
+      "label": "Очень высокое",
+      "values": {
+       "graphics/GrassQuality": "2"
+      },
+      "verified": false
+     },
+     {
+      "label": "Ультра",
+      "values": {
+       "graphics/GrassQuality": "3"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "postfx",
+    "title": "Постобработка (Post FX)",
+    "impact": "high",
+    "note": "До 20%; «Высокое» на 7–8% медленнее «Обычного».",
+    "options": [
+     {
+      "label": "Обычное",
+      "values": {
+       "graphics/PostFX": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высокое",
+      "values": {
+       "graphics/PostFX": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Очень высокое",
+      "values": {
+       "graphics/PostFX": "2"
+      },
+      "verified": true
+     },
+     {
+      "label": "Ультра",
+      "values": {
+       "graphics/PostFX": "3"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "tessellation",
+    "title": "Тесселяция",
+    "impact": "low",
+    "note": "Влияет слабо.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "graphics/Tessellation": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Обычная",
+      "values": {
+       "graphics/Tessellation": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высокая",
+      "values": {
+       "graphics/Tessellation": "2"
+      },
+      "verified": true
+     },
+     {
+      "label": "Очень высокая",
+      "values": {
+       "graphics/Tessellation": "3"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "aniso",
+    "title": "Анизотропная фильтрация",
+    "impact": "low",
+    "note": "Почти бесплатно.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "graphics/AnisotropicFiltering": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "2x",
+      "values": {
+       "graphics/AnisotropicFiltering": "2"
+      },
+      "verified": true
+     },
+     {
+      "label": "4x",
+      "values": {
+       "graphics/AnisotropicFiltering": "4"
+      },
+      "verified": true
+     },
+     {
+      "label": "8x",
+      "values": {
+       "graphics/AnisotropicFiltering": "8"
+      },
+      "verified": true
+     },
+     {
+      "label": "16x",
+      "values": {
+       "graphics/AnisotropicFiltering": "16"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "lodScale",
+    "title": "Масштаб дальности",
+    "impact": "high",
+    "note": "0.0–1.0; сильно грузит процессор.",
+    "options": [
+     {
+      "label": "50%",
+      "values": {
+       "graphics/LodScale": "0.500000"
+      },
+      "verified": true
+     },
+     {
+      "label": "75%",
+      "values": {
+       "graphics/LodScale": "0.750000"
+      },
+      "verified": true
+     },
+     {
+      "label": "100%",
+      "values": {
+       "graphics/LodScale": "1.000000"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "extLod",
+    "title": "Увеличенная дальность",
+    "impact": "high",
+    "note": "0.0–1.0; сильно грузит процессор.",
+    "options": [
+     {
+      "label": "0%",
+      "values": {
+       "graphics/MaxLodScale": "0.000000"
+      },
+      "verified": true
+     },
+     {
+      "label": "50%",
+      "values": {
+       "graphics/MaxLodScale": "0.500000"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "density",
+    "title": "Плотность населения",
+    "impact": "medium",
+    "note": "Процессор; NVIDIA называет 75% оптимумом.",
+    "options": [
+     {
+      "label": "50%",
+      "values": {
+       "graphics/CityDensity": "0.500000"
+      },
+      "verified": true
+     },
+     {
+      "label": "75%",
+      "values": {
+       "graphics/CityDensity": "0.750000"
+      },
+      "verified": true
+     },
+     {
+      "label": "100%",
+      "values": {
+       "graphics/CityDensity": "1.000000"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "variety",
+    "title": "Разнообразие населения",
+    "impact": "low",
+    "note": "Видеопамять.",
+    "options": [
+     {
+      "label": "50%",
+      "values": {
+       "graphics/PedVarietyMultiplier": "0.500000",
+       "graphics/VehicleVarietyMultiplier": "0.500000"
+      },
+      "verified": true
+     },
+     {
+      "label": "75%",
+      "values": {
+       "graphics/PedVarietyMultiplier": "0.750000",
+       "graphics/VehicleVarietyMultiplier": "0.750000"
+      },
+      "verified": true
+     },
+     {
+      "label": "100%",
+      "values": {
+       "graphics/PedVarietyMultiplier": "1.000000",
+       "graphics/VehicleVarietyMultiplier": "1.000000"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "hdFly",
+    "title": "Детальная прорисовка в полёте",
+    "impact": "low",
+    "note": "Около 4 FPS (NVIDIA).",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "graphics/HdStreamingInFlight": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "graphics/HdStreamingInFlight": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "motionBlur",
+    "title": "Размытие в движении",
+    "impact": "low",
+    "note": "Почти не стоит FPS, мешает видеть.",
+    "options": [
+     {
+      "label": "0%",
+      "values": {
+       "graphics/MotionBlurStrength": "0.000000"
+      },
+      "verified": true
+     },
+     {
+      "label": "100%",
+      "values": {
+       "graphics/MotionBlurStrength": "1.000000"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "vsync",
+    "title": "Вертикальная синхронизация",
+    "impact": "high",
+    "note": "0 — выкл.; остальные значения (в т.ч. «половина частоты») не сопоставлены.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "video/VSync": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "video/VSync": "1"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "dof",
+    "title": "Глубина резкости",
+    "impact": "low",
+    "note": "1.6 FPS (NVIDIA); мешает чёткости.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "graphics/DoF": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "graphics/DoF": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "ssao",
+    "title": "Затенение (AO)",
+    "impact": "medium",
+    "note": "Около 3%.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "graphics/SSAO": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Обычное",
+      "values": {
+       "graphics/SSAO": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высокое",
+      "values": {
+       "graphics/SSAO": "2"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "msaa",
+    "title": "MSAA",
+    "impact": "high",
+    "note": "Тяжёлое.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "graphics/MSAA": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "2x",
+      "values": {
+       "graphics/MSAA": "2"
+      },
+      "verified": true
+     },
+     {
+      "label": "4x",
+      "values": {
+       "graphics/MSAA": "4"
+      },
+      "verified": true
+     },
+     {
+      "label": "8x",
+      "values": {
+       "graphics/MSAA": "8"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "fxaa",
+    "title": "FXAA",
+    "impact": "low",
+    "note": "Дешёвое сглаживание.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "graphics/FXAA_Enabled": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "graphics/FXAA_Enabled": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "txaa",
+    "title": "NVIDIA TXAA",
+    "impact": "medium",
+    "note": "Только NVIDIA и только вместе с MSAA.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "graphics/TXAA_Enabled": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "graphics/TXAA_Enabled": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "reflMsaa",
+    "title": "MSAA для отражений",
+    "impact": "medium",
+    "note": "NVIDIA: можно спокойно выключить.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "graphics/ReflectionMSAA": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "2x",
+      "values": {
+       "graphics/ReflectionMSAA": "2"
+      },
+      "verified": true
+     },
+     {
+      "label": "4x",
+      "values": {
+       "graphics/ReflectionMSAA": "4"
+      },
+      "verified": true
+     },
+     {
+      "label": "8x",
+      "values": {
+       "graphics/ReflectionMSAA": "8"
+      },
+      "verified": true
+     }
+    ]
+   }
+  ],
+  "presets": {
+   "max": {
+    "name": "Максимум FPS",
+    "about": "Режем самое дорогое: траву, постобработку, дальность, плотность. Воду и шейдеры держим на «Высоком» — ниже картинка ломается (NVIDIA).",
+    "picks": {
+     "textures": "Высокое",
+     "shader": "Высокое",
+     "shadows": "Обычное",
+     "softShadows": "Резкие",
+     "hiResShadows": "Выкл.",
+     "longShadows": "Выкл.",
+     "reflection": "Обычное",
+     "water": "Высокое",
+     "particles": "Обычное",
+     "grass": "Обычное",
+     "postfx": "Обычное",
+     "tessellation": "Выкл.",
+     "aniso": "4x",
+     "lodScale": "50%",
+     "extLod": "0%",
+     "density": "50%",
+     "variety": "50%",
+     "hdFly": "Выкл.",
+     "motionBlur": "0%",
+     "vsync": "Выкл.",
+     "dof": "Выкл.",
+     "ssao": "Выкл.",
+     "msaa": "Выкл.",
+     "fxaa": "Вкл.",
+     "txaa": "Выкл.",
+     "reflMsaa": "Выкл."
+    }
+   },
+   "balanced": {
+    "name": "Золотая середина",
+    "about": "Плотность и дальность 75% (оптимум NVIDIA), дешёвое для глаз — высоко, размытие выкл.",
+    "picks": {
+     "textures": "Очень высокое",
+     "shader": "Очень высокое",
+     "shadows": "Высокое",
+     "softShadows": "Мягкие",
+     "hiResShadows": "Выкл.",
+     "longShadows": "Выкл.",
+     "reflection": "Высокое",
+     "water": "Высокое",
+     "particles": "Высокое",
+     "grass": "Высокое",
+     "postfx": "Высокое",
+     "tessellation": "Высокая",
+     "aniso": "16x",
+     "lodScale": "75%",
+     "extLod": "0%",
+     "density": "75%",
+     "variety": "75%",
+     "hdFly": "Вкл.",
+     "motionBlur": "0%",
+     "vsync": "Выкл.",
+     "dof": "Выкл.",
+     "ssao": "Обычное",
+     "msaa": "Выкл.",
+     "fxaa": "Вкл.",
+     "txaa": "Выкл.",
+     "reflMsaa": "Выкл."
+    }
+   },
+   "quality": {
+    "name": "Качество",
+    "about": "Высокие уровни, размытие и глубина резкости выкл.",
+    "picks": {
+     "textures": "Очень высокое",
+     "shader": "Очень высокое",
+     "shadows": "Очень высокое",
+     "softShadows": "Мягче",
+     "hiResShadows": "Вкл.",
+     "longShadows": "Вкл.",
+     "reflection": "Ультра",
+     "water": "Очень высокое",
+     "particles": "Очень высокое",
+     "grass": "Очень высокое",
+     "postfx": "Ультра",
+     "tessellation": "Очень высокая",
+     "aniso": "16x",
+     "lodScale": "100%",
+     "extLod": "50%",
+     "density": "100%",
+     "variety": "100%",
+     "hdFly": "Вкл.",
+     "motionBlur": "0%",
+     "vsync": "Выкл.",
+     "dof": "Выкл.",
+     "ssao": "Высокое",
+     "msaa": "Выкл.",
+     "fxaa": "Вкл.",
+     "txaa": "Выкл.",
+     "reflMsaa": "Выкл."
+    }
+   }
+  }
+ },
+ {
+  "key": "minecraft",
+  "name": "Minecraft",
+  "appId": 0,
+  "exe": [
+   "javaw",
+   "java"
+  ],
+  "cmd": [
+   "--assetsdir",
+   "-dminecraft.launcher.brand",
+   "net.minecraft.client"
+  ],
+  "format": "mc",
+  "files": [
+   {
+    "base": "appdata",
+    "path": ".minecraft\\options.txt"
+   },
+   {
+    "base": "appdata",
+    "path": ".minecraft\\optionsof.txt"
+   },
+   {
+    "base": "appdata",
+    "path": ".minecraft\\versions\\*\\options.txt"
+   },
+   {
+    "base": "appdata",
+    "path": ".minecraft\\versions\\*\\optionsof.txt"
+   }
+  ],
+  "version": null,
+  "alwaysWrite": {},
+  "notes": [
+   "Minecraft упирается в процессор: больше всего дают дальность прорисовки и симуляции. Остальное — по чуть-чуть.",
+   "TLauncher хранит один файл настроек на все версии: если запустить другую версию, она может сбросить настройки — тогда примени уровень снова.",
+   "Настройки OptiFine меняем, только если он стоит (есть optionsof.txt). Быстрый рендер OptiFine включаем только в «Максимуме FPS» и только без других модов и шейдеров — с ними он конфликтует.",
+   "На сервере дальность прорисовки ограничивает и сам сервер: больше, чем разрешил сервер, игра не покажет. Дальность симуляции на сервере решает сервер.",
+   "У сборок TLauncher свои настройки — UpFPS меняет и их. Быстрое вычисление OptiFine выключаем везде: античиты серверов его замечают."
+  ],
+  "settings": [
+   {
+    "id": "renderDistance",
+    "title": "Дальность прорисовки",
+    "impact": "high",
+    "note": "Главная настройка: больше чанков — больше работы процессору и видеокарте. 8 — как пресет «Быстро» у Mojang, 16 — «Красиво».",
+    "options": [
+     {
+      "label": "6",
+      "values": {
+       "renderDistance": "6"
+      },
+      "verified": true
+     },
+     {
+      "label": "8",
+      "values": {
+       "renderDistance": "8"
+      },
+      "verified": true
+     },
+     {
+      "label": "10",
+      "values": {
+       "renderDistance": "10"
+      },
+      "verified": true
+     },
+     {
+      "label": "12",
+      "values": {
+       "renderDistance": "12"
+      },
+      "verified": true
+     },
+     {
+      "label": "16",
+      "values": {
+       "renderDistance": "16"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "simulationDistance",
+    "title": "Дальность симуляции",
+    "impact": "high",
+    "note": "С 1.18. В одиночной игре нагружает процессор сильнее, чем такая же дальность прорисовки: мобы, механизмы, рост растений. На чужом сервере решает сервер.",
+    "options": [
+     {
+      "label": "6",
+      "values": {
+       "simulationDistance": "6"
+      },
+      "verified": true
+     },
+     {
+      "label": "8",
+      "values": {
+       "simulationDistance": "8"
+      },
+      "verified": true
+     },
+     {
+      "label": "12",
+      "values": {
+       "simulationDistance": "12"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "graphicsMode",
+    "title": "Графика",
+    "impact": "high",
+    "note": "До 1.21.10. «Великолепно» (Fabulous) сильно бьёт по ноутбукам и 4K — в пресетах не ставим.",
+    "options": [
+     {
+      "label": "Быстро",
+      "values": {
+       "graphicsMode": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Красиво",
+      "values": {
+       "graphicsMode": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Великолепно",
+      "values": {
+       "graphicsMode": "2"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "graphicsPreset",
+    "title": "Набор графики",
+    "impact": "low",
+    "note": "С 1.21.11. UpFPS задаёт настройки по отдельности, поэтому ставит «Свои». Не проверено вживую, не пересчитает ли игра настройки из набора при запуске.",
+    "options": [
+     {
+      "label": "Свои",
+      "values": {
+       "graphicsPreset": "custom"
+      },
+      "verified": true
+     },
+     {
+      "label": "Быстро",
+      "values": {
+       "graphicsPreset": "fast"
+      },
+      "verified": false
+     },
+     {
+      "label": "Красиво",
+      "values": {
+       "graphicsPreset": "fancy"
+      },
+      "verified": false
+     },
+     {
+      "label": "Великолепно",
+      "values": {
+       "graphicsPreset": "fabulous"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "ao",
+    "title": "Мягкое освещение",
+    "impact": "low",
+    "note": "Влияние небольшое; в пресете Mojang «Быстро» выключено.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "ao": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "ao": "2"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "renderClouds",
+    "title": "Облака",
+    "impact": "low",
+    "note": "Влияние небольшое.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "renderClouds": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Быстрые",
+      "values": {
+       "renderClouds": "fast"
+      },
+      "verified": true
+     },
+     {
+      "label": "Красивые",
+      "values": {
+       "renderClouds": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "cloudRange",
+    "title": "Дальность облаков",
+    "impact": "low",
+    "note": "С 1.21.6.",
+    "options": [
+     {
+      "label": "32",
+      "values": {
+       "cloudRange": "32"
+      },
+      "verified": true
+     },
+     {
+      "label": "64",
+      "values": {
+       "cloudRange": "64"
+      },
+      "verified": true
+     },
+     {
+      "label": "128",
+      "values": {
+       "cloudRange": "128"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "particles",
+    "title": "Частицы",
+    "impact": "medium",
+    "note": "Среднее влияние: взрывы, дождь, зелья.",
+    "options": [
+     {
+      "label": "Все",
+      "values": {
+       "particles": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Меньше",
+      "values": {
+       "particles": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Минимум",
+      "values": {
+       "particles": "2"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "entityShadows",
+    "title": "Тени сущностей",
+    "impact": "low",
+    "note": "Круглые тени под мобами и игроками.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "entityShadows": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "entityShadows": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "biomeBlendRadius",
+    "title": "Смешивание биомов",
+    "impact": "low",
+    "note": "Плавный переход цвета травы и воды между биомами.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "biomeBlendRadius": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "3×3",
+      "values": {
+       "biomeBlendRadius": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "5×5",
+      "values": {
+       "biomeBlendRadius": "2"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "mipmapLevels",
+    "title": "Мипмаппинг",
+    "impact": "medium",
+    "note": "Сглаживание текстур вдали. Среднее влияние.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "mipmapLevels": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "2",
+      "values": {
+       "mipmapLevels": "2"
+      },
+      "verified": true
+     },
+     {
+      "label": "4",
+      "values": {
+       "mipmapLevels": "4"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "entityDistanceScaling",
+    "title": "Дальность сущностей",
+    "impact": "low",
+    "note": "Где много мобов (фермы), уменьшение даёт FPS. Но на PvP-серверах при 75% противники появляются примерно на 16 блоков позже — в уровнях оставляем 100%.",
+    "options": [
+     {
+      "label": "75%",
+      "values": {
+       "entityDistanceScaling": "0.75"
+      },
+      "verified": true
+     },
+     {
+      "label": "100%",
+      "values": {
+       "entityDistanceScaling": "1.0"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "prioritizeChunkUpdates",
+    "title": "Сборка чанков",
+    "impact": "low",
+    "note": "С 1.18. «В потоках» — быстрее всего; «Частично» — блоки обновляются без задержки, как в пресете «Красиво».",
+    "options": [
+     {
+      "label": "В потоках",
+      "values": {
+       "prioritizeChunkUpdates": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Частично",
+      "values": {
+       "prioritizeChunkUpdates": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Полностью",
+      "values": {
+       "prioritizeChunkUpdates": "2"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "vsync",
+    "title": "Вертикальная синхронизация",
+    "impact": "medium",
+    "note": "На слабом ПК даёт рывки и добавляет задержку ввода.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "enableVsync": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "enableVsync": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "maxFps",
+    "title": "Ограничение FPS",
+    "impact": "low",
+    "note": "260 в игре — это «без ограничения». Ограничение FPS не ускоряет, но на ноутбуке снижает нагрев и шум.",
+    "options": [
+     {
+      "label": "Без ограничения",
+      "values": {
+       "maxFps": "260"
+      },
+      "verified": true
+     },
+     {
+      "label": "120",
+      "values": {
+       "maxFps": "120"
+      },
+      "verified": true
+     },
+     {
+      "label": "60",
+      "values": {
+       "maxFps": "60"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "cutoutLeaves",
+    "title": "Сквозные листья",
+    "impact": "medium",
+    "note": "С 1.21.11. Выключение заметно ускоряет: скрытые грани листвы перестают рисоваться.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "cutoutLeaves": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "cutoutLeaves": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "weatherRadius",
+    "title": "Радиус погоды",
+    "impact": "low",
+    "note": "С 1.21.11.",
+    "options": [
+     {
+      "label": "5",
+      "values": {
+       "weatherRadius": "5"
+      },
+      "verified": true
+     },
+     {
+      "label": "10",
+      "values": {
+       "weatherRadius": "10"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "textureFiltering",
+    "title": "Фильтрация текстур",
+    "impact": "low",
+    "note": "С 1.21.11.",
+    "options": [
+     {
+      "label": "Нет",
+      "values": {
+       "textureFiltering": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "RGSS",
+      "values": {
+       "textureFiltering": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Анизотропная",
+      "values": {
+       "textureFiltering": "2"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "improvedTransparency",
+    "title": "Улучшенная прозрачность",
+    "impact": "high",
+    "note": "С 1.21.11; то, что раньше было «Великолепно». Тяжело для ноутбуков.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "improvedTransparency": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "improvedTransparency": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "vignette",
+    "title": "Виньетка",
+    "impact": "low",
+    "note": "С 1.21.11. Затемнение по краям экрана.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "vignette": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "vignette": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "improvedFog",
+    "title": "Улучшенный туман",
+    "impact": "low",
+    "note": "С 26.4.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "improvedFog": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "improvedFog": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "ofFastRender",
+    "title": "OptiFine: быстрый рендер",
+    "impact": "medium",
+    "note": "По подсказке OptiFine снижает нагрузку на процессор и может заметно поднять FPS, но конфликтует с некоторыми модами и шейдерами. Если в игре есть другие моды или включены шейдеры, UpFPS его не трогает.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "ofFastRender": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "ofFastRender": "true"
+      },
+      "verified": true
+     }
+    ],
+    "skipWithMods": true
+   },
+   {
+    "id": "ofFastMath",
+    "title": "OptiFine: быстрое вычисление",
+    "impact": "low",
+    "note": "Быстрые sin/cos. Античиты серверов замечают изменённое движение, а в одиночной игре чуть меняется генерация мира — во всех уровнях выключаем.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "ofFastMath": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "ofFastMath": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "ofSmartAnimations",
+    "title": "OptiFine: умные анимации",
+    "impact": "medium",
+    "note": "Анимирует только видимые текстуры — FPS выше без потери вида.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "ofSmartAnimations": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "ofSmartAnimations": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "ofLazyChunkLoading",
+    "title": "OptiFine: медленные чанки",
+    "impact": "low",
+    "note": "Может оставлять незагруженные куски мира — выключаем.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "ofLazyChunkLoading": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "ofLazyChunkLoading": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "ofChunkUpdates",
+    "title": "OptiFine: обновление чанков",
+    "impact": "medium",
+    "note": "1 — выше FPS, мир грузится чуть медленнее; 3–5 — наоборот.",
+    "options": [
+     {
+      "label": "1",
+      "values": {
+       "ofChunkUpdates": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "3",
+      "values": {
+       "ofChunkUpdates": "3"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "ofDynamicLights",
+    "title": "OptiFine: свет предметов",
+    "impact": "medium",
+    "note": "Факел в руке светит. Нагружает процессор.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "ofDynamicLights": "3"
+      },
+      "verified": true
+     },
+     {
+      "label": "Быстро",
+      "values": {
+       "ofDynamicLights": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Детально",
+      "values": {
+       "ofDynamicLights": "2"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "ofTrees",
+    "title": "OptiFine: листья",
+    "impact": "medium",
+    "note": "«Быстро» — непрозрачные листья, «Умно» — прозрачные, но быстрые.",
+    "options": [
+     {
+      "label": "Как в «Графике»",
+      "values": {
+       "ofTrees": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Быстро",
+      "values": {
+       "ofTrees": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Умно",
+      "values": {
+       "ofTrees": "4"
+      },
+      "verified": true
+     },
+     {
+      "label": "Детально",
+      "values": {
+       "ofTrees": "2"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "ofClouds",
+    "title": "OptiFine: облака",
+    "impact": "low",
+    "note": "Перебивает облака из обычных настроек.",
+    "options": [
+     {
+      "label": "Как в «Графике»",
+      "values": {
+       "ofClouds": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Быстрые",
+      "values": {
+       "ofClouds": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Выкл.",
+      "values": {
+       "ofClouds": "3"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "ofRain",
+    "title": "OptiFine: дождь и снег",
+    "impact": "low",
+    "note": "«Быстро» — лёгкий дождь.",
+    "options": [
+     {
+      "label": "Как в «Графике»",
+      "values": {
+       "ofRain": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Быстро",
+      "values": {
+       "ofRain": "1"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "ofDroppedItems",
+    "title": "OptiFine: предметы на земле",
+    "impact": "low",
+    "note": "«Быстро» — плоские предметы.",
+    "options": [
+     {
+      "label": "Как в «Графике»",
+      "values": {
+       "ofDroppedItems": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Быстро",
+      "values": {
+       "ofDroppedItems": "1"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "ofTranslucentBlocks",
+    "title": "OptiFine: прозрачные блоки",
+    "impact": "low",
+    "note": "«Быстро» — упрощённое смешивание цветов.",
+    "options": [
+     {
+      "label": "Как в «Графике»",
+      "values": {
+       "ofTranslucentBlocks": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Быстро",
+      "values": {
+       "ofTranslucentBlocks": "1"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "ofBetterGrass",
+    "title": "OptiFine: улучшенный дёрн",
+    "impact": "low",
+    "note": "Выкл. — быстрее всего.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "ofBetterGrass": "3"
+      },
+      "verified": true
+     },
+     {
+      "label": "Быстро",
+      "values": {
+       "ofBetterGrass": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Детально",
+      "values": {
+       "ofBetterGrass": "2"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "ofAaLevel",
+    "title": "OptiFine: сглаживание",
+    "impact": "high",
+    "note": "«Может заметно снизить FPS», меняется после перезапуска игры.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "ofAaLevel": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "2×",
+      "values": {
+       "ofAaLevel": "2"
+      },
+      "verified": true
+     },
+     {
+      "label": "4×",
+      "values": {
+       "ofAaLevel": "4"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "ofAfLevel",
+    "title": "OptiFine: анизотропная фильтрация",
+    "impact": "medium",
+    "note": "«Может заметно снизить FPS».",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "ofAfLevel": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "4×",
+      "values": {
+       "ofAfLevel": "4"
+      },
+      "verified": true
+     },
+     {
+      "label": "16×",
+      "values": {
+       "ofAfLevel": "16"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "ofVignette",
+    "title": "OptiFine: виньетка",
+    "impact": "medium",
+    "note": "«Может заметно влиять на FPS, особенно в полноэкранном режиме» — можно смело выключать.",
+    "options": [
+     {
+      "label": "Как в «Графике»",
+      "values": {
+       "ofVignette": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Выкл.",
+      "values": {
+       "ofVignette": "1"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "ofCustomSky",
+    "title": "OptiFine: своё небо",
+    "impact": "low",
+    "note": "Небо из ресурс-паков; по подсказке OptiFine — медленно.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "ofCustomSky": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "ofCustomSky": "true"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "ofRandomEntities",
+    "title": "OptiFine: случайные мобы",
+    "impact": "low",
+    "note": "Разные текстуры мобов из ресурс-паков.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "ofRandomEntities": "false"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "ofRandomEntities": "true"
+      },
+      "verified": true
+     }
+    ]
+   }
+  ],
+  "presets": {
+   "max": {
+    "name": "Максимум FPS",
+    "about": "Как пресет Mojang «Быстро»: дальность 8, графика «Быстро», без облаков и мягкого освещения, FPS без ограничения. С OptiFine — его безопасные ускорения (быстрый рендер — только без модов и шейдеров).",
+    "picks": {
+     "renderDistance": "8",
+     "simulationDistance": "6",
+     "graphicsMode": "Быстро",
+     "graphicsPreset": "Свои",
+     "ao": "Выкл.",
+     "renderClouds": "Выкл.",
+     "cloudRange": "32",
+     "particles": "Меньше",
+     "entityShadows": "Выкл.",
+     "biomeBlendRadius": "3×3",
+     "mipmapLevels": "2",
+     "entityDistanceScaling": "100%",
+     "prioritizeChunkUpdates": "В потоках",
+     "vsync": "Выкл.",
+     "maxFps": "Без ограничения",
+     "cutoutLeaves": "Выкл.",
+     "weatherRadius": "5",
+     "textureFiltering": "Нет",
+     "improvedTransparency": "Выкл.",
+     "vignette": "Выкл.",
+     "improvedFog": "Выкл.",
+     "ofFastRender": "Вкл.",
+     "ofFastMath": "Выкл.",
+     "ofSmartAnimations": "Вкл.",
+     "ofLazyChunkLoading": "Выкл.",
+     "ofChunkUpdates": "1",
+     "ofDynamicLights": "Выкл.",
+     "ofTrees": "Быстро",
+     "ofClouds": "Выкл.",
+     "ofRain": "Быстро",
+     "ofDroppedItems": "Быстро",
+     "ofTranslucentBlocks": "Быстро",
+     "ofBetterGrass": "Выкл.",
+     "ofAaLevel": "Выкл.",
+     "ofAfLevel": "Выкл.",
+     "ofVignette": "Выкл.",
+     "ofCustomSky": "Выкл.",
+     "ofRandomEntities": "Выкл."
+    }
+   },
+   "balanced": {
+    "name": "Золотая середина",
+    "about": "Графика «Красиво», дальность 10, симуляция 8, без вертикальной синхронизации.",
+    "picks": {
+     "renderDistance": "10",
+     "simulationDistance": "8",
+     "graphicsMode": "Красиво",
+     "graphicsPreset": "Свои",
+     "ao": "Вкл.",
+     "renderClouds": "Быстрые",
+     "cloudRange": "64",
+     "particles": "Меньше",
+     "entityShadows": "Вкл.",
+     "biomeBlendRadius": "5×5",
+     "mipmapLevels": "4",
+     "entityDistanceScaling": "100%",
+     "prioritizeChunkUpdates": "Частично",
+     "vsync": "Выкл.",
+     "cutoutLeaves": "Вкл.",
+     "weatherRadius": "10",
+     "textureFiltering": "RGSS",
+     "improvedTransparency": "Выкл.",
+     "vignette": "Вкл.",
+     "improvedFog": "Вкл.",
+     "ofFastRender": "Выкл.",
+     "ofSmartAnimations": "Вкл.",
+     "ofLazyChunkLoading": "Выкл.",
+     "ofChunkUpdates": "1",
+     "ofTrees": "Умно",
+     "ofClouds": "Быстрые",
+     "ofRain": "Как в «Графике»",
+     "ofDroppedItems": "Как в «Графике»",
+     "ofTranslucentBlocks": "Как в «Графике»",
+     "ofBetterGrass": "Выкл.",
+     "ofAaLevel": "Выкл.",
+     "ofAfLevel": "Выкл.",
+     "ofVignette": "Выкл.",
+     "ofFastMath": "Выкл."
+    }
+   },
+   "quality": {
+    "name": "Качество",
+    "about": "Как пресет Mojang «Красиво»: дальность 16, симуляция 12, все частицы. «Великолепно» не ставим — тяжело для ноутбуков.",
+    "picks": {
+     "renderDistance": "16",
+     "simulationDistance": "12",
+     "graphicsMode": "Красиво",
+     "graphicsPreset": "Свои",
+     "ao": "Вкл.",
+     "renderClouds": "Красивые",
+     "cloudRange": "64",
+     "particles": "Все",
+     "entityShadows": "Вкл.",
+     "biomeBlendRadius": "5×5",
+     "mipmapLevels": "4",
+     "entityDistanceScaling": "100%",
+     "prioritizeChunkUpdates": "Частично",
+     "cutoutLeaves": "Вкл.",
+     "weatherRadius": "10",
+     "textureFiltering": "RGSS",
+     "improvedTransparency": "Выкл.",
+     "vignette": "Вкл.",
+     "improvedFog": "Вкл.",
+     "ofFastRender": "Выкл.",
+     "ofFastMath": "Выкл.",
+     "ofChunkUpdates": "1",
+     "ofTrees": "Как в «Графике»",
+     "ofClouds": "Как в «Графике»",
+     "ofRain": "Как в «Графике»",
+     "ofDroppedItems": "Как в «Графике»",
+     "ofTranslucentBlocks": "Как в «Графике»",
+     "ofVignette": "Как в «Графике»"
+    }
+   }
+  }
+ }
+]
