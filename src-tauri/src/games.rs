@@ -1,4 +1,5 @@
-//! Настройки графики других игр: Dota 2, Deadlock, Rust, GTA V Legacy, War Thunder, Minecraft (Java).
+//! Настройки графики других игр: Dota 2, Deadlock, Rust, GTA V Legacy, War Thunder, Minecraft (Java),
+//! игры на Unreal Engine (INI).
 //! CS2 — отдельно (`cs2.rs`).
 //!
 //! Что можно менять и какие три уровня ставить — данные `games_data.json` (проверенные значения из гайдов
@@ -41,6 +42,9 @@ enum Format {
     /// Minecraft: строки `ключ:значение` (options.txt, optionsof.txt у OptiFine). В новых версиях часть
     /// значений в кавычках: `renderClouds:"fast"`.
     Mc,
+    /// INI Unreal Engine: `[Секция]`, под ней `Ключ=Значение`. Ключ в данных — `<секция>|<ключ>`.
+    /// Строки массивов (`+Ключ=`, `-Ключ=`) и комментарии не трогаем.
+    Ini,
 }
 
 #[derive(Deserialize, Clone, Copy, PartialEq, Debug)]
@@ -54,6 +58,8 @@ enum Base {
     Documents,
     /// `%APPDATA%` (Roaming): там `.minecraft`.
     Appdata,
+    /// `%LOCALAPPDATA%`: там настройки игр на Unreal Engine.
+    Localappdata,
 }
 
 #[derive(Deserialize)]
@@ -115,6 +121,10 @@ struct GameDef {
     notes: Vec<String>,
     settings: Vec<SettingDef>,
     presets: HashMap<String, PresetDef>,
+    /// Только советы, файл не читаем и не пишем (Valorant: Vanguard отстранял за правку файлов игры).
+    /// Файлы в данных — только чтобы узнать, что игра установлена.
+    #[serde(default)]
+    advise_only: bool,
 }
 
 fn games() -> &'static [GameDef] {
@@ -327,6 +337,38 @@ fn entries(format: Format, text: &str) -> Vec<Entry> {
                     quoted,
                 });
             }
+            Format::Ini => {
+                let t = t.trim_start_matches('\u{feff}');
+                if t.starts_with('[') && t.ends_with(']') {
+                    stack.clear();
+                    stack.push(t[1..t.len() - 1].trim().to_string());
+                    continue;
+                }
+                if t.is_empty() || t.starts_with([';', '#', '+', '-', '.', '!']) {
+                    continue;
+                }
+                let Some(eq) = line.find('=') else { continue };
+                let key = line[..eq].trim();
+                if key.is_empty() {
+                    continue;
+                }
+                let raw = &line[eq + 1..];
+                let start = eq + 1 + (raw.len() - raw.trim_start().len());
+                let val = raw.trim();
+                let (span, quoted) = if val.len() >= 2 && val.starts_with('"') && val.ends_with('"')
+                {
+                    ((start + 1, start + val.len() - 1), true)
+                } else {
+                    ((start, start + val.len()), false)
+                };
+                let section = stack.first().map(String::as_str).unwrap_or("");
+                out.push(Entry {
+                    key: format!("{section}|{key}").to_ascii_lowercase(),
+                    line: n,
+                    span,
+                    quoted,
+                });
+            }
             Format::Mc => {
                 let Some(c) = line.find(':') else { continue };
                 let key = line[..c].trim();
@@ -504,7 +546,8 @@ pub fn preset_now(process_key: &str) -> Option<String> {
     }
     let g = games()
         .iter()
-        .find(|g| g.exe.iter().any(|e| exe_matches(process_key, e)))?;
+        .find(|g| g.exe.iter().any(|e| exe_matches(process_key, e)))
+        .filter(|g| !g.advise_only)?;
     let texts: Vec<String> = locate(g)
         .iter()
         .filter_map(|p| std::fs::read_to_string(p).ok())
@@ -532,6 +575,9 @@ fn locate(g: &GameDef) -> Vec<PathBuf> {
             Base::Userdata => userdata_file(g.app_id, &f.path),
             Base::Documents => documents().map(|d| d.join(&f.path)),
             Base::Appdata => std::env::var_os("APPDATA").map(|d| PathBuf::from(d).join(&f.path)),
+            Base::Localappdata => {
+                std::env::var_os("LOCALAPPDATA").map(|d| PathBuf::from(d).join(&f.path))
+            }
         })
         .flat_map(|p| expand(&p))
         .filter(|p| p.is_file())
@@ -896,6 +942,8 @@ pub struct GameView {
     bench: Option<Benchmark>,
     bench_fresh: bool,
     notes: Vec<&'static str>,
+    /// Только советы: значения выставляет игрок в меню игры.
+    advise_only: bool,
 }
 
 #[derive(Serialize)]
@@ -921,15 +969,44 @@ fn version_problem(g: &GameDef, cfg: &HashMap<String, String>) -> Option<String>
     }
 }
 
+/// «Только советы»: что выставить в меню для каждого уровня, без чтения файла.
+fn advice_view(g: &'static GameDef, s: &'static SettingDef) -> SettingView {
+    SettingView {
+        id: &s.id,
+        title: tr(&s.title),
+        impact: s.impact,
+        note: tr(&s.note),
+        current: None,
+        current_raw: String::new(),
+        presets: PRESET_IDS
+            .iter()
+            .map(|p| g.presets.get(*p)?.picks.get(&s.id).map(|l| tr(l)))
+            .collect(),
+    }
+}
+
 fn view(app: &AppHandle, g: &'static GameDef, hw: &Hardware, running: bool) -> GameView {
     let files = locate(g);
-    let texts: Vec<String> = files
-        .iter()
-        .filter_map(|p| std::fs::read_to_string(p).ok())
-        .collect();
+    let texts: Vec<String> = if g.advise_only {
+        Vec::new()
+    } else {
+        files
+            .iter()
+            .filter_map(|p| std::fs::read_to_string(p).ok())
+            .collect()
+    };
     let mut cfg = read_all(g.format, &texts);
     add_facts(g, &mut cfg, vram_mb(hw));
-    let found = !texts.is_empty();
+    let found = if g.advise_only {
+        !files.is_empty()
+    } else {
+        !texts.is_empty()
+    };
+
+    if g.advise_only && found {
+        let settings = g.settings.iter().map(|s| advice_view(g, s)).collect();
+        return finish(app, g, hw, running, found, files, None, settings, None);
+    }
 
     let settings: Vec<SettingView> = g
         .settings
@@ -963,7 +1040,24 @@ fn view(app: &AppHandle, g: &'static GameDef, hw: &Hardware, running: bool) -> G
     } else {
         None
     };
+    finish(
+        app, g, hw, running, found, files, problem, settings, current,
+    )
+}
 
+/// Общая часть вида игры: совет, замер, копия.
+#[allow(clippy::too_many_arguments)]
+fn finish(
+    app: &AppHandle,
+    g: &'static GameDef,
+    hw: &Hardware,
+    running: bool,
+    found: bool,
+    files: Vec<PathBuf>,
+    problem: Option<String>,
+    settings: Vec<SettingView>,
+    current: Option<&'static str>,
+) -> GameView {
     let bench = fps::latest(app, &g.key);
     let changed_at = files.first().map(|p| cs2::modified_ms(p)).unwrap_or(0);
     let bench_fresh = bench.as_ref().is_some_and(|b| b.at > changed_at);
@@ -1011,6 +1105,7 @@ fn view(app: &AppHandle, g: &'static GameDef, hw: &Hardware, running: bool) -> G
         bench,
         bench_fresh,
         notes: g.notes.iter().map(|n| tr(n)).collect(),
+        advise_only: g.advise_only,
     }
 }
 
@@ -1045,6 +1140,13 @@ fn close_first(g: &GameDef) -> String {
     )
 }
 
+fn advise_only_error(g: &GameDef) -> String {
+    crate::trf!(
+        "Настройки {game} UpFPS не меняет — выставь их в меню игры.",
+        game = tr_dyn(&g.name)
+    )
+}
+
 fn is_running(app: &AppHandle, g: &GameDef) -> bool {
     if !g.cmd.is_empty() {
         return processes::running_with_cmd(app, &g.exe, &g.cmd).unwrap_or(true);
@@ -1061,6 +1163,9 @@ pub fn games_status(app: AppHandle) -> GamesStatus {
 #[tauri::command]
 pub fn game_apply(app: AppHandle, key: String, preset: String) -> Result<GamesStatus, String> {
     let g = game(&key).ok_or(tr("неизвестная игра"))?;
+    if g.advise_only {
+        return Err(advise_only_error(g));
+    }
     if !PRESET_IDS.contains(&preset.as_str()) || !g.presets.contains_key(&preset) {
         return Err(tr("неизвестный уровень настроек").into());
     }
@@ -1188,7 +1293,7 @@ mod tests {
 
     #[test]
     fn data_is_consistent() {
-        assert_eq!(games().len(), 6);
+        assert_eq!(games().len(), 8);
         for g in games() {
             assert!(!g.exe.is_empty() && !g.files.is_empty(), "{}", g.key);
             for id in PRESET_IDS {
@@ -1215,6 +1320,86 @@ mod tests {
                     assert_eq!(v, "Выкл.", "{}", g.key);
                 }
             }
+        }
+    }
+
+    #[test]
+    fn unreal_ini() {
+        let text = "[ScalabilityGroups]\r\nsg.ShadowQuality=3\r\nsg.TextureQuality=2\r\n\r\n\
+[/Script/Game.UserSettings]\r\nbUseVSync=True\r\n+Paths=a=b\r\n; sg.ShadowQuality=0\r\nName=\"x y\"\r\n\r\n\
+[Other]\r\nsg.ShadowQuality=1\r\n";
+        let cfg = read_values(Format::Ini, text);
+        assert_eq!(cfg["scalabilitygroups|sg.shadowquality"], "3");
+        assert_eq!(cfg["other|sg.shadowquality"], "1");
+        assert_eq!(cfg["/script/game.usersettings|busevsync"], "True");
+        assert_eq!(cfg["/script/game.usersettings|name"], "x y");
+        assert!(!cfg.keys().any(|k| k.contains("paths")));
+        let out = write_values(
+            Format::Ini,
+            text,
+            &[
+                ("ScalabilityGroups|sg.ShadowQuality", "0"),
+                ("/Script/Game.UserSettings|bUseVSync", "false"),
+                ("ScalabilityGroups|sg.Missing", "1"),
+            ],
+        );
+        assert_eq!(
+            out,
+            text.replace("sg.ShadowQuality=3", "sg.ShadowQuality=0")
+                .replace("bUseVSync=True", "bUseVSync=False")
+        );
+    }
+
+    const FORTNITE: &str = ";METADATA=(Diff=true, UseCommands=true)\r\n\
+[/Script/FortniteGame.FortGameUserSettings]\r\nFortAntiAliasingMethod=Disabled\r\nbMotionBlur=False\r\n\
+bShowGrass=True\r\nbUseVSync=True\r\nbUseNanite=False\r\nbRayTracing=False\r\nDesiredGlobalIlluminationQuality=0\r\n\
+DesiredReflectionQuality=0\r\nFrameRateLimit=0.000000\r\nResolutionSizeX=1920\r\n\r\n[ScalabilityGroups]\r\n\
+sg.ResolutionQuality=100.000000\r\nsg.ViewDistanceQuality=3\r\nsg.AntiAliasingQuality=3\r\nsg.ShadowQuality=3\r\n\
+sg.GlobalIlluminationQuality=0\r\nsg.ReflectionQuality=0\r\nsg.PostProcessQuality=3\r\nsg.TextureQuality=3\r\n\
+sg.EffectsQuality=3\r\nsg.FoliageQuality=3\r\nsg.ShadingQuality=3\r\n\r\n[PerformanceMode]\r\nMeshQuality=1\r\n\r\n\
+[D3DRHIPreference]\r\nPreferredRHI=dx12\r\nPreferredFeatureLevel=sm6\r\n";
+
+    #[test]
+    fn fortnite_ini() {
+        let key = "fortniteclient-win64-shipping";
+        let g = def(key);
+        assert!(
+            g.exe
+                .iter()
+                .any(|e| exe_matches("fortniteclient-win64-shipping_eac_eos", e))
+        );
+        let out = check_apply(key, FORTNITE, "max");
+        assert!(out.contains("PreferredRHI=dx12\r\nPreferredFeatureLevel=es31\r\n"));
+        assert!(out.contains("sg.ShadowQuality=0\r\n") && out.contains("MeshQuality=0\r\n"));
+        assert!(out.contains("bUseVSync=False\r\n"));
+        // Разрешение, сглаживание движка и трава не меняются.
+        for keep in [
+            "sg.ResolutionQuality=100.000000",
+            "sg.AntiAliasingQuality=3",
+            "bShowGrass=True",
+        ] {
+            assert!(out.contains(keep), "{keep}");
+        }
+        let out = check_apply(key, FORTNITE, "quality");
+        assert!(
+            out.contains("PreferredFeatureLevel=sm6\r\n")
+                && out.contains("sg.TextureQuality=3\r\n")
+        );
+        // Видеопамяти 6 ГБ: «Эпические» текстуры не ставим — «Высокие».
+        let mut cfg = read_values(g.format, FORTNITE);
+        cfg.insert(VRAM.into(), "6144".into());
+        let pairs = pairs_for(g, "quality", &cfg);
+        assert!(pairs.contains(&("ScalabilityGroups|sg.TextureQuality", "2")));
+    }
+
+    #[test]
+    fn valorant_advice_only() {
+        let g = def("valorant-win64-shipping");
+        assert!(g.advise_only);
+        // У каждой настройки каждый уровень что-то советует.
+        for s in &g.settings {
+            let v = advice_view(g, s);
+            assert!(v.presets.iter().all(Option::is_some), "{}", s.id);
         }
     }
 

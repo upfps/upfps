@@ -22,6 +22,7 @@
    "War Thunder при запуске проверяет файл: всё, что вне пределов меню, сбрасывает. UpFPS пишет только значения из меню и ставит режим «Свои настройки».",
    "Оптимизация в NVIDIA App может сбрасывать эти настройки при каждом запуске — если пользуешься, выключи её для War Thunder."
   ],
+  "adviseOnly": false,
   "settings": [
    {
     "id": "textures",
@@ -1233,6 +1234,7 @@
   "notes": [
    "Выбор общего пресета в меню Rust перезапишет эти значения."
   ],
+  "adviseOnly": false,
   "settings": [
    {
     "id": "drawDistance",
@@ -2245,6 +2247,7 @@
   "notes": [
    "Dota 2 по умолчанию ограничивает FPS на 120. Если монитор 144 Гц и выше — подними лимит в настройках игры (Видео → Макс. FPS)."
   ],
+  "adviseOnly": false,
   "settings": [
    {
     "id": "shadows",
@@ -2845,6 +2848,7 @@
   "notes": [
    "После крупных обновлений Valve может сбросить файл настроек — тогда примени уровень снова."
   ],
+  "adviseOnly": false,
   "settings": [
    {
     "id": "shadows",
@@ -3281,6 +3285,7 @@
    "RMRP держит графику в своём лаунчере (для слабых ПК — пресет «Картошка»): там пресет UpFPS может не подействовать.",
    "Выше ~140 FPS GTA V Legacy начинает подтормаживать (особенность движка): ограничь FPS в драйвере видеокарты, например до 120."
   ],
+  "adviseOnly": false,
   "settings": [
    {
     "id": "textures",
@@ -4182,6 +4187,7 @@
    "На сервере дальность прорисовки ограничивает и сам сервер: больше, чем разрешил сервер, игра не покажет. Дальность симуляции на сервере решает сервер.",
    "У сборок TLauncher свои настройки — UpFPS меняет и их. Быстрое вычисление OptiFine выключаем везде: античиты серверов его замечают."
   ],
+  "adviseOnly": false,
   "settings": [
    {
     "id": "renderDistance",
@@ -5292,6 +5298,1010 @@
      "ofDroppedItems": "Как в «Графике»",
      "ofTranslucentBlocks": "Как в «Графике»",
      "ofVignette": "Как в «Графике»"
+    }
+   }
+  }
+ },
+ {
+  "key": "valorant-win64-shipping",
+  "name": "Valorant",
+  "appId": 0,
+  "exe": [
+   "valorant-win64-shipping"
+  ],
+  "cmd": [],
+  "format": "ini",
+  "files": [
+   {
+    "base": "localappdata",
+    "path": "VALORANT\\Saved\\Config\\*\\WindowsClient\\RiotUserSettings.ini"
+   },
+   {
+    "base": "localappdata",
+    "path": "VALORANT\\Saved\\Config\\*\\Windows\\RiotUserSettings.ini"
+   }
+  ],
+  "version": null,
+  "alwaysWrite": {},
+  "notes": [
+   "UpFPS не меняет файл настроек Valorant: в 2026 году игроки сообщали о временных отстранениях после правки файлов игры, а разрешения Riot нет. Выставь значения сам: Настройки → Видео → Качество графики — это около минуты.",
+   "Valorant упирается в процессор: на современных видеокартах графика меняет FPS на несколько процентов. На слабой и встроенной графике сильнее всего бьют сглаживание MSAA и «Повышение чёткости».",
+   "Растянутое разрешение 4:3 FPS не прибавляет, а за правку разрешения в файле игры отстраняли."
+  ],
+  "adviseOnly": true,
+  "settings": [
+   {
+    "id": "mtRendering",
+    "title": "Многопоточная отрисовка",
+    "impact": "high",
+    "note": "Главный пункт на современных ПК: Valorant упирается в процессор. Доступен при 8 ГБ памяти, 2 ГБ видеопамяти и процессоре от 8 потоков. Появились подёргивания — выключи и сравни замером FPS.",
+    "options": [
+     {
+      "label": "Вкл.",
+      "values": {},
+      "verified": false
+     },
+     {
+      "label": "Выкл.",
+      "values": {},
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "material",
+    "title": "Качество материалов",
+    "impact": "medium",
+    "note": "Материалы поверхностей. Заметно только на встроенной графике и старых видеокартах.",
+    "options": [
+     {
+      "label": "Низкое",
+      "values": {
+       "Settings|EAresIntSettingName::MaterialQuality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Среднее",
+      "values": {
+       "Settings|EAresIntSettingName::MaterialQuality": "1"
+      },
+      "verified": false
+     },
+     {
+      "label": "Высокое",
+      "values": {
+       "Settings|EAresIntSettingName::MaterialQuality": "2"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "texture",
+    "title": "Качество текстур",
+    "impact": "low",
+    "note": "Расходует видеопамять, а не FPS: при 2 ГБ видеопамяти и больше разница минимальная.",
+    "options": [
+     {
+      "label": "Низкое",
+      "values": {
+       "Settings|EAresIntSettingName::TextureQuality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Среднее",
+      "values": {
+       "Settings|EAresIntSettingName::TextureQuality": "1"
+      },
+      "verified": false
+     },
+     {
+      "label": "Высокое",
+      "values": {
+       "Settings|EAresIntSettingName::TextureQuality": "2"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "detail",
+    "title": "Детализация",
+    "impact": "medium",
+    "note": "Мелкие предметы окружения (не укрытия). На FPS влияет немного.",
+    "options": [
+     {
+      "label": "Низкое",
+      "values": {
+       "Settings|EAresIntSettingName::DetailQuality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Среднее",
+      "values": {
+       "Settings|EAresIntSettingName::DetailQuality": "1"
+      },
+      "verified": false
+     },
+     {
+      "label": "Высокое",
+      "values": {
+       "Settings|EAresIntSettingName::DetailQuality": "2"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "ui",
+    "title": "Качество интерфейса",
+    "impact": "low",
+    "note": "Качество интерфейса. На FPS почти не влияет.",
+    "options": [
+     {
+      "label": "Низкое",
+      "values": {
+       "Settings|EAresIntSettingName::UIQuality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Среднее",
+      "values": {
+       "Settings|EAresIntSettingName::UIQuality": "1"
+      },
+      "verified": false
+     },
+     {
+      "label": "Высокое",
+      "values": {
+       "Settings|EAresIntSettingName::UIQuality": "2"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "vignette",
+    "title": "Виньетка",
+    "impact": "low",
+    "note": "Затемняет края экрана. На FPS почти не влияет, но мешает видеть.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "Settings|EAresBoolSettingName::VignetteEnabled": "False"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "Settings|EAresBoolSettingName::VignetteEnabled": "True"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "vsync",
+    "title": "Вертикальная синхронизация (VSync)",
+    "impact": "medium",
+    "note": "Ограничивает FPS частотой монитора и добавляет задержку ввода. Если рвётся картинка — лучше G-Sync/FreeSync или лимит FPS в игре.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "/Script/ShooterGame.ShooterGameUserSettings|bUseVSync": "False"
+      },
+      "verified": false
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "/Script/ShooterGame.ShooterGameUserSettings|bUseVSync": "True"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "aa",
+    "title": "Сглаживание",
+    "impact": "high",
+    "note": "На слабой и встроенной графике MSAA срезает FPS почти вдвое против «Нет» и FXAA; на мощных видеокартах — на проценты.",
+    "options": [
+     {
+      "label": "Нет",
+      "values": {
+       "Settings|EAresIntSettingName::AntiAliasing": "0"
+      },
+      "verified": false
+     },
+     {
+      "label": "MSAA 2x",
+      "values": {
+       "Settings|EAresIntSettingName::AntiAliasing": "1"
+      },
+      "verified": false
+     },
+     {
+      "label": "MSAA 4x",
+      "values": {
+       "Settings|EAresIntSettingName::AntiAliasing": "2"
+      },
+      "verified": false
+     },
+     {
+      "label": "FXAA",
+      "values": {
+       "Settings|EAresIntSettingName::AntiAliasing": "3"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "af",
+    "title": "Анизотропная фильтрация",
+    "impact": "low",
+    "note": "Чёткость текстур под углом. Потеря FPS незаметна.",
+    "options": [
+     {
+      "label": "1x",
+      "values": {
+       "Settings|EAresIntSettingName::AnisotropicFiltering": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "2x",
+      "values": {
+       "Settings|EAresIntSettingName::AnisotropicFiltering": "2"
+      },
+      "verified": false
+     },
+     {
+      "label": "4x",
+      "values": {
+       "Settings|EAresIntSettingName::AnisotropicFiltering": "4"
+      },
+      "verified": false
+     },
+     {
+      "label": "8x",
+      "values": {
+       "Settings|EAresIntSettingName::AnisotropicFiltering": "8"
+      },
+      "verified": false
+     },
+     {
+      "label": "16x",
+      "values": {
+       "Settings|EAresIntSettingName::AnisotropicFiltering": "16"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "clarity",
+    "title": "Повышение чёткости",
+    "impact": "high",
+    "note": "Самый дорогой пункт: минус 20–30% FPS. Если замер показывает упор в видеокарту — выключи.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "Settings|EAresBoolSettingName::ImproveClarity": "False"
+      },
+      "verified": false
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "Settings|EAresBoolSettingName::ImproveClarity": "True"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "sharpening",
+    "title": "Экспериментальная резкость",
+    "impact": "low",
+    "note": "Резкость картинки. Riot советует выключать, если FPS не хватает.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "Settings|EAresBoolSettingName::AdaptiveSharpenEnabled": "False"
+      },
+      "verified": false
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "Settings|EAresBoolSettingName::AdaptiveSharpenEnabled": "True"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "bloom",
+    "title": "Блум (свечение)",
+    "impact": "low",
+    "note": "Свечение вокруг ярких источников. На FPS почти не влияет.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "Settings|EAresIntSettingName::BloomQuality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "Settings|EAresIntSettingName::BloomQuality": "1"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "distortion",
+    "title": "Искажения",
+    "impact": "medium",
+    "note": "Искажения от взрывов и способностей. Средний FPS не меняет, а 1% low поднимает примерно на 9% — и видно лучше.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "Settings|EAresBoolSettingName::DisableDistortion": "True"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "Settings|EAresBoolSettingName::DisableDistortion": "False"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "shadows",
+    "title": "Отбрасывать тени",
+    "impact": "medium",
+    "note": "Тени персонажей и предметов. На мощной видеокарте — около 1% FPS, на слабых ПК заметнее.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "Settings|EAresBoolSettingName::ShadowsEnabled": "False"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "Settings|EAresBoolSettingName::ShadowsEnabled": "True"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "reflex",
+    "title": "NVIDIA Reflex",
+    "impact": "low",
+    "note": "Только для видеокарт NVIDIA. FPS не прибавляет, а снижает задержку, когда упор в видеокарту. Boost ничего не добавляет.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "Settings|EAresIntSettingName::NvidiaReflexLowLatencySetting": "0"
+      },
+      "verified": false
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "Settings|EAresIntSettingName::NvidiaReflexLowLatencySetting": "1"
+      },
+      "verified": false
+     },
+     {
+      "label": "Вкл. + Boost",
+      "values": {
+       "Settings|EAresIntSettingName::NvidiaReflexLowLatencySetting": "2"
+      },
+      "verified": false
+     }
+    ]
+   }
+  ],
+  "presets": {
+   "max": {
+    "name": "Максимум FPS",
+    "about": "Для слабых ПК и встроенной графики: всё на минимум, все эффекты выключены. Многопоточная отрисовка — если пункт доступен.",
+    "picks": {
+     "mtRendering": "Вкл.",
+     "material": "Низкое",
+     "texture": "Низкое",
+     "detail": "Низкое",
+     "ui": "Низкое",
+     "vignette": "Выкл.",
+     "vsync": "Выкл.",
+     "aa": "Нет",
+     "af": "1x",
+     "clarity": "Выкл.",
+     "sharpening": "Выкл.",
+     "bloom": "Выкл.",
+     "distortion": "Выкл.",
+     "shadows": "Выкл.",
+     "reflex": "Вкл."
+    }
+   },
+   "balanced": {
+    "name": "Золотая середина",
+    "about": "Как у большинства профи по prosettings.net: материалы и детали низко, текстуры и интерфейс средне, MSAA 2x, анизотропия 4x, эффекты выключены. «Повышение чёткости» стоит до 20–30% FPS — если замер показывает упор в видеокарту, выключить.",
+    "picks": {
+     "mtRendering": "Вкл.",
+     "material": "Низкое",
+     "texture": "Среднее",
+     "detail": "Низкое",
+     "ui": "Среднее",
+     "vignette": "Выкл.",
+     "vsync": "Выкл.",
+     "aa": "MSAA 2x",
+     "af": "4x",
+     "clarity": "Вкл.",
+     "sharpening": "Вкл.",
+     "bloom": "Выкл.",
+     "distortion": "Выкл.",
+     "shadows": "Выкл.",
+     "reflex": "Вкл."
+    }
+   },
+   "quality": {
+    "name": "Качество",
+    "about": "Красивая картинка без большой потери FPS: всё «Высокое», MSAA 4x, анизотропия 8x, блум и тени включены. Самый дорогой пункт — «Повышение чёткости» — выключен; искажения и виньетка выключены — они мешают видеть.",
+    "picks": {
+     "mtRendering": "Вкл.",
+     "material": "Высокое",
+     "texture": "Высокое",
+     "detail": "Высокое",
+     "ui": "Высокое",
+     "vignette": "Выкл.",
+     "vsync": "Выкл.",
+     "aa": "MSAA 4x",
+     "af": "8x",
+     "clarity": "Выкл.",
+     "sharpening": "Вкл.",
+     "bloom": "Вкл.",
+     "distortion": "Выкл.",
+     "shadows": "Вкл.",
+     "reflex": "Вкл."
+    }
+   }
+  }
+ },
+ {
+  "key": "fortniteclient-win64-shipping",
+  "name": "Fortnite",
+  "appId": 0,
+  "exe": [
+   "fortniteclient-win64-shipping*",
+   "fortnitelauncher"
+  ],
+  "cmd": [],
+  "format": "ini",
+  "files": [
+   {
+    "base": "localappdata",
+    "path": "FortniteGame\\Saved\\Config\\WindowsClient\\GameUserSettings.ini"
+   }
+  ],
+  "version": null,
+  "alwaysWrite": {},
+  "notes": [
+   "Режим отрисовки меняется со следующего запуска игры. Если не сменился — проверь лаунчер Epic (Настройки → Fortnite → дополнительные аргументы командной строки): -d3d12, -sm6 или -FeatureLevelES31 там перебивают файл.",
+   "«Производительность» быстрее DirectX 12 не на всех ПК (бывает на видеокартах AMD) — сравни замером FPS до и после.",
+   "Первый запуск в DirectX 12 собирает шейдеры: первые матчи могут подтормаживать.",
+   "Nanite, Lumen, трассировку лучей и апскейлер (DLSS, TSR) уровни не меняют — это выбор в меню игры."
+  ],
+  "adviseOnly": false,
+  "settings": [
+   {
+    "id": "renderMode",
+    "title": "Режим отрисовки",
+    "impact": "high",
+    "note": "Главная настройка для слабых ПК. «Производительность» — упрощённая графика: в замере Epic на ноутбуке с Intel UHD 620 было 24 FPS, стало 61. Не на всех ПК она быстрее DirectX 12 — сравни замером. Меняется со следующего запуска игры.",
+    "options": [
+     {
+      "label": "Производительность",
+      "values": {
+       "D3DRHIPreference|PreferredRHI": "dx12",
+       "D3DRHIPreference|PreferredFeatureLevel": "es31"
+      },
+      "verified": true
+     },
+     {
+      "label": "DirectX 12",
+      "values": {
+       "D3DRHIPreference|PreferredRHI": "dx12",
+       "D3DRHIPreference|PreferredFeatureLevel": "sm6"
+      },
+      "verified": true
+     },
+     {
+      "label": "Производительность (старая запись DX11)",
+      "values": {
+       "D3DRHIPreference|PreferredRHI": "dx11",
+       "D3DRHIPreference|PreferredFeatureLevel": "es31"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "viewDistance",
+    "title": "Дальность прорисовки",
+    "impact": "medium",
+    "note": "Как далеко видны постройки и детали; грузит процессор. Игроков дальше не показывает — их видимость решает сервер.",
+    "options": [
+     {
+      "label": "Ближняя",
+      "values": {
+       "ScalabilityGroups|sg.ViewDistanceQuality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Средняя",
+      "values": {
+       "ScalabilityGroups|sg.ViewDistanceQuality": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Дальняя",
+      "values": {
+       "ScalabilityGroups|sg.ViewDistanceQuality": "2"
+      },
+      "verified": true
+     },
+     {
+      "label": "Эпическая",
+      "values": {
+       "ScalabilityGroups|sg.ViewDistanceQuality": "3"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "textures",
+    "title": "Текстуры",
+    "impact": "medium",
+    "note": "На FPS почти не влияет, пока хватает видеопамяти, а при нехватке даёт рывки. «Эпические» ставим от 8 ГБ видеопамяти, «Высокие» — от 4 ГБ.",
+    "options": [
+     {
+      "label": "Низкие",
+      "values": {
+       "ScalabilityGroups|sg.TextureQuality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Средние",
+      "values": {
+       "ScalabilityGroups|sg.TextureQuality": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высокие",
+      "values": {
+       "ScalabilityGroups|sg.TextureQuality": "2"
+      },
+      "verified": true,
+      "minVramMb": 4096
+     },
+     {
+      "label": "Эпические",
+      "values": {
+       "ScalabilityGroups|sg.TextureQuality": "3"
+      },
+      "verified": true,
+      "minVramMb": 8192
+     }
+    ]
+   },
+   {
+    "id": "meshes",
+    "title": "Детализация объектов (только «Производительность»)",
+    "impact": "medium",
+    "note": "Пункт «Сетки» — есть только в режиме «Производительность». «Низкие» заметно разгружают видеокарту.",
+    "options": [
+     {
+      "label": "Низкие",
+      "values": {
+       "PerformanceMode|MeshQuality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высокие",
+      "values": {
+       "PerformanceMode|MeshQuality": "1"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "shadows",
+    "title": "Тени",
+    "impact": "high",
+    "note": "Самая тяжёлая из обычных настроек. Только в DirectX 12; с Nanite тени ещё дороже.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "ScalabilityGroups|sg.ShadowQuality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Средние",
+      "values": {
+       "ScalabilityGroups|sg.ShadowQuality": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высокие",
+      "values": {
+       "ScalabilityGroups|sg.ShadowQuality": "2"
+      },
+      "verified": true
+     },
+     {
+      "label": "Эпические",
+      "values": {
+       "ScalabilityGroups|sg.ShadowQuality": "3"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "effects",
+    "title": "Эффекты",
+    "impact": "medium",
+    "note": "Взрывы, дым, частицы: сильнее всего проседает в больших перестрелках и при строительстве. Только в DirectX 12.",
+    "options": [
+     {
+      "label": "Низкие",
+      "values": {
+       "ScalabilityGroups|sg.EffectsQuality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Средние",
+      "values": {
+       "ScalabilityGroups|sg.EffectsQuality": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высокие",
+      "values": {
+       "ScalabilityGroups|sg.EffectsQuality": "2"
+      },
+      "verified": true
+     },
+     {
+      "label": "Эпические",
+      "values": {
+       "ScalabilityGroups|sg.EffectsQuality": "3"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "postprocess",
+    "title": "Постобработка",
+    "impact": "medium",
+    "note": "Свечение, размытие, цветокоррекция. На высоких дальние цели хуже различимы. Только в DirectX 12.",
+    "options": [
+     {
+      "label": "Низкие",
+      "values": {
+       "ScalabilityGroups|sg.PostProcessQuality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Средние",
+      "values": {
+       "ScalabilityGroups|sg.PostProcessQuality": "1"
+      },
+      "verified": true
+     },
+     {
+      "label": "Высокие",
+      "values": {
+       "ScalabilityGroups|sg.PostProcessQuality": "2"
+      },
+      "verified": true
+     },
+     {
+      "label": "Эпические",
+      "values": {
+       "ScalabilityGroups|sg.PostProcessQuality": "3"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "aa",
+    "title": "Сглаживание и апскейлинг",
+    "impact": "medium",
+    "note": "Только в DirectX 12. Уровни не меняют: выбор апскейлера зависит от видеокарты (DLSS — только на RTX).",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "/Script/FortniteGame.FortGameUserSettings|FortAntiAliasingMethod": "Disabled"
+      },
+      "verified": true
+     },
+     {
+      "label": "TSR",
+      "values": {
+       "/Script/FortniteGame.FortGameUserSettings|FortAntiAliasingMethod": "TSR"
+      },
+      "verified": false
+     },
+     {
+      "label": "DLSS",
+      "values": {
+       "/Script/FortniteGame.FortGameUserSettings|FortAntiAliasingMethod": "DLSS"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "gi",
+    "title": "Глобальное освещение",
+    "impact": "high",
+    "note": "Lumen — живое освещение, «Высокое» стоит около 30% FPS. Только в DirectX 12. Уровни не меняют.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "ScalabilityGroups|sg.GlobalIlluminationQuality": "0",
+       "/Script/FortniteGame.FortGameUserSettings|DesiredGlobalIlluminationQuality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Lumen «Высокое»",
+      "values": {
+       "ScalabilityGroups|sg.GlobalIlluminationQuality": "2",
+       "/Script/FortniteGame.FortGameUserSettings|DesiredGlobalIlluminationQuality": "2"
+      },
+      "verified": false
+     },
+     {
+      "label": "Lumen «Эпическое»",
+      "values": {
+       "ScalabilityGroups|sg.GlobalIlluminationQuality": "3",
+       "/Script/FortniteGame.FortGameUserSettings|DesiredGlobalIlluminationQuality": "3"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "reflections",
+    "title": "Отражения",
+    "impact": "high",
+    "note": "Отражения Lumen дорогие. Только в DirectX 12. Уровни не меняют.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "ScalabilityGroups|sg.ReflectionQuality": "0",
+       "/Script/FortniteGame.FortGameUserSettings|DesiredReflectionQuality": "0"
+      },
+      "verified": true
+     },
+     {
+      "label": "Lumen «Высокое»",
+      "values": {
+       "ScalabilityGroups|sg.ReflectionQuality": "2",
+       "/Script/FortniteGame.FortGameUserSettings|DesiredReflectionQuality": "2"
+      },
+      "verified": false
+     },
+     {
+      "label": "Lumen «Эпическое»",
+      "values": {
+       "ScalabilityGroups|sg.ReflectionQuality": "3",
+       "/Script/FortniteGame.FortGameUserSettings|DesiredReflectionQuality": "3"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "nanite",
+    "title": "Nanite (детальная геометрия)",
+    "impact": "high",
+    "note": "Детальная геометрия: Epic советует RTX 2080 / RX 5700 и новее. Только в DirectX 12. Уровни не меняют — при переключении игра сама перестраивает освещение и отражения.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "/Script/FortniteGame.FortGameUserSettings|bUseNanite": "False"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "/Script/FortniteGame.FortGameUserSettings|bUseNanite": "True"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "rayTracing",
+    "title": "Аппаратная трассировка лучей",
+    "impact": "high",
+    "note": "Очень дорого по FPS, нужны Nanite и Lumen. Уровни не меняют: если включена — выключи в меню игры.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "/Script/FortniteGame.FortGameUserSettings|bRayTracing": "False"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "/Script/FortniteGame.FortGameUserSettings|bRayTracing": "True"
+      },
+      "verified": false
+     }
+    ]
+   },
+   {
+    "id": "motionBlur",
+    "title": "Размытие в движении",
+    "impact": "low",
+    "note": "На FPS почти не влияет, но смазывает картинку при поворотах.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "/Script/FortniteGame.FortGameUserSettings|bMotionBlur": "False"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "/Script/FortniteGame.FortGameUserSettings|bMotionBlur": "True"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "vsync",
+    "title": "Вертикальная синхронизация",
+    "impact": "medium",
+    "note": "Ограничивает FPS частотой монитора и добавляет задержку ввода. Если рвётся картинка — лучше G-Sync/FreeSync или лимит FPS в игре.",
+    "options": [
+     {
+      "label": "Выкл.",
+      "values": {
+       "/Script/FortniteGame.FortGameUserSettings|bUseVSync": "False"
+      },
+      "verified": true
+     },
+     {
+      "label": "Вкл.",
+      "values": {
+       "/Script/FortniteGame.FortGameUserSettings|bUseVSync": "True"
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "id": "showGrass",
+    "title": "Трава",
+    "impact": "low",
+    "note": "Мелкая трава для красоты: на слабых видеокартах — пара FPS. Уровни не меняют.",
+    "options": [
+     {
+      "label": "Вкл.",
+      "values": {
+       "/Script/FortniteGame.FortGameUserSettings|bShowGrass": "True"
+      },
+      "verified": true
+     },
+     {
+      "label": "Выкл.",
+      "values": {
+       "/Script/FortniteGame.FortGameUserSettings|bShowGrass": "False"
+      },
+      "verified": true
+     }
+    ]
+   }
+  ],
+  "presets": {
+   "max": {
+    "name": "Максимум FPS",
+    "about": "Режим «Производительность», всё на минимуме — как у Epic в гайде 2026 и почти у всех профи. Тени, эффекты и постобработка тоже минимальные: если режим не сменится, DirectX 12 всё равно станет легче.",
+    "picks": {
+     "renderMode": "Производительность",
+     "viewDistance": "Ближняя",
+     "textures": "Низкие",
+     "meshes": "Низкие",
+     "shadows": "Выкл.",
+     "effects": "Низкие",
+     "postprocess": "Низкие",
+     "motionBlur": "Выкл.",
+     "vsync": "Выкл."
+    }
+   },
+   "balanced": {
+    "name": "Золотая середина",
+    "about": "Профи (prosettings, 342 игрока) почти все играют в «Производительности» на минимуме — это наш «Максимум FPS». Здесь тот же режим, но дальность и текстуры «Средние»: меньше построек, появляющихся на глазах, и мыла; FPS почти тот же.",
+    "picks": {
+     "renderMode": "Производительность",
+     "viewDistance": "Средняя",
+     "textures": "Средние",
+     "meshes": "Низкие",
+     "shadows": "Выкл.",
+     "effects": "Низкие",
+     "postprocess": "Низкие",
+     "motionBlur": "Выкл.",
+     "vsync": "Выкл."
+    }
+   },
+   "quality": {
+    "name": "Качество",
+    "about": "DirectX 12, дальность «Эпическая», текстуры по видеопамяти, тени, эффекты и постобработка «Высокие». Nanite, Lumen, трассировку и апскейлер не трогаем — остаётся выбор игрока.",
+    "picks": {
+     "renderMode": "DirectX 12",
+     "viewDistance": "Эпическая",
+     "textures": "Эпические",
+     "shadows": "Высокие",
+     "effects": "Высокие",
+     "postprocess": "Высокие",
+     "motionBlur": "Выкл.",
+     "vsync": "Выкл."
     }
    }
   }

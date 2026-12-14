@@ -355,6 +355,8 @@ export type GameView = {
   bench: Benchmark | null;
   benchFresh: boolean;
   notes: string[];
+  /** Только советы: файл не меняем, значения игрок выставляет в меню игры (Valorant). */
+  adviseOnly: boolean;
 };
 export type GamesStatus = { hardware: Hardware; games: GameView[] };
 export const getGames = () => invoke<GamesStatus>("games_status");

@@ -54,9 +54,13 @@ type Model = {
   benchFresh: boolean;
   notes: string[];
   footer: string;
+  /** Только советы: таблица «что выставить в меню», без «Применить». */
+  adviseOnly: boolean;
 };
 
 const CS2_FOOTER = tk("Разрешение и режим экрана не трогаем — это дело вкуса. Если FPS всё равно мало, сильнее всего помогает меньшее разрешение (например, 1280×960). Ещё в меню видео стоит включить «Усиление контраста игроков» — это бесплатно. Копия исходного файла сохраняется перед первым изменением.");
+
+const ADVICE_FOOTER = tk("Значения — по гайдам и настройкам профи. Разрешение, режим экрана и лимит FPS — выбор игрока. Чтобы увидеть разницу в цифрах, сделай замер FPS до и после.");
 
 const GAME_FOOTER = tk("Разрешение, режим экрана, поле зрения и лимит FPS не трогаем — это выбор игрока. Там, где написано «не меняем», мы не смогли точно проверить значение — такие настройки остаются как есть. Копия исходного файла сохраняется перед первым изменением.");
 
@@ -77,6 +81,7 @@ function fromCs2(s: Cs2Status): Model {
     benchFresh: s.benchFresh,
     notes: [],
     footer: CS2_FOOTER,
+    adviseOnly: false,
   };
 }
 
@@ -96,7 +101,8 @@ function fromGame(g: GameView): Model {
     bench: g.bench,
     benchFresh: g.benchFresh,
     notes: g.notes,
-    footer: GAME_FOOTER,
+    footer: g.adviseOnly ? ADVICE_FOOTER : GAME_FOOTER,
+    adviseOnly: g.adviseOnly,
   };
 }
 
@@ -243,6 +249,8 @@ function GameCard({ m, onApply, onRevert, onNavigate }: CardProps) {
       ) : (
         <>
           {m.problem && <div className="banner warn">{m.problem}</div>}
+          {/* «Только советы»: первая заметка объясняет, почему кнопки «Применить» нет, — её сверху. */}
+          {m.adviseOnly && m.notes[0] && <div className="banner">{m.notes[0]}</div>}
 
           {m.recommendation && (
             <div className="subpanel">
@@ -286,67 +294,73 @@ function GameCard({ m, onApply, onRevert, onNavigate }: CardProps) {
             )}
           </div>
 
-          <div className="gs-table">
-            <div className="gs-row gs-head">
-              <span>{t("Настройка")}</span>
-              <span>{t("Сейчас")}</span>
-              <span>{preset?.name ?? ""}</span>
-              <span>{t("Влияние на FPS")}</span>
+          {m.adviseOnly ? (
+            <AdviceTable m={m} next={next} presetName={preset?.name ?? ""} />
+          ) : (
+            <div className="gs-table">
+              <div className="gs-row gs-head">
+                <span>{t("Настройка")}</span>
+                <span>{t("Сейчас")}</span>
+                <span>{preset?.name ?? ""}</span>
+                <span>{t("Влияние на FPS")}</span>
+              </div>
+              {m.settings.map((x) => {
+                const to = next(x);
+                const diff = to !== null && x.current !== to;
+                return (
+                  <div key={x.id} className={`gs-row${diff ? " diff" : ""}`}>
+                    <span className="gs-name">
+                      {x.title}
+                      <span className="phint">{x.note}</span>
+                    </span>
+                    <span className={diff ? "dim" : undefined}>{x.current ?? t("своё ({raw})", { raw: x.currentRaw })}</span>
+                    <span
+                      className={diff ? "ok" : "dim"}
+                      title={to === null ? t("Значение для этого уровня не удалось точно проверить — не трогаем") : undefined}
+                    >
+                      {to === null ? t("не меняем") : diff ? to : t("не меняется")}
+                    </span>
+                    <span className={IMPACT[x.impact].cls}>{t(IMPACT[x.impact].label)}</span>
+                  </div>
+                );
+              })}
             </div>
-            {m.settings.map((x) => {
-              const to = next(x);
-              const diff = to !== null && x.current !== to;
-              return (
-                <div key={x.id} className={`gs-row${diff ? " diff" : ""}`}>
-                  <span className="gs-name">
-                    {x.title}
-                    <span className="phint">{x.note}</span>
-                  </span>
-                  <span className={diff ? "dim" : undefined}>{x.current ?? t("своё ({raw})", { raw: x.currentRaw })}</span>
-                  <span
-                    className={diff ? "ok" : "dim"}
-                    title={to === null ? t("Значение для этого уровня не удалось точно проверить — не трогаем") : undefined}
-                  >
-                    {to === null ? t("не меняем") : diff ? to : t("не меняется")}
-                  </span>
-                  <span className={IMPACT[x.impact].cls}>{t(IMPACT[x.impact].label)}</span>
-                </div>
-              );
-            })}
-          </div>
+          )}
 
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-            <button
-              className="btn primary"
-              disabled={locked || !preset || changes === 0}
-              onClick={() =>
-                preset &&
-                run(
-                  () => onApply(m.key, preset.id),
-                  t("Готово: «{preset}» записан в настройки {game}.", { preset: preset.name, game: m.name }),
-                )
-              }
-            >
-              {changes === 0
-                ? t("Уже применено")
-                : t("Применить «{preset}» · {n} изм.", { preset: preset?.name ?? "", n: changes })}
-            </button>
-            {m.backup && (
+          {!m.adviseOnly && (
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
               <button
-                className="btn ghost"
-                disabled={m.running}
-                onClick={() => run(() => onRevert(m.key), t("Настройки {game} возвращены как были до UpFPS.", { game: m.name }))}
-                title={m.backup.title}
+                className="btn primary"
+                disabled={locked || !preset || changes === 0}
+                onClick={() =>
+                  preset &&
+                  run(
+                    () => onApply(m.key, preset.id),
+                    t("Готово: «{preset}» записан в настройки {game}.", { preset: preset.name, game: m.name }),
+                  )
+                }
               >
-                {t("Вернуть как было ({date})", { date: when(m.backup.savedAt) })}
+                {changes === 0
+                  ? t("Уже применено")
+                  : t("Применить «{preset}» · {n} изм.", { preset: preset?.name ?? "", n: changes })}
               </button>
-            )}
-            {m.running && (
-              <span className="small warn">
-                {t("Закрой {name}: при выходе игра перезапишет файл своими настройками.", { name: m.name })}
-              </span>
-            )}
-          </div>
+              {m.backup && (
+                <button
+                  className="btn ghost"
+                  disabled={m.running}
+                  onClick={() => run(() => onRevert(m.key), t("Настройки {game} возвращены как были до UpFPS.", { game: m.name }))}
+                  title={m.backup.title}
+                >
+                  {t("Вернуть как было ({date})", { date: when(m.backup.savedAt) })}
+                </button>
+              )}
+              {m.running && (
+                <span className="small warn">
+                  {t("Закрой {name}: при выходе игра перезапишет файл своими настройками.", { name: m.name })}
+                </span>
+              )}
+            </div>
+          )}
 
           {done && (
             <div className="banner ok">
@@ -361,7 +375,7 @@ function GameCard({ m, onApply, onRevert, onNavigate }: CardProps) {
           )}
           {error && <span className="small warn">{error}</span>}
 
-          {m.notes.map((n) => (
+          {(m.adviseOnly ? m.notes.slice(1) : m.notes).map((n) => (
             <span key={n} className="small">
               {n}
             </span>
@@ -370,5 +384,36 @@ function GameCard({ m, onApply, onRevert, onNavigate }: CardProps) {
         </>
       )}
     </section>
+  );
+}
+
+/** «Только советы»: что выставить в меню игры для выбранного уровня. */
+function AdviceTable({
+  m,
+  next,
+  presetName,
+}: {
+  m: Model;
+  next: (x: Model["settings"][number]) => string | null;
+  presetName: string;
+}) {
+  return (
+    <div className="gs-table advice">
+      <div className="gs-row gs-head">
+        <span>{t("Настройка в меню игры")}</span>
+        <span>{presetName}</span>
+        <span>{t("Влияние на FPS")}</span>
+      </div>
+      {m.settings.map((x) => (
+        <div key={x.id} className="gs-row">
+          <span className="gs-name">
+            {x.title}
+            <span className="phint">{x.note}</span>
+          </span>
+          <span className="ok">{next(x) ?? "—"}</span>
+          <span className={IMPACT[x.impact].cls}>{t(IMPACT[x.impact].label)}</span>
+        </div>
+      ))}
+    </div>
   );
 }

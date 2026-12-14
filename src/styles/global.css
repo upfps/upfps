@@ -620,6 +620,7 @@ a:hover { color: #fff; }
 .gs-row:first-child { border-top: 0; }
 .gs-row.gs-head { font-size: 12px; color: var(--text-4); background: var(--bg-deep); }
 .gs-row.diff { background: #161a12; }
+.gs-table.advice .gs-row { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) 110px; }
 .gs-name { display: flex; flex-direction: column; gap: 2px; font-weight: 600; }
 
 /* ---------- драйверы ---------- */

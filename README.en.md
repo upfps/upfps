@@ -18,7 +18,7 @@ A free Windows 10/11 app that gets your PC ready for gaming. One window for one-
 - **Processes.** Shows heavy apps. System processes, anti-cheats (Vanguard, EAC, BattlEye, FACEIT) and antivirus software are never shown and never closed.
 - **Drivers.** Sorts devices into "critical", "recommended" and "leave alone". Installs drivers from Windows Update and creates a restore point first. For graphics cards it links to the NVIDIA, AMD or Intel website.
 - **Windows settings.** Monitor refresh rate, power plan, Game Mode, Xbox recording, hardware-accelerated GPU scheduling and more. Each setting says what it really does, gives advice for this PC and has a "Revert" button.
-- **Game settings.** Three levels — Max FPS, Balanced and Quality — for CS2, Dota 2, Deadlock, Rust, War Thunder, GTA V and Minecraft. Edits the settings file only while the game is closed and keeps a backup first. In Minecraft it warns about mods and resource packs that get you banned on servers.
+- **Game settings.** Three levels — Max FPS, Balanced and Quality — for CS2, Fortnite, Dota 2, Deadlock, Rust, War Thunder, GTA V and Minecraft. Edits the settings file only while the game is closed and keeps a backup first. For Valorant it only advises what to set in the menu: UpFPS doesn't touch the files of a game protected by Vanguard. In Minecraft it warns about mods and resource packs that get you banned on servers.
 - **Devices.** Battery for Logitech mice, wireless headsets and Bluetooth devices, mouse DPI and polling rate, lighting via OpenRGB.
 - **Monitoring.** CPU and GPU load and temperature, memory, ping to game servers, a before/after FPS test with a picture you can share.
 - **PC readiness.** One check across everything. If there's nothing to fix, it says so.
