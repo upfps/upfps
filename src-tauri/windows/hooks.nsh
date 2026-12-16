@@ -106,6 +106,9 @@
 ; новая версия встаёт в ту же папку, задачи и драйвер остаются.
 !macro NSIS_HOOK_PREUNINSTALL
   ${If} $UpdateMode <> 1
+    ; Задачи убирает сама программа — через Планировщик напрямую: запуск schtasks антивирус
+    ; может не пустить. schtasks — запасной путь (например, для задач версии 0.1.0).
+    nsExec::Exec '"$INSTDIR\${MAINBINARYNAME}.exe" --unregister'
     nsExec::Exec 'schtasks.exe /Delete /TN "UpFPS" /F'
     nsExec::Exec 'schtasks.exe /Delete /TN "UpFPS Launch" /F'
     ; Драйвер датчиков PawnIO, если его ставила UpFPS (метка из pawnio.rs). Спрашиваем:

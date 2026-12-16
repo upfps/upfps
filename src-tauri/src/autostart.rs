@@ -1,8 +1,6 @@
 //! Автозапуск через Планировщик заданий: задача «UpFPS» при входе пользователя
 //! с наивысшими правами — так программа стартует от администратора без окна UAC.
 
-use std::os::windows::process::CommandExt;
-use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use tauri::{AppHandle, Manager};
@@ -11,24 +9,124 @@ const TASK_NAME: &str = "UpFPS";
 /// Задача без расписания: через неё ярлык запускает UpFPS с правами администратора без окна UAC.
 /// Создаёт её установщик (он уже работает с правами администратора), удаляет деинсталлятор.
 const LAUNCH_TASK: &str = "UpFPS Launch";
-const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 /// Аргумент, с которым Планировщик запускает программу: стартуем в трее, без окна.
 pub const AUTOSTART_ARG: &str = "--autostart";
 /// Установщик запускает `upfps.exe --register-launch`: создать задачу LAUNCH_TASK и выйти.
 const REGISTER_ARG: &str = "--register-launch";
+/// Деинсталлятор запускает `upfps.exe --unregister`: убрать обе задачи и выйти.
+const UNREGISTER_ARG: &str = "--unregister";
 
-fn schtasks(args: &[&str]) -> std::io::Result<std::process::Output> {
-    Command::new("schtasks.exe")
-        .args(args)
-        .creation_flags(CREATE_NO_WINDOW)
-        .output()
+/// Планировщик заданий напрямую через COM (ITaskService), без schtasks.exe: антивирусы
+/// (360 Total Security и др.) не дают незнакомой программе запускать schtasks — так установщик
+/// UpFPS 0.1.0 молча остался без задачи запуска.
+mod scheduler {
+    use windows::Win32::Foundation::E_FAIL;
+    use windows::Win32::System::Com::{
+        CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx,
+        CoUninitialize,
+    };
+    use windows::Win32::System::TaskScheduler::{
+        ITaskFolder, ITaskService, TASK_CREATE_OR_UPDATE, TASK_LOGON_INTERACTIVE_TOKEN,
+        TaskScheduler,
+    };
+    use windows::Win32::System::Variant::VARIANT;
+    use windows::core::{BSTR, Result};
+
+    /// «Файл не найден»: такой задачи нет.
+    const NOT_FOUND: u32 = 0x8007_0002;
+
+    /// Корневая папка Планировщика в отдельной нити со своим COM: вызывается и до запуска Tauri,
+    /// а главный поток нужен WebView2 с однопоточным COM.
+    pub(super) fn with_root<T: Send + 'static>(
+        f: impl FnOnce(&ITaskFolder) -> Result<T> + Send + 'static,
+    ) -> Result<T> {
+        std::thread::spawn(move || {
+            // SAFETY: COM для этой нити; парный CoUninitialize — ниже, после того как
+            // все объекты COM освобождены (они живут только внутри замыкания).
+            let inited = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) }.is_ok();
+            let res = (|| {
+                // SAFETY: обычные вызовы COM с проверкой результата.
+                unsafe {
+                    let service: ITaskService =
+                        CoCreateInstance(&TaskScheduler, None, CLSCTX_INPROC_SERVER)?;
+                    let none = VARIANT::default();
+                    service.Connect(&none, &none, &none, &none)?;
+                    let root = service.GetFolder(&BSTR::from("\\"))?;
+                    f(&root)
+                }
+            })();
+            if inited {
+                // SAFETY: CoInitializeEx в этой нити прошёл успешно.
+                unsafe { CoUninitialize() };
+            }
+            res
+        })
+        .join()
+        .unwrap_or_else(|_| Err(E_FAIL.into()))
+    }
+
+    pub fn exists(name: &str) -> bool {
+        let name = name.to_owned();
+        // SAFETY: вызов COM с проверкой результата.
+        with_root(move |root| Ok(unsafe { root.GetTask(&BSTR::from(name.as_str())) }.is_ok()))
+            .unwrap_or(false)
+    }
+
+    /// Создаёт или заменяет задачу по XML; учётная запись и права берутся из самого XML.
+    pub fn register(name: &str, xml: &str) -> Result<()> {
+        let (name, xml) = (name.to_owned(), xml.to_owned());
+        with_root(move |root| {
+            let none = VARIANT::default();
+            // SAFETY: вызов COM с проверкой результата.
+            unsafe {
+                root.RegisterTask(
+                    &BSTR::from(name.as_str()),
+                    &BSTR::from(xml.as_str()),
+                    TASK_CREATE_OR_UPDATE.0,
+                    &none,
+                    &none,
+                    TASK_LOGON_INTERACTIVE_TOKEN,
+                    &none,
+                )
+            }
+            .map(|_| ())
+        })
+    }
+
+    pub fn run(name: &str) -> Result<()> {
+        let name = name.to_owned();
+        // SAFETY: вызовы COM с проверкой результата.
+        with_root(move |root| unsafe {
+            root.GetTask(&BSTR::from(name.as_str()))?
+                .Run(&VARIANT::default())
+                .map(|_| ())
+        })
+    }
+
+    /// Удаляет задачу; если её и не было — тоже успех.
+    pub fn delete(name: &str) -> Result<()> {
+        let name = name.to_owned();
+        // SAFETY: вызов COM с проверкой результата.
+        with_root(
+            move |root| match unsafe { root.DeleteTask(&BSTR::from(name.as_str()), 0) } {
+                Err(e) if e.code().0 as u32 == NOT_FOUND => Ok(()),
+                r => r,
+            },
+        )
+    }
+}
+
+fn scheduler_error(e: windows::core::Error) -> String {
+    if e.code() == windows::Win32::Foundation::E_ACCESSDENIED {
+        crate::i18n::tr("Планировщик заданий отказал: нужны права администратора.").into()
+    } else {
+        crate::trf!("Не удалось обратиться к Планировщику заданий ({e}).", e)
+    }
 }
 
 pub fn is_enabled() -> bool {
-    schtasks(&["/Query", "/TN", TASK_NAME])
-        .map(|o| o.status.success())
-        .unwrap_or(false)
+    scheduler::exists(TASK_NAME)
 }
 
 fn xml_escape(s: &str) -> String {
@@ -118,52 +216,11 @@ fn current_user() -> Option<String> {
     }
 }
 
-/// Регистрирует задачу из XML. Планировщик ждёт файл в UTF-16 с BOM.
-fn create_task(name: &str, xml: &str) -> std::io::Result<std::process::Output> {
-    let mut bytes = vec![0xFF, 0xFE];
-    for unit in xml.encode_utf16() {
-        bytes.extend_from_slice(&unit.to_le_bytes());
-    }
-    // Своё имя на каждый вызов: прошлый файл может ещё держать антивирус (так делает 360 Total Security).
-    let nanos = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.subsec_nanos());
-    let path = std::env::temp_dir().join(format!(
-        "{}-{}-{nanos}-task.xml",
-        name.replace(' ', "-"),
-        std::process::id()
-    ));
-    std::fs::write(&path, bytes)?;
-    let out = schtasks(&[
-        "/Create",
-        "/TN",
-        name,
-        "/XML",
-        &path.to_string_lossy(),
-        "/F",
-    ]);
-    let _ = std::fs::remove_file(&path);
-    out
-}
-
 pub fn enable() -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let user = current_user().ok_or(crate::i18n::tr("не удалось определить пользователя"))?;
     let xml = task_xml(&exe.to_string_lossy(), &user, true);
-    scheduler_result(create_task(TASK_NAME, &xml))
-}
-
-fn scheduler_result(out: std::io::Result<std::process::Output>) -> Result<(), String> {
-    match out {
-        Ok(o) if o.status.success() => Ok(()),
-        Ok(_) => {
-            Err(crate::i18n::tr("Планировщик заданий отказал: нужны права администратора.").into())
-        }
-        Err(e) => Err(crate::trf!(
-            "Не удалось обратиться к Планировщику заданий ({e}).",
-            e
-        )),
-    }
+    scheduler::register(TASK_NAME, &xml).map_err(scheduler_error)
 }
 
 /// Задача для запуска с ярлыка без окна UAC (вызывает установщик, у него уже есть права).
@@ -171,7 +228,7 @@ fn register_launch() -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let user = current_user().ok_or(crate::i18n::tr("не удалось определить пользователя"))?;
     let xml = task_xml(&exe.to_string_lossy(), &user, false);
-    scheduler_result(create_task(LAUNCH_TASK, &xml))
+    scheduler::register(LAUNCH_TASK, &xml).map_err(scheduler_error)
 }
 
 /// Самое начало запуска, до Tauri. `false` — этот процесс должен сразу выйти:
@@ -193,6 +250,15 @@ pub fn startup() -> bool {
     if args.iter().any(|a| a == REGISTER_ARG) {
         std::process::exit(if register_launch().is_ok() { 0 } else { 1 });
     }
+    if args.iter().any(|a| a == UNREGISTER_ARG) {
+        // Обе задачи, даже если первую убрать не вышло.
+        let results = [TASK_NAME, LAUNCH_TASK].map(scheduler::delete);
+        std::process::exit(if results.iter().all(Result::is_ok) {
+            0
+        } else {
+            1
+        });
+    }
     // В отладке права обычные (tauri dev не умеет UAC); при автозапуске окна UAC быть не должно.
     if cfg!(debug_assertions)
         || crate::winutil::is_elevated()
@@ -207,9 +273,7 @@ pub fn startup() -> bool {
     // Задача даёт полные права только администратору (у обычного пользователя «наивысшие права» —
     // те же обычные, и был бы запуск по кругу). Аргументы через задачу не передать — они и не
     // нужны: при обычном запуске их нет, а после обновления установщик передаёт прежние, пустые.
-    if crate::winutil::is_limited_admin()
-        && schtasks(&["/Run", "/TN", LAUNCH_TASK]).is_ok_and(|o| o.status.success())
-    {
+    if crate::winutil::is_limited_admin() && scheduler::run(LAUNCH_TASK).is_ok() {
         return false;
     }
     // Согласились — дальше работает копия с правами; отказались — работаем с тем, что есть.
@@ -239,13 +303,10 @@ fn run_as_admin(args: &[String]) -> bool {
 }
 
 pub fn disable() -> Result<(), String> {
-    if !is_enabled() {
-        return Ok(());
-    }
-    scheduler_result(schtasks(&["/Delete", "/TN", TASK_NAME, "/F"]))
+    scheduler::delete(TASK_NAME).map_err(scheduler_error)
 }
 
-/// Последнее известное состояние: для галочки в меню трея, без запуска schtasks каждый раз.
+/// Последнее известное состояние: для галочки в меню трея, без обращения к Планировщику каждый раз.
 #[derive(Default)]
 pub struct AutostartState(AtomicBool);
 
@@ -309,49 +370,45 @@ mod tests {
         assert!(xml.contains("<ExecutionTimeLimit>PT0S</ExecutionTimeLimit>"));
     }
 
-    /// Без прав администратора задачу с наивысшими правами не создать,
-    /// поэтому проверяем тот же XML с обычными правами.
+    /// Создаёт задачу, читает её XML из Планировщика и удаляет.
+    fn roundtrip(name: &'static str, logon: bool) -> String {
+        let exe = std::env::current_exe().unwrap();
+        // Без прав администратора задачу с наивысшими правами не создать — тот же XML с обычными.
+        let xml = task_xml(&exe.to_string_lossy(), &current_user().unwrap(), logon)
+            .replace("HighestAvailable", "LeastPrivilege");
+        let created = scheduler::register(name, &xml);
+        let found = scheduler::exists(name);
+        // SAFETY: вызовы COM с проверкой результата.
+        let back = scheduler::with_root(move |root| unsafe {
+            Ok(root.GetTask(&name.into())?.Xml()?.to_string())
+        });
+        let deleted = scheduler::delete(name);
+        created.unwrap();
+        assert!(found);
+        deleted.unwrap();
+        assert!(!scheduler::exists(name));
+        // Удалить ещё раз — не ошибка (деинсталлятор и выключение автозапуска на это рассчитывают).
+        scheduler::delete(name).unwrap();
+        back.unwrap()
+    }
+
     #[test]
     #[ignore = "создаёт и сразу удаляет задачу UpFPS-test в Планировщике"]
     fn scheduler_accepts_xml() {
-        let exe = std::env::current_exe().unwrap();
-        let xml = task_xml(&exe.to_string_lossy(), &current_user().unwrap(), true)
-            .replace("HighestAvailable", "LeastPrivilege");
-        let out = create_task("UpFPS-test", &xml).unwrap();
-        let query = schtasks(&["/Query", "/TN", "UpFPS-test", "/XML"]).unwrap();
-        let _ = schtasks(&["/Delete", "/TN", "UpFPS-test", "/F"]);
-        assert!(
-            out.status.success(),
-            "{}",
-            String::from_utf8_lossy(&out.stderr)
-        );
-        let back = String::from_utf8_lossy(&query.stdout);
+        let back = roundtrip("UpFPS-test", true);
         assert!(
             back.contains("--autostart") && back.contains("LogonTrigger"),
             "{back}"
         );
     }
 
-    /// Отдельно от прошлого теста: 360 Total Security после первого обращения к Планировщику
-    /// на время запрещает запуск schtasks («Отказано в доступе»).
     #[test]
-    #[ignore = "создаёт и сразу удаляет задачу UpFPS-test в Планировщике"]
+    #[ignore = "создаёт и сразу удаляет задачу UpFPS-test2 в Планировщике"]
     fn scheduler_accepts_launch_xml() {
-        let exe = std::env::current_exe().unwrap();
-        // Задача запуска с ярлыка: без расписания, запускается по /Run.
-        let xml = task_xml(&exe.to_string_lossy(), &current_user().unwrap(), false)
-            .replace("HighestAvailable", "LeastPrivilege");
-        let out = create_task("UpFPS-test", &xml).unwrap();
-        let query = schtasks(&["/Query", "/TN", "UpFPS-test", "/XML"]).unwrap();
-        let _ = schtasks(&["/Delete", "/TN", "UpFPS-test", "/F"]);
+        // Задача запуска с ярлыка: без расписания, запускается по Run.
+        let back = roundtrip("UpFPS-test2", false);
         assert!(
-            out.status.success(),
-            "{}",
-            String::from_utf8_lossy(&out.stderr)
-        );
-        let back = String::from_utf8_lossy(&query.stdout);
-        assert!(
-            !back.contains("Trigger") && back.contains("Parallel"),
+            !back.contains("LogonTrigger") && back.contains("Parallel"),
             "{back}"
         );
     }

@@ -1,6 +1,6 @@
 [package]
 name = "upfps"
-version = "0.1.0"
+version = "0.1.1"
 description = "UpFPS — игровой режим, драйверы и настройки Windows в одном окне"
 authors = ["UpFPS"]
 license = "GPL-3.0-only"
@@ -30,7 +30,7 @@ windows-sys = { version = "0.101.0", features = ["Wdk_Graphics_Direct3D", "Win32
 winreg = "0.56.0"
 sha2 = "0.11"
 # Windows Update Agent (COM) и точки восстановления: напрямую, без PowerShell.
-windows = { version = "0.62.2", features = ["Win32_Foundation", "Win32_System_Com", "Win32_System_Variant", "Win32_System_UpdateAgent", "Win32_System_Restore"] }
+windows = { version = "0.62.2", features = ["Win32_Foundation", "Win32_System_Com", "Win32_System_Ole", "Win32_System_Variant", "Win32_System_UpdateAgent", "Win32_System_Restore", "Win32_System_TaskScheduler"] }
 tauri-plugin-dialog = "2"
 hidapi = { version = "2.6.7", default-features = false, features = ["windows-native"] }
 tauri-plugin-notification = "2"

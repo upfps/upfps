@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "UpFPS",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "identifier": "app.upfps.desktop",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -49,6 +49,7 @@
   },
   "bundle": {
     "active": true,
+    "publisher": "UpFPS",
     "createUpdaterArtifacts": true,
     "targets": [
       "nsis"
@@ -66,8 +67,8 @@
       "binaries/xray/geoip.dat": "xray/geoip.dat",
       "binaries/xray/geosite.dat": "xray/geosite.dat",
       "binaries/openrgb": "openrgb",
-      "binaries/openrgb/OpenRGB-LICENSE.txt": "licenses/OpenRGB-LICENSE.txt",
-      "binaries/openrgb/OpenRGB-SOURCE.txt": "licenses/OpenRGB-SOURCE.txt",
+      "binaries/OpenRGB-LICENSE.txt": "licenses/OpenRGB-LICENSE.txt",
+      "binaries/OpenRGB-SOURCE.txt": "licenses/OpenRGB-SOURCE.txt",
       "binaries/HeadsetControl-LICENSE.txt": "licenses/HeadsetControl-LICENSE.txt",
       "binaries/HeadsetControl-SOURCE.txt": "licenses/HeadsetControl-SOURCE.txt",
       "binaries/pawnio/PawnIO_setup.exe": "pawnio/PawnIO_setup.exe",
