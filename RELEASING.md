@@ -6,7 +6,7 @@
    - Закрытый ключ никому не отдавать и в репозиторий не класть.
    - Сделать копию (флешка, зашифрованное облако). Если ключ потерять, уже установленные UpFPS перестанут принимать обновления — их придётся переустанавливать вручную.
 2. **Секрет на GitHub**: Settings → Secrets and variables → Actions → New repository secret. Имя `TAURI_SIGNING_PRIVATE_KEY`, значение — всё содержимое файла `updater.key`.
-3. **Адрес проверки обновлений** — `https://upfps.com/latest.json`. На сайте этот адрес должен вести (редирект 302) на `https://github.com/<логин>/upfps/releases/latest/download/latest.json`.
+3. **Адрес проверки обновлений** — `https://upfps.com/latest.json`. На сайте этот адрес должен вести (редирект 302) на `https://github.com/upfps/upfps/releases/latest/download/latest.json`.
 
 ## Каждый выпуск
 
@@ -17,7 +17,7 @@
    git push origin main --tags
    ```
    GitHub Actions соберёт черновик выпуска: установщик, `.sig` и `latest.json` (вкладка Actions → «Выпуск»).
-   Без GitHub Actions: `powershell -ExecutionPolicy Bypass -File scripts\release.ps1 -Repo "<логин>/upfps"` — файлы появятся в `src-tauri\target\release\bundle\nsis`.
+   Без GitHub Actions: `powershell -ExecutionPolicy Bypass -File scripts\release.ps1 -Repo "upfps/upfps"` — файлы появятся в `src-tauri\target\release\bundle\nsis`.
 3. Проверить черновик:
    - установщик на [VirusTotal](https://www.virustotal.com/) — чисто;
    - установка на чистую Windows 10 и 11, запуск с ярлыка без окна UAC, игровой режим вкл/выкл с откатом;

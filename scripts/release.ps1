@@ -1,12 +1,12 @@
 ﻿# Сборка выпуска на своём ПК (если не через GitHub Actions).
 # Подписывает установщик ключом автообновления и пишет latest.json рядом с ним.
 #
-#   powershell -ExecutionPolicy Bypass -File scripts\release.ps1 -Repo "<логин>/upfps"
+#   powershell -ExecutionPolicy Bypass -File scripts\release.ps1 -Repo "upfps/upfps"
 #
 # Ключ лежит вне проекта: %USERPROFILE%\.upfps-keys\updater.key (в репозиторий не попадает).
 
 param(
-    [Parameter(Mandatory = $true)][string]$Repo,
+    [string]$Repo = "upfps/upfps",
     [string]$Notes = "",
     [string]$Key = "$env:USERPROFILE\.upfps-keys\updater.key"
 )
