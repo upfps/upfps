@@ -31,7 +31,7 @@ Sin ellos Windows no deja cerrar algunos programas en segundo plano, medir los F
 
 - Ping a los servidores de Valve (Estocolmo, Varsovia, Fráncfort, Viena, Ámsterdam): una solicitud ICMP normal sin datos sobre ti.
 - Búsqueda de controladores en Windows Update, con las herramientas de Windows.
-- Comprobación de actualizaciones de UpFPS en upfps.com. Se instalan solo con el botón.
+- Comprobación de actualizaciones de UpFPS en upfps.com o, si el sitio no responde, en GitHub. Se instalan solo con el botón.
 - La sección «VPN» se conecta a servidores solo si pegas tu propia clave.
 
 Nada más: ni estadísticas, ni identificadores, ni informes.

@@ -31,7 +31,7 @@ Without them Windows won't let it close some background apps, measure FPS (Prese
 
 - Ping to Valve servers (Stockholm, Warsaw, Frankfurt, Vienna, Amsterdam) — a plain ICMP request with no data about you.
 - Driver search in Windows Update, done by Windows itself.
-- An UpFPS update check on upfps.com. Updates are installed only when you press the button.
+- An UpFPS update check on upfps.com, or on GitHub if the site doesn't respond. Updates are installed only when you press the button.
 - The "VPN" section connects to servers only if you paste your own key.
 
 Nothing else: no statistics, no IDs, no reports.

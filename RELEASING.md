@@ -6,7 +6,7 @@
    - Закрытый ключ никому не отдавать и в репозиторий не класть.
    - Сделать копию (флешка, зашифрованное облако). Если ключ потерять, уже установленные UpFPS перестанут принимать обновления — их придётся переустанавливать вручную.
 2. **Секрет на GitHub**: Settings → Secrets and variables → Actions → New repository secret. Имя `TAURI_SIGNING_PRIVATE_KEY`, значение — всё содержимое файла `updater.key`.
-3. **Адрес проверки обновлений** — `https://upfps.com/latest.json`. На сайте этот адрес должен вести (редирект 302) на `https://github.com/upfps/upfps/releases/latest/download/latest.json`.
+3. **Адреса проверки обновлений** (в `tauri.conf.json`, по очереди): `https://upfps.com/latest.json`, на сайте он должен вести (редирект 302) на `https://github.com/upfps/upfps/releases/latest/download/latest.json`; если сайт не ответил — сразу этот адрес GitHub. Версия 0.1.1 знает только адрес upfps.com: обновиться она сможет, когда заработает сайт.
 
 ## Каждый выпуск
 
