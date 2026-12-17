@@ -124,7 +124,7 @@ fn windows_build() -> u32 {
 }
 
 /// Есть ли у ПК батарея: тогда это ноутбук (или планшет).
-fn is_laptop() -> bool {
+pub(crate) fn is_laptop() -> bool {
     use windows_sys::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
     let mut s: SYSTEM_POWER_STATUS = unsafe { std::mem::zeroed() };
     if unsafe { GetSystemPowerStatus(&mut s) } == 0 {

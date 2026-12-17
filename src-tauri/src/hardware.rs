@@ -145,6 +145,16 @@ fn model_number(name: &str, tag: &str) -> Option<u32> {
     digits.parse().ok()
 }
 
+/// Встроенная в процессор графика (для фильтра рейтинга игроков). Дискретные у Intel — только Arc с номером
+/// модели (A770, B580); «Arc Graphics» без номера — встроенная Core Ultra. У AMD дискретные — RX, Pro, VII.
+pub fn is_integrated(name: &str) -> bool {
+    let n = name.to_lowercase().replace("(tm)", "").replace("(r)", "");
+    if n.contains("intel") {
+        return model_number(&n, "arc").is_none();
+    }
+    n.contains("radeon") && !n.contains(" rx") && !n.contains(" pro") && !n.contains(" vii")
+}
+
 /// Грубая оценка по названию (на сколько FPS в CS2 в 1080p можно рассчитывать),
 /// а если модель незнакома — по объёму видеопамяти.
 pub fn gpu_tier(name: &str, vram: u64) -> GpuTier {
@@ -321,6 +331,18 @@ mod tests {
         assert_eq!(t("Intel(R) Arc(TM) A770 Graphics", 16), Mid);
         assert_eq!(t("Intel(R) Arc(TM) A380 Graphics", 6), Weak);
         assert_eq!(t("Some Future GPU 9000", 16), Unknown);
+    }
+
+    #[test]
+    fn integrated() {
+        for n in ["Intel(R) UHD Graphics 630", "Intel(R) Iris(R) Xe Graphics", "Intel(R) Arc(TM) Graphics",
+            "AMD Radeon(TM) Graphics", "AMD Radeon 780M Graphics", "AMD Radeon(TM) Vega 8 Graphics"] {
+            assert!(is_integrated(n), "{n}");
+        }
+        for n in ["NVIDIA GeForce RTX 4070 SUPER", "Intel(R) Arc(TM) A770 Graphics", "Intel(R) Arc(TM) B580 Graphics",
+            "AMD Radeon RX 7800 XT", "Radeon RX 580 Series", "AMD Radeon Pro W6800", "AMD Radeon VII"] {
+            assert!(!is_integrated(n), "{n}");
+        }
     }
 
     #[test]

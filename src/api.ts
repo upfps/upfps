@@ -260,6 +260,23 @@ export const forgetFps = (at: number) => invoke<FpsStatus>("fps_forget", { at })
 export type PcInfo = { gpu: string | null; cpu: string | null; width: number; height: number; hz: number };
 export const getPc = () => invoke<PcInfo>("fps_pc");
 
+// ---------- рейтинг игроков на upfps.com (только по кнопке «Отправить») ----------
+
+export type LeaderboardEntry = {
+  game: string;
+  seconds: number;
+  before: number;
+  after: number;
+  lowBefore: number;
+  lowAfter: number;
+  alias: string;
+  review: string;
+};
+/** Тип графики для таблицы: igpu | laptop | desktop | none. */
+export const leaderboardGpu = () => invoke<string>("leaderboard_gpu");
+/** Ошибка — код: rate, content, alias, category, network:… */
+export const leaderboardSubmit = (run: LeaderboardEntry, lang: string) => invoke<void>("leaderboard_submit", { run, lang });
+
 /** Разница меньше этой (в %) — погрешность замера, а не эффект. */
 export const FPS_NOISE = 3;
 

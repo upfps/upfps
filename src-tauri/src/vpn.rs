@@ -54,7 +54,8 @@ fn user_agent() -> String {
 
 // ---------- HTTP (WinHTTP: TLS и сертификаты — от Windows) ----------
 
-mod http {
+/// Ещё пользуется `leaderboard` (отправка замера в рейтинг по кнопке).
+pub(crate) mod http {
     use crate::i18n::tr;
     use std::ptr::{null, null_mut};
     use windows_sys::Win32::Foundation::GetLastError;
@@ -100,6 +101,19 @@ mod http {
         proxy: Option<&str>,
         timeout_ms: i32,
     ) -> Result<Resp, String> {
+        request("GET", url, ua, headers, &[], proxy, timeout_ms)
+    }
+
+    /// `body` уходит как есть (заголовок Content-Type задаёт вызывающий).
+    pub fn request(
+        method: &str,
+        url: &str,
+        ua: &str,
+        headers: &[(&str, String)],
+        body: &[u8],
+        proxy: Option<&str>,
+        timeout_ms: i32,
+    ) -> Result<Resp, String> {
         let (secure, rest) = if let Some(r) = url.strip_prefix("https://") {
             (true, r)
         } else if let Some(r) = url.strip_prefix("http://") {
@@ -121,7 +135,7 @@ mod http {
         }
         let ua_w = w(ua);
         let host_w = w(host);
-        let verb = w("GET");
+        let verb = w(method);
         let path_w = w(&path);
         let extra: String = headers
             .iter()
@@ -176,7 +190,12 @@ mod http {
             } else {
                 extra_w.as_ptr()
             };
-            if WinHttpSendRequest(req.0, hdr, u32::MAX, null(), 0, 0, 0) == 0 {
+            let (data, size) = if body.is_empty() {
+                (null(), 0)
+            } else {
+                (body.as_ptr().cast(), body.len() as u32)
+            };
+            if WinHttpSendRequest(req.0, hdr, u32::MAX, data, size, size, 0) == 0 {
                 return Err(fail("send"));
             }
             if WinHttpReceiveResponse(req.0, null_mut()) == 0 {

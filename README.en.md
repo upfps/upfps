@@ -33,9 +33,10 @@ Without them Windows won't let it close some background apps, measure FPS (Prese
 - Driver search in Windows Update, done by Windows itself.
 - An UpFPS update check on upfps.com, or on GitHub if the site doesn't respond. Updates are installed only when you press the button.
 - The "VPN" section connects to servers only if you paste your own key.
-- "Challenge a friend" sends nothing: the run is stored in the link you share. The "Submit to leaderboard" button only opens upfps.com in your browser; submitting a score there is optional and confirmed by email.
+- "Challenge a friend" sends nothing: the run is stored in the link you share.
+- The player leaderboard gets data only when you press "Send" in the "Submit to leaderboard" window: the game, run length, average FPS and 1% low before/after, your nickname and review (if any), graphics type (integrated / laptop / desktop) and a random install ID, so a new result replaces your previous one. No email needed. Every entry is reviewed by the author.
 
-Nothing else: no statistics, no IDs, no reports.
+Nothing else: no statistics, no reports.
 
 ## CPU temperature
 

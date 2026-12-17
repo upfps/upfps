@@ -10,6 +10,7 @@ mod gtarp;
 mod hardware;
 mod headset;
 mod i18n;
+mod leaderboard;
 mod logitech;
 mod minecraft;
 mod pawnio;
@@ -163,6 +164,8 @@ pub fn run() {
             vpn::vpn_disconnect,
             vpn::vpn_forget,
             vpn::vpn_check,
+            leaderboard::leaderboard_gpu,
+            leaderboard::leaderboard_submit,
             show_main_window
         ])
         .build(tauri::generate_context!())

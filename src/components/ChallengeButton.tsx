@@ -6,20 +6,23 @@ import { locale } from "../i18n";
 import { launch } from "../upfps-challenge/app.mjs";
 import { mountSocial } from "../upfps-challenge/social.mjs";
 import "../upfps-challenge/host.css";
+import { LeaderboardDialog } from "./LeaderboardDialog";
 import { copyText } from "./SupportDialog";
 import { destinations, openSocial } from "./UpFPSLinks";
 
-/** Куда окну вызова можно уходить из программы: поделиться в Telegram и отправить замер в таблицу игроков. */
-const ALLOWED = /^https:\/\/(?:t\.me\/share\/url\?|upfps\.com\/(?:(?:en|es)\/)?results\/#submit=u1\.)/;
+/** Куда окну вызова можно уходить из программы: только поделиться в Telegram (в рейтинг — своим окном, без браузера). */
+const ALLOWED = /^https:\/\/t\.me\/share\/url\?/;
 
 /**
  * Под итогом замера: «Ну что, меряемся FPS?» — «Бросить вызов» (карточка с QR и ссылкой, таблица друзей до 6 человек)
- * и «Рейтинг» (upfps.com/results). Если стало лучше — подсказка «Мне на хлеб?» с крестиком (скрытие — в localStorage).
+ * и «Рейтинг» (своё окно LeaderboardDialog: замер уходит на upfps.com одной кнопкой, без почты). Если стало лучше —
+ * подсказка «Мне на хлеб?» с крестиком (скрытие — в localStorage).
  * Модуль `upfps-challenge` (свои тексты ru/en/es) — из пакетов UpFPS-Challenge и UpFPS-Social; сеть не трогает,
  * замер лежит в ссылке после «#». Только для двух замеров одной игры одной длительности.
  */
 export function ChallengeButton({ before, after }: { before: Benchmark; after: Benchmark }) {
   const [error, setError] = useState("");
+  const [ranking, setRanking] = useState<{ alias: string } | null>(null);
   const lang = locale();
   const ref = useRef<HTMLDivElement>(null);
 
@@ -40,6 +43,12 @@ export function ChallengeButton({ before, after }: { before: Benchmark; after: B
         async open(url) {
           if (!ALLOWED.test(url)) throw Error("URL");
           await openUrl(url);
+        },
+      }, {
+        // «В таблицу игроков» в окне вызова: закрываем его и открываем своё окно с ником из карточки.
+        publish(board) {
+          document.querySelectorAll<HTMLDialogElement>("dialog.ufx-dialog[open]").forEach((d) => d.close());
+          setRanking({ alias: board.players[0]?.alias ?? "" });
         },
       });
     } catch (e) {
@@ -65,6 +74,7 @@ export function ChallengeButton({ before, after }: { before: Benchmark; after: B
         author: destinations,
         open: openSocial,
         challenge: () => open.current(),
+        showSubmit: () => setRanking({ alias: "" }),
         run: { before: a, after: b, lowBefore: loA, lowAfter: loB },
       });
     } catch {
@@ -79,6 +89,9 @@ export function ChallengeButton({ before, after }: { before: Benchmark; after: B
         <span className="small warn" role="alert">
           {error}
         </span>
+      )}
+      {ranking && (
+        <LeaderboardDialog before={before} after={after} alias={ranking.alias} onClose={() => setRanking(null)} />
       )}
     </>
   );

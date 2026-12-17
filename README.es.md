@@ -33,9 +33,10 @@ Sin ellos Windows no deja cerrar algunos programas en segundo plano, medir los F
 - Búsqueda de controladores en Windows Update, con las herramientas de Windows.
 - Comprobación de actualizaciones de UpFPS en upfps.com o, si el sitio no responde, en GitHub. Se instalan solo con el botón.
 - La sección «VPN» se conecta a servidores solo si pegas tu propia clave.
-- «Lanzar un reto» no envía nada: la prueba va dentro del enlace que compartes. El botón «Enviar a la tabla» solo abre upfps.com en el navegador; enviar allí un resultado es opcional y se confirma por correo.
+- «Lanzar un reto» no envía nada: la prueba va dentro del enlace que compartes.
+- El ranking de jugadores solo recibe datos cuando pulsas «Enviar» en la ventana «Enviar al ranking»: el juego, la duración, los FPS medios y el 1% low antes/después, tu alias y reseña (si la escribes), el tipo de gráficos (integrada / portátil / escritorio) y un identificador aleatorio de instalación, para que un nuevo resultado reemplace el anterior. No hace falta correo. El autor revisa cada envío.
 
-Nada más: ni estadísticas, ni identificadores, ni informes.
+Nada más: ni estadísticas ni informes.
 
 ## Temperatura del procesador
 
