@@ -84,6 +84,13 @@ export const IconPulse = (p: P) => (
   </Stroke>
 );
 
+export const IconGauge = (p: P) => (
+  <Stroke {...p}>
+    <path d="M4 17a8 8 0 1 1 16 0" />
+    <path d="m12 17 4-5" />
+  </Stroke>
+);
+
 export const IconShield = (p: P) => (
   <Stroke {...p}>
     <path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z" />

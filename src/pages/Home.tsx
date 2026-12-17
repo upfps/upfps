@@ -21,6 +21,7 @@ import { useDevices, useDrivers, usePing, usePoll } from "../hooks/useLive";
 import type { PageId } from "../components/Sidebar";
 import { GameModeCard } from "../components/GameModeCard";
 import { ReadinessCard } from "../components/ReadinessCard";
+import { StepsCard } from "../components/StepsCard";
 import { IconChip, IconMouse, IconProcesses, IconRefresh, IconSliders } from "../components/Icons";
 
 type Props = { onNavigate: (id: PageId) => void };
@@ -120,6 +121,8 @@ export function Home({ onNavigate }: Props) {
           {t("Проверить снова")}
         </button>
       </div>
+
+      <StepsCard onNavigate={onNavigate} runningGame={gm.status?.runningGame ?? null} />
 
       <div className="row">
         <GameModeCard status={gm.status} error={gm.error} run={gm.run} procs={procs} />
@@ -238,7 +241,7 @@ export function Home({ onNavigate }: Props) {
               {t("обновляется каждую секунду")}
             </span>
             <button className="link" onClick={() => onNavigate("monitoring")}>
-              {t("Замер FPS")}
+              {t("Подробнее")}
             </button>
           </span>
         </div>

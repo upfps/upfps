@@ -5,6 +5,7 @@ import { Home } from "./pages/Home";
 import { Vpn } from "./pages/Vpn";
 import { Processes } from "./pages/Processes";
 import { Monitoring } from "./pages/Monitoring";
+import { Benchmark } from "./pages/Benchmark";
 import { GameSettings } from "./pages/GameSettings";
 import { WinSettings } from "./pages/WinSettings";
 import { Drivers } from "./pages/Drivers";
@@ -18,6 +19,7 @@ export default function App() {
   else if (page === "vpn") content = <Vpn />;
   else if (page === "processes") content = <Processes />;
   else if (page === "monitoring") content = <Monitoring />;
+  else if (page === "fps") content = <Benchmark onNavigate={setPage} />;
   else if (page === "games") content = <GameSettings onNavigate={setPage} />;
   else if (page === "settings") content = <WinSettings />;
   else if (page === "drivers") content = <Drivers />;

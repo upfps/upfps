@@ -817,9 +817,8 @@ pub fn fps_card_copy(
         GMEM_MOVEABLE, GlobalAlloc, GlobalLock, GlobalUnlock,
     };
     const CF_DIB: u32 = 8;
-    let tauri::ipc::InvokeBody::Raw(png) = request.body() else {
-        return Err(tr("нет картинки").into());
-    };
+    let png = card_png(&request)?;
+    let png = png.as_slice();
     let img = tauri::image::Image::from_bytes(png)
         .map_err(|e| crate::trf!("картинка не читается: {e}", e))?;
     let dib = dib24(img.rgba(), img.width(), img.height());
@@ -846,7 +845,7 @@ pub fn fps_card_copy(
         }
         EmptyClipboard();
         let mut ok = true;
-        for (format, data) in [(CF_DIB, dib.as_slice()), (png_format, png.as_slice())] {
+        for (format, data) in [(CF_DIB, dib.as_slice()), (png_format, png)] {
             if format == 0 {
                 continue;
             }
@@ -877,28 +876,49 @@ pub fn fps_card_copy(
     }
 }
 
-/// Сохраняет картинку карточки (PNG в теле запроса) в «Изображения\UpFPS». Возвращает путь.
-#[tauri::command]
-pub fn fps_card_save(request: tauri::ipc::Request<'_>) -> Result<String, String> {
-    let tauri::ipc::InvokeBody::Raw(png) = request.body() else {
-        return Err(tr("нет картинки").into());
+/// PNG карточки из тела запроса. Обычно приходит как есть (Raw); если WebView отправил запрос
+/// запасным путём (postMessage), байты приходят JSON-массивом чисел — принимаем и так.
+fn card_png(request: &tauri::ipc::Request<'_>) -> Result<Vec<u8>, String> {
+    let png = match request.body() {
+        tauri::ipc::InvokeBody::Raw(b) => b.clone(),
+        tauri::ipc::InvokeBody::Json(serde_json::Value::Array(a)) => a
+            .iter()
+            .map(|v| v.as_u64().and_then(|n| u8::try_from(n).ok()))
+            .collect::<Option<Vec<u8>>>()
+            .ok_or(tr("нет картинки"))?,
+        _ => return Err(tr("нет картинки").into()),
     };
     if !png.starts_with(b"\x89PNG") {
         return Err(tr("это не PNG").into());
     }
+    Ok(png)
+}
+
+/// Сохраняет картинку карточки (PNG в теле запроса) в «Изображения\UpFPS», а если туда нельзя
+/// (папку охраняет Защитник Windows или её нет) — в «Загрузки\UpFPS». Возвращает путь.
+#[tauri::command]
+pub fn fps_card_save(request: tauri::ipc::Request<'_>) -> Result<String, String> {
+    let png = card_png(&request)?;
     let name = request
         .headers()
         .get("x-name")
         .and_then(|v| v.to_str().ok())
         .map_or_else(|| "UpFPS.png".to_string(), safe_name);
-    let dir = crate::games::pictures()
-        .or_else(|| std::env::var_os("USERPROFILE").map(|p| PathBuf::from(p).join("Pictures")))
-        .ok_or(tr("не нашёл папку «Изображения»"))?
-        .join("UpFPS");
-    std::fs::create_dir_all(&dir).map_err(|e| crate::trf!("не удалось создать папку: {e}", e))?;
-    let path = dir.join(name);
-    std::fs::write(&path, png).map_err(|e| crate::trf!("не удалось сохранить: {e}", e))?;
-    Ok(path.to_string_lossy().into_owned())
+    let home = std::env::var_os("USERPROFILE").map(PathBuf::from);
+    let dirs = [
+        crate::games::pictures().or_else(|| home.as_ref().map(|h| h.join("Pictures"))),
+        crate::games::downloads().or_else(|| home.as_ref().map(|h| h.join("Downloads"))),
+    ];
+    let mut last = tr("не нашёл папку «Изображения»").to_string();
+    for dir in dirs.into_iter().flatten() {
+        let dir = dir.join("UpFPS");
+        let path = dir.join(&name);
+        match std::fs::create_dir_all(&dir).and_then(|()| std::fs::write(&path, &png)) {
+            Ok(()) => return Ok(path.to_string_lossy().into_owned()),
+            Err(e) => last = crate::trf!("не удалось сохранить: {e}", e),
+        }
+    }
+    Err(last)
 }
 
 #[cfg(test)]

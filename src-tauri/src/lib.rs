@@ -133,6 +133,7 @@ pub fn run() {
             fps::fps_forget,
             fps::fps_pc,
             fps::fps_card_save,
+            toast::toast_notify,
             fps::fps_card_copy,
             cs2::cs2_status,
             cs2::cs2_apply,

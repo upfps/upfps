@@ -11,12 +11,14 @@ import {
   type GameModeStatus,
 } from "../api";
 import { locale, t } from "../i18n";
-import { ShareDialog } from "./ShareCard";
+import { setupLabel, ShareDialog } from "./ShareCard";
+import type { PageId } from "./Sidebar";
 
 type Props = {
   fps: FpsStatus | null;
   gm: GameModeStatus | null;
   runGameMode: (p: Promise<GameModeStatus>) => Promise<void>;
+  onNavigate?: (id: PageId) => void;
 };
 
 const DURATIONS = [30, 60, 120];
@@ -37,24 +39,57 @@ function signed(v: number): string {
   return r > 0 ? `+${r}%` : `${r}%`;
 }
 
+const samePreset = (a: Benchmark, b: Benchmark) => (a.preset ?? null) === (b.preset ?? null);
+
+/**
+ * Пара «до / после» для одной игры: «после» — последний замер, «до» — последний перед ним,
+ * где что-то было иначе (игровой режим или уровень настроек игры). Если ничего не меняли —
+ * просто предыдущий замер (повтор покажет погрешность).
+ */
+export function pickPair(list: Benchmark[]): { before?: Benchmark; after?: Benchmark } {
+  const sorted = [...list].sort((a, b) => a.at - b.at);
+  const after = sorted[sorted.length - 1];
+  if (!after) return {};
+  const earlier = sorted.slice(0, -1);
+  const before =
+    [...earlier].reverse().find((b) => b.gameMode !== after.gameMode || !samePreset(b, after)) ?? earlier[earlier.length - 1];
+  return { before, after };
+}
+
+/** Что поменялось между замерами — коротко, для подписи под итогом. */
+function changes(before: Benchmark, after: Benchmark): string[] {
+  const out: string[] = [];
+  if (before.gameMode !== after.gameMode) out.push(after.gameMode ? t("включён игровой режим") : t("выключен игровой режим"));
+  if (!samePreset(before, after)) {
+    const name = (p: string | null | undefined) => (p ? t("«{preset}»", { preset: t(p) }) : t("свои"));
+    out.push(t("настройки игры: {from} → {to}", { from: name(before.preset), to: name(after.preset) }));
+  }
+  return out;
+}
+
 /** Честный вывод по двум замерам. */
-function verdict(off: Benchmark, on: Benchmark): { tone: "ok" | "warn" | "dim"; text: string } {
-  const avg = pct(on.avgFps, off.avgFps);
-  const low = pct(on.low1Fps, off.low1Fps);
+function verdict(before: Benchmark, after: Benchmark): { tone: "ok" | "warn" | "dim"; text: string } {
+  const avg = pct(after.avgFps, before.avgFps);
+  const low = pct(after.low1Fps, before.low1Fps);
+  // Сравнили только «без режима → с режимом» — старые формулировки про игровой режим.
+  const onlyMode = !before.gameMode && after.gameMode && samePreset(before, after);
   if (Math.abs(avg) < FPS_NOISE && Math.abs(low) < FPS_NOISE) {
     return {
       tone: "dim",
-      text: t("Разница в пределах погрешности (меньше {n}%). Фоновые программы почти не мешали игре — на нормальном ПК так и бывает.", {
-        n: FPS_NOISE,
-      }),
+      text: onlyMode
+        ? t("Разница в пределах погрешности (меньше {n}%). Фоновые программы почти не мешали игре — на нормальном ПК так и бывает.", {
+            n: FPS_NOISE,
+          })
+        : t("Разница в пределах погрешности (меньше {n}%).", { n: FPS_NOISE }),
     };
   }
   if (avg <= -FPS_NOISE) {
+    const n = Math.abs(Math.round(avg));
     return {
       tone: "warn",
-      text: t("С режимом средний FPS ниже на {n}%. Обычно это разные сцены — повтори оба замера на одном и том же месте.", {
-        n: Math.abs(Math.round(avg)),
-      }),
+      text: onlyMode
+        ? t("С режимом средний FPS ниже на {n}%. Обычно это разные сцены — повтори оба замера на одном и том же месте.", { n })
+        : t("Во втором замере средний FPS ниже на {n}%. Если меняли настройки на более лёгкие, скорее всего, сцены были разные — повтори оба замера на одном и том же месте.", { n }),
     };
   }
   const parts: string[] = [];
@@ -64,11 +99,11 @@ function verdict(off: Benchmark, on: Benchmark): { tone: "ok" | "warn" | "dim"; 
   if (parts.length === 0) parts.push(t("средний FPS {v}", { v: signed(avg) }));
   return {
     tone: avg >= FPS_NOISE || low >= FPS_NOISE ? "ok" : "dim",
-    text: t("С игровым режимом: {list}.", { list: parts.join(", ") }),
+    text: onlyMode ? t("С игровым режимом: {list}.", { list: parts.join(", ") }) : t("После изменений: {list}.", { list: parts.join(", ") }),
   };
 }
 
-function Column({ title, b, hint, onForget }: { title: string; b: Benchmark | undefined; hint: string; onForget: (at: number) => void }) {
+function Column({ title, b, other, hint, onForget }: { title: string; b: Benchmark | undefined; other?: Benchmark; hint: string; onForget: (at: number) => void }) {
   return (
     <div className="fps-col">
       <span className="metric-label">{title}</span>
@@ -81,7 +116,7 @@ function Column({ title, b, hint, onForget }: { title: string; b: Benchmark | un
           <span className="small">
             1% low: <span className="mono">{Math.round(b.low1Fps)}</span> · {t("{n} с", { n: Math.round(b.seconds) })}
           </span>
-          {b.preset && <span className="small dim">{t("настройки «{preset}»", { preset: t(b.preset) })}</span>}
+          <span className="small dim">{setupLabel(b, other)}</span>
           <span className="small dim">
             {when(b.at)} ·{" "}
             <button className="link" style={{ fontSize: 12 }} onClick={() => onForget(b.at)}>
@@ -132,7 +167,7 @@ function Progress({ run, onCancel }: { run: FpsRun; onCancel: () => void }) {
   );
 }
 
-export function FpsCard({ fps, gm, runGameMode }: Props) {
+export function FpsCard({ fps, gm, runGameMode, onNavigate }: Props) {
   const [seconds, setSeconds] = useState(60);
   const [error, setError] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
@@ -142,9 +177,7 @@ export function FpsCard({ fps, gm, runGameMode }: Props) {
   // Сравниваем замеры одной игры: запущенной, а если её нет — последней замеренной.
   const game = running ?? results[results.length - 1]?.gameName ?? null;
   const ofGame = results.filter((r) => r.gameName === game);
-  const last = (list: Benchmark[]) => list[list.length - 1] as Benchmark | undefined;
-  const lastOff = last(ofGame.filter((r) => !r.gameMode));
-  const lastOn = last(ofGame.filter((r) => r.gameMode));
+  const { before, after } = pickPair(ofGame);
   const active = gm?.active ?? false;
   const run = fps?.run ?? null;
   const shownError = error ?? fps?.error ?? null;
@@ -162,7 +195,8 @@ export function FpsCard({ fps, gm, runGameMode }: Props) {
   if (fps && !fps.ready) blocker = t("Не найден PresentMon рядом с программой — переустанови UpFPS.");
   else if (fps && !fps.isAdmin) blocker = t("Для замера нужны права администратора. Установленная UpFPS всегда запускается с ними.");
 
-  const v = lastOff && lastOn ? verdict(lastOff, lastOn) : null;
+  const v = before && after ? verdict(before, after) : null;
+  const changed = before && after ? changes(before, after) : [];
 
   return (
     <section className="card" style={{ gap: 18 }}>
@@ -178,31 +212,48 @@ export function FpsCard({ fps, gm, runGameMode }: Props) {
 
       <div className="fps-cols">
         <Column
-          title={t("Без игрового режима")}
-          b={lastOff}
-          hint={t("Выключи игровой режим и замерь")}
+          title={t("До")}
+          b={before ?? after}
+          other={before ? after : undefined}
+          hint={t("Сделай первый замер — как сейчас, ничего не меняя")}
           onForget={(at) => call(forgetFps(at))}
         />
         <Column
-          title={t("С игровым режимом")}
-          b={lastOn}
-          hint={t("Включи игровой режим и замерь ещё раз")}
+          title={t("После")}
+          b={before ? after : undefined}
+          other={before}
+          hint={t("Поменяй что-то одно — уровень в «Настройках игр» (при закрытой игре) или игровой режим — и замерь ещё раз")}
           onForget={(at) => call(forgetFps(at))}
         />
       </div>
 
-      {v && lastOff && lastOn && (
+      {!before && after && onNavigate && (
+        <div className="banner">
+          <span>
+            {t("Первый замер есть. Теперь закрой игру, выбери уровень в")}{" "}
+            <button className="link" onClick={() => onNavigate("games")}>
+              {t("«Настройках игр»")}
+            </button>{" "}
+            {t("и нажми «Применить». Потом снова запусти игру и замерь — UpFPS покажет разницу.")}
+          </span>
+        </div>
+      )}
+
+      {v && before && after && (
         <div
           className={`banner ${v.tone === "ok" ? "ok" : v.tone === "warn" ? "warn" : ""}`}
           style={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}
         >
-          <span>{v.text}</span>
-          <button className="btn ghost" onClick={() => setSharing(true)}>
+          <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            <span>{v.text}</span>
+            {changed.length > 0 && <span className="small dim">{t("Что изменилось: {list}.", { list: changed.join(", ") })}</span>}
+          </span>
+          <button className={`btn ${v.tone === "ok" ? "primary" : "ghost"}`} onClick={() => setSharing(true)}>
             {t("Поделиться результатом")}
           </button>
         </div>
       )}
-      {sharing && lastOff && lastOn && <ShareDialog off={lastOff} on={lastOn} onClose={() => setSharing(false)} />}
+      {sharing && before && after && <ShareDialog before={before} after={after} onClose={() => setSharing(false)} />}
 
       {run ? (
         <Progress run={run} onCancel={() => call(cancelFps())} />
@@ -211,11 +262,16 @@ export function FpsCard({ fps, gm, runGameMode }: Props) {
           {blocker ? (
             <span className="small warn">{blocker}</span>
           ) : !running ? (
-            <span className="small">{t("Запусти игру из списка игрового режима (например, CS2) — кнопка замера станет активной.")}</span>
+            <ol className="how-steps small">
+              <li>{t("Запусти игру (из списка игрового режима, например CS2 или Minecraft).")}</li>
+              <li>{t("Вернись сюда (Alt+Tab) и нажми «Замерить».")}</li>
+              <li>{t("Сразу вернись в игру и играй как обычно: замер идёт, пока окно игры активно. Звук — начало, второй звук — конец.")}</li>
+            </ol>
           ) : (
             <span className="small">
-              {t("Игровой режим сейчас")} <b>{active ? t("включён") : t("выключен")}</b> —{" "}
-              {t("замер попадёт в колонку «{column}».", { column: active ? t("С игровым режимом") : t("Без игрового режима") })}
+              {t("{game} запущена. Нажми «Замерить» и сразу вернись в игру (Alt+Tab): второй звук — конец замера.", { game: running })}{" "}
+              {t("Игровой режим сейчас")} <b>{active ? t("включён") : t("выключен")}</b>.{" "}
+              {before ? t("Новый замер сравним с прошлым.") : t("После первого замера что-нибудь поменяй и замерь ещё раз.")}
             </span>
           )}
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
@@ -249,7 +305,7 @@ export function FpsCard({ fps, gm, runGameMode }: Props) {
       {shownError && <span className="small warn">{shownError}</span>}
 
       <span className="small dim">
-        {t("Для честного сравнения: одна карта и одно место, те же настройки графики и одинаковая длительность. Удобнее всего — карта-бенчмарк из Мастерской Steam или повтор демки. Разница до {n}% — обычная погрешность замера.", { n: FPS_NOISE })}
+        {t("Для честного сравнения: одна карта и одно место, одинаковая длительность и между замерами меняй что-то одно — игровой режим или уровень настроек. Удобнее всего — карта-бенчмарк из Мастерской Steam или повтор демки. Разница до {n}% — обычная погрешность замера.", { n: FPS_NOISE })}
       </span>
 
       {results.length > 0 && (
@@ -263,7 +319,10 @@ export function FpsCard({ fps, gm, runGameMode }: Props) {
               <div key={r.at} className="fps-row">
                 <span className="dim">{when(r.at)}</span>
                 <span>{r.gameName}</span>
-                <span className={r.gameMode ? "ok" : "dim"}>{r.gameMode ? t("с режимом") : t("без режима")}</span>
+                <span className={r.gameMode ? "ok" : "dim"}>
+                  {r.gameMode ? t("с режимом") : t("без режима")}
+                  {r.preset ? ` · ${t(r.preset)}` : ""}
+                </span>
                 <span className="mono">{Math.round(r.avgFps)} FPS</span>
                 <span className="mono dim">1% {Math.round(r.low1Fps)}</span>
                 <span className="mono dim">{t("{n} с", { n: Math.round(r.seconds) })}</span>

@@ -41,6 +41,29 @@ export const VPN_PLANS = [
 ];
 export const VPN_TRIAL = tk("3 дня и 15 ГБ бесплатно");
 
+/** Код UpFPS — для «Поставить звезду» и ссылки в карточке «Поделиться». */
+export const GITHUB_URL = "https://github.com/upfps/upfps";
+
+/**
+ * Ссылка, которую подставляем, когда делятся результатом: сайт UpFPS (там описание и кнопка «Скачать»).
+ */
+export const SHARE_URL = "https://upfps.com";
+
+/**
+ * «Скинуть монету автору» — ссылка на страницу поддержки. Пустая — пункт не показываем
+ * (остаются звезда на GitHub и «рассказать друзьям»). Всё в UpFPS бесплатно и без этого.
+ */
+export const SUPPORT_URL = "";
+
+/** Кошелёк автора для USDT в сети TRON (TRC20). Контрольная сумма адреса сверена 2026-12-17. */
+export const USDT_TRC20 = "TAzTvcr5Jwo22kEkF6UBnWkifEnpgvretY";
+
+/**
+ * Telegram автора для подарков и звёзд (имя без @). Пусто — пункт не показываем.
+ * Подарок отправляют из профиля: «⋯» → «Отправить подарок».
+ */
+export const TG_GIFT_USER = "t1000tt";
+
 /** Telegram-бот самой UpFPS (не VPN). */
 export const TELEGRAM_BOT = "@uupfps_bot";
 export const TELEGRAM_BOT_URL = "https://t.me/uupfps_bot?start=upfps";

@@ -17,6 +17,7 @@ import { MinecraftExtra } from "../components/MinecraftExtra";
 import type { PageId } from "../components/Sidebar";
 import { usePoll } from "../hooks/useLive";
 import { locale, t, tk } from "../i18n";
+import { cancelApply, scheduleApply, usePendingApply } from "../pendingApply";
 
 type Props = { onNavigate: (id: PageId) => void };
 
@@ -205,7 +206,9 @@ type CardProps = {
 };
 
 function GameCard({ m, onApply, onRevert, onNavigate }: CardProps) {
-  const [picked, setPicked] = useState<GamePreset["id"] | null>(null);
+  const { pending, result } = usePendingApply();
+  // Уровень, который ждёт выхода из игры, — сразу выбранным, иначе после перехода между разделами таблица показала бы совет.
+  const [picked, setPicked] = useState<GamePreset["id"] | null>(() => (pending?.key === m.key ? pending.preset : null));
   const [done, setDone] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -216,6 +219,8 @@ function GameCard({ m, onApply, onRevert, onNavigate }: CardProps) {
   const next = (x: Model["settings"][number]) => (presetIdx >= 0 ? x.presets[presetIdx] : null);
   const changes = m.settings.filter((x) => next(x) !== null && x.current !== next(x)).length;
   const locked = m.running || m.problem !== null;
+  const waiting = pending?.key === m.key ? pending : null;
+  const late = result?.key === m.key ? result : null;
 
   const run = async (action: () => Promise<void>, ok: string) => {
     setDone(null);
@@ -249,6 +254,15 @@ function GameCard({ m, onApply, onRevert, onNavigate }: CardProps) {
       ) : (
         <>
           {m.problem && <div className="banner warn">{m.problem}</div>}
+          {m.running && !m.problem && !m.adviseOnly && !waiting && (
+            <div className="banner warn">
+              <span>
+                {t("{name} сейчас запущена. Настройки меняются только при закрытой игре: при выходе она перезапишет файл своими. Выбери уровень и нажми «Применить после выхода» — UpFPS запишет его сам, как только закроешь игру.",
+                  { name: m.name },
+                )}
+              </span>
+            </div>
+          )}
           {/* «Только советы»: первая заметка объясняет, почему кнопки «Применить» нет, — её сверху. */}
           {m.adviseOnly && m.notes[0] && <div className="banner">{m.notes[0]}</div>}
 
@@ -329,21 +343,35 @@ function GameCard({ m, onApply, onRevert, onNavigate }: CardProps) {
 
           {!m.adviseOnly && (
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-              <button
-                className="btn primary"
-                disabled={locked || !preset || changes === 0}
-                onClick={() =>
-                  preset &&
-                  run(
-                    () => onApply(m.key, preset.id),
-                    t("Готово: «{preset}» записан в настройки {game}.", { preset: preset.name, game: m.name }),
-                  )
-                }
-              >
-                {changes === 0
-                  ? t("Уже применено")
-                  : t("Применить «{preset}» · {n} изм.", { preset: preset?.name ?? "", n: changes })}
-              </button>
+              {m.running && !m.problem ? (
+                <button
+                  className="btn primary"
+                  disabled={!preset || changes === 0 || waiting?.preset === preset.id}
+                  onClick={() =>
+                    preset && scheduleApply({ key: m.key, game: m.name, preset: preset.id, presetName: preset.name })
+                  }
+                >
+                  {changes === 0
+                    ? t("Уже применено")
+                    : t("Применить «{preset}» после выхода", { preset: preset?.name ?? "" })}
+                </button>
+              ) : (
+                <button
+                  className="btn primary"
+                  disabled={locked || !preset || changes === 0}
+                  onClick={() =>
+                    preset &&
+                    run(
+                      () => onApply(m.key, preset.id),
+                      t("Готово: «{preset}» записан в настройки {game}.", { preset: preset.name, game: m.name }),
+                    )
+                  }
+                >
+                  {changes === 0
+                    ? t("Уже применено")
+                    : t("Применить «{preset}» · {n} изм.", { preset: preset?.name ?? "", n: changes })}
+                </button>
+              )}
               {m.backup && (
                 <button
                   className="btn ghost"
@@ -354,20 +382,29 @@ function GameCard({ m, onApply, onRevert, onNavigate }: CardProps) {
                   {t("Вернуть как было ({date})", { date: when(m.backup.savedAt) })}
                 </button>
               )}
-              {m.running && (
-                <span className="small warn">
-                  {t("Закрой {name}: при выходе игра перезапишет файл своими настройками.", { name: m.name })}
-                </span>
-              )}
             </div>
           )}
 
-          {done && (
+          {waiting && (
+            <div className="banner">
+              <span>
+                {t("Жду, пока закроешь {name}: сразу после выхода запишу «{preset}» и пришлю уведомление. Можно уйти в другой раздел.",
+                  { name: m.name, preset: waiting.presetName },
+                )}
+              </span>
+              <button className="link" onClick={cancelApply}>
+                {t("Отменить")}
+              </button>
+            </div>
+          )}
+          {late && !late.ok && !done && !waiting && <div className="banner warn">{late.text}</div>}
+
+          {(done ?? (late?.ok && !waiting ? late.text : null)) && (
             <div className="banner ok">
               <span>
-                {done} {t("Запусти игру и проверь меню графики. Чтобы увидеть разницу в цифрах, сделай замер FPS")}{" "}
-                <button className="link" onClick={() => onNavigate("monitoring")}>
-                  {t("в «Мониторинге»")}
+                {done ?? late?.text} {t("Запусти игру и проверь меню графики. Чтобы увидеть разницу в цифрах, сделай")}{" "}
+                <button className="link" onClick={() => onNavigate("fps")}>
+                  {t("замер FPS")}
                 </button>{" "}
                 {t("до и после — в одном и том же месте.")}
               </span>

@@ -121,28 +121,7 @@ export function GameModeCard({ status: s, error, run, procs }: Props) {
 
   return (
     <section className="card" style={{ flex: "2 1 420px", gap: 14 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-        <span className="eyebrow accent">{t("Игровой режим")}</span>
-        <div className="seg sm" role="radiogroup" aria-label={t("Уровень игрового режима")}>
-          {([1, 2] as Stage[]).map((n) => (
-            <button
-              key={n}
-              role="radio"
-              aria-checked={stage === n}
-              className={stage === n ? "on" : ""}
-              disabled={active || busy}
-              title={
-                n === 1
-                  ? t("Закрывает только фоновый мусор")
-                  : t("Ещё браузеры, мессенджеры, оверлеи и программы периферии")
-              }
-              onClick={() => run(configureGameMode({ stage: n }))}
-            >
-              {n === 1 ? t("Stage 1 · фон") : t("Stage 2 · + браузеры, мессенджеры")}
-            </button>
-          ))}
-        </div>
-      </div>
+      <span className="eyebrow accent">{t("Игровой режим")}</span>
 
       <div style={{ display: "flex", alignItems: "baseline", gap: 12, flexWrap: "wrap" }}>
         <span className={"big-state" + (active ? " on" : "")}>{active ? t("Включён") : t("Выключен")}</span>
@@ -171,6 +150,28 @@ export function GameModeCard({ status: s, error, run, procs }: Props) {
           {description}
         </p>
       )}
+
+      {/* Уровень — двумя заметными вариантами: мелкий переключатель в углу дети не видели. */}
+      <div className="stage-pick" role="radiogroup" aria-label={t("Уровень игрового режима")}>
+        {([1, 2] as Stage[]).map((n) => (
+          <button
+            key={n}
+            role="radio"
+            aria-checked={stage === n}
+            className={"stage-opt" + (stage === n ? " on" : "")}
+            disabled={active || busy}
+            title={active ? t("Уровень меняется, когда режим выключен") : undefined}
+            onClick={() => run(configureGameMode({ stage: n }))}
+          >
+            <b>{n === 1 ? t("Stage 1 — фон") : t("Stage 2 — максимум")}</b>
+            <span className="small dim">
+              {n === 1
+                ? t("Закрывает только фоновый мусор. Браузер и Discord не трогает.")
+                : t("Ещё браузеры, Discord и другие мессенджеры, оверлеи, программы мыши. Голосовой чат в Discord отключится.")}
+            </span>
+          </button>
+        ))}
+      </div>
 
       {last && <OutcomeBanner outcome={last} onClose={() => setHiddenAt(last.at)} />}
       {error && (

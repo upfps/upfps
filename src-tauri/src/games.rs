@@ -516,6 +516,12 @@ pub(crate) fn pictures() -> Option<PathBuf> {
     known_folder(&windows_sys::Win32::UI::Shell::FOLDERID_Pictures)
 }
 
+/// «Загрузки» — запасное место для карточки, если в «Изображения» писать нельзя
+/// (контролируемый доступ к папкам Защитника охраняет «Изображения», но не «Загрузки»).
+pub(crate) fn downloads() -> Option<PathBuf> {
+    known_folder(&windows_sys::Win32::UI::Shell::FOLDERID_Downloads)
+}
+
 fn known_folder(id: &windows_sys::core::GUID) -> Option<PathBuf> {
     use windows_sys::Win32::System::Com::CoTaskMemFree;
     use windows_sys::Win32::UI::Shell::SHGetKnownFolderPath;

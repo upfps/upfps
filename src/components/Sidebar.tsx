@@ -3,9 +3,11 @@ import { getVersion } from "@tauri-apps/api/app";
 import { checkUpdate, installUpdate, type UpdateInfo } from "../api";
 import { changeLang, getLang, LANGS, t, tk, type Lang } from "../i18n";
 import fantomasAvatar from "../assets/fantomas/avatar.webp";
+import { SupportDialog } from "./SupportDialog";
 import {
   IconChip,
   IconGamepad,
+  IconGauge,
   IconHome,
   IconMouse,
   IconProcesses,
@@ -20,16 +22,19 @@ export type PageId =
   | "drivers"
   | "settings"
   | "games"
+  | "fps"
   | "devices"
   | "monitoring"
   | "vpn";
 
+// Сначала то, ради чего открывают программу: настроить игру и замерить FPS (дети не находили замер в «Мониторинге»).
 export const NAV: { id: PageId; title: string; icon: ReactNode }[] = [
   { id: "home", title: tk("Главная"), icon: <IconHome /> },
+  { id: "games", title: tk("Настройки игр"), icon: <IconGamepad /> },
+  { id: "fps", title: tk("Замер FPS"), icon: <IconGauge /> },
   { id: "processes", title: tk("Процессы"), icon: <IconProcesses /> },
   { id: "drivers", title: tk("Драйверы"), icon: <IconChip /> },
   { id: "settings", title: tk("Настройки Windows"), icon: <IconSliders /> },
-  { id: "games", title: tk("Настройки игр"), icon: <IconGamepad /> },
   { id: "devices", title: tk("Устройства"), icon: <IconMouse /> },
   { id: "monitoring", title: tk("Мониторинг"), icon: <IconPulse /> },
   { id: "vpn", title: "VPN", icon: <IconShield /> },
@@ -46,6 +51,7 @@ export function Sidebar({ page, onNavigate }: Props) {
   const [update, setUpdate] = useState<UpdateInfo | null>(null);
   const [installing, setInstalling] = useState(false);
   const [updateError, setUpdateError] = useState<string | null>(null);
+  const [supporting, setSupporting] = useState(false);
 
   useEffect(() => {
     getVersion().then(setVersion).catch(() => setVersion(""));
@@ -110,6 +116,11 @@ export function Sidebar({ page, onNavigate }: Props) {
           </button>
         </div>
       )}
+      {/* Тихая ссылка внизу: окно только по нажатию, сами ничего не показываем. */}
+      <button className="nav-support" onClick={() => setSupporting(true)}>
+        ♥ {t("Поддержать проект")}
+      </button>
+      {supporting && <SupportDialog onClose={() => setSupporting(false)} />}
       <div className="nav-foot">
         <span className="nav-version">{version ? t("Версия {v} · бета", { v: version }) : t("бета")}</span>
         {/* Названия языков — на своём языке, не переводятся. */}

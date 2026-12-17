@@ -588,7 +588,7 @@ a:hover { color: #fff; }
 .fps-hist { display: flex; flex-direction: column; gap: 4px; }
 .fps-row {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr) 100px 90px 70px 50px;
+  grid-template-columns: 120px minmax(0, 1fr) minmax(100px, auto) 90px 70px 50px;
   gap: 12px;
   padding: 8px 0;
   border-top: 1px solid var(--border-soft);
@@ -964,6 +964,98 @@ select.input option { background: var(--card); color: var(--text); }
   display: block;
 }
 .share-wait { display: flex; align-items: center; justify-content: center; }
+.share-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+/* ---------- «Поддержать проект»: тихая ссылка в меню и окно по нажатию ---------- */
+.nav-support {
+  font: inherit;
+  font-size: 12px;
+  color: var(--text-4);
+  background: none;
+  border: 0;
+  padding: 6px 2px 0;
+  text-align: left;
+  cursor: pointer;
+}
+.nav-support:hover { color: var(--accent); }
+.modal.support { width: min(520px, 100%); }
+.support-list { display: flex; flex-direction: column; gap: 8px; }
+.support-item {
+  font: inherit;
+  color: var(--text);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  background: var(--card-inner);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.support-item:hover { border-color: var(--accent); }
+.support-item.static { cursor: default; gap: 8px; }
+.support-item.static:hover { border-color: var(--border); }
+.wallet {
+  font-size: 13px;
+  color: var(--text);
+  word-break: break-all;
+  user-select: all;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg, #0e1013);
+  border: 1px solid var(--border-soft);
+}
+
+/* ---------- выбор уровня игрового режима ---------- */
+.stage-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.stage-opt {
+  font: inherit;
+  color: var(--text);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  background: var(--card-inner);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.stage-opt:hover:not(:disabled) { border-color: var(--border-strong); }
+.stage-opt.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.stage-opt.on b { color: var(--accent); }
+.stage-opt:disabled { cursor: default; opacity: 0.75; }
+.stage-opt.on:disabled { opacity: 1; }
+
+/* ---------- как поднять FPS — по шагам ---------- */
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  background: var(--card-inner);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.step.current { border-color: var(--accent); }
+.step.done { opacity: 0.7; }
+.step-num {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 600 13px "JetBrains Mono", ui-monospace, monospace;
+  border: 1px solid var(--border-strong);
+  color: var(--text-3);
+}
+.step.current .step-num { background: var(--accent); border-color: var(--accent); color: #0e1013; }
+.step.done .step-num { border-color: var(--accent); color: var(--accent); }
+.link.self-start { align-self: flex-start; }
+.how-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
 
 /* ---------- готовность ПК ---------- */
 .card.ready { gap: 14px; }

@@ -1,14 +1,10 @@
 import { fmtGb, PING_TARGET, shortGpu } from "../api";
 import { CpuSensorsCard } from "../components/CpuSensorsCard";
-import { FpsCard } from "../components/FpsCard";
-import { useGameMode } from "../hooks/useGameMode";
-import { useFps, usePing } from "../hooks/useLive";
+import { usePing } from "../hooks/useLive";
 import { useSnapshot } from "../hooks/useSnapshot";
 import { t } from "../i18n";
 
 export function Monitoring() {
-  const fps = useFps();
-  const gm = useGameMode();
   const ping = usePing();
   const snap = useSnapshot();
   const ramPct = snap ? Math.round((snap.ramUsedBytes / snap.ramTotalBytes) * 100) : null;
@@ -19,12 +15,9 @@ export function Monitoring() {
       <div className="page-head">
         <div>
           <h1 className="h1">{t("Мониторинг")}</h1>
-          <p className="sub">{t("Замер FPS, пинг до игровых серверов и загрузка ПК")}</p>
+          <p className="sub">{t("Пинг до игровых серверов, загрузка и температуры ПК. Замер FPS — в своём разделе.")}</p>
         </div>
       </div>
-
-      <FpsCard fps={fps} gm={gm.status} runGameMode={gm.run} />
-      {gm.error && <span className="small warn">{gm.error}</span>}
 
       <div className="row">
         <section className="card" style={{ flex: "1 1 320px", gap: 14 }}>
