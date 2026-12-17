@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { FPS_NOISE, getPc, type Benchmark, type PcInfo } from "../api";
 import { SHARE_URL } from "../config";
 import { locale, t } from "../i18n";
-import { SupportDialog } from "./SupportDialog";
+import { ThanksButton } from "./SupportDialog";
 
 // Картинка 1200×675 (16:9 — так её целиком показывают Discord и Telegram), рисуем в 2 раза крупнее для чёткости.
 const W = 1200;
@@ -445,7 +445,6 @@ export function ShareDialog({ before, after, onClose }: { before: Benchmark; aft
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
   const [pc, setPc] = useState<PcInfo | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string; path?: string } | null>(null);
-  const [supporting, setSupporting] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -463,10 +462,11 @@ export function ShareDialog({ before, after, onClose }: { before: Benchmark; aft
   }, [before, after]);
 
   useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && !supporting && onClose();
+    // Поверх открыто окно «Поблагодарить автора» — Esc закрывает только его.
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && !document.querySelector(".modal.support") && onClose();
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
-  }, [onClose, supporting]);
+  }, [onClose]);
 
   const png = async () => new Uint8Array(await (await toBlob(canvas!)).arrayBuffer());
 
@@ -584,15 +584,11 @@ export function ShareDialog({ before, after, onClose }: { before: Benchmark; aft
           {msg && <span className={`small ${msg.ok ? "ok" : "warn"}`}>{msg.text}</span>}
           {good && (
             <span className="small dim">
-              {t("Помогло?")}{" "}
-              <button className="link" onClick={() => setSupporting(true)}>
-                {t("Поддержать проект")}
-              </button>
+              {t("Помогло?")} <ThanksButton />
             </span>
           )}
         </div>
       </div>
-      {supporting && <SupportDialog onClose={() => setSupporting(false)} />}
     </>
   );
 }

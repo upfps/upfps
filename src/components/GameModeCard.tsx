@@ -41,7 +41,7 @@ function tweakPlan(tweaks: TweakStatus[]): string[] {
     if (tw.ok) continue;
     if (tw.id === "power") plan.push(t("включит схему питания «Высокая производительность»"));
     if (tw.id === "gameMode") plan.push(t("включит игровой режим Windows"));
-    if (tw.id === "gameDvr") plan.push(t("выключит фоновую запись Xbox"));
+    if (tw.id === "gameDvr") plan.push(t("выключит запись видео игры в фоне"));
   }
   return plan;
 }

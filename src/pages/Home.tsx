@@ -64,7 +64,7 @@ function Metric({ label, value, note }: { label: string; value: ReactNode; note:
   );
 }
 
-/** «Схема питания «Сбалансированная», включена фоновая запись Xbox». */
+/** «Схема питания «Сбалансированная», включена запись видео игры в фоне». */
 function tweaksText(tweaks: Tweak[]): string {
   const bad = tweaks.filter((tw) => !tw.ok);
   if (bad.length === 0) return t("Частота монитора, питание, игровой режим и остальное — как советуем.");

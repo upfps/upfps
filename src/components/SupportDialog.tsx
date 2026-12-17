@@ -22,7 +22,23 @@ export async function copyText(text: string): Promise<boolean> {
 }
 
 /**
- * «Поддержать проект» — открывается только по нажатию. Сначала то, что ничего не стоит
+ * Кнопка «♥ Поблагодарить автора» со своим окном. Окно — только по нажатию, сами ничего не всплываем.
+ * `nav` — заметная кнопка в боковом меню, иначе ссылка в строке текста.
+ */
+export function ThanksButton({ nav = false }: { nav?: boolean }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button className={nav ? "nav-thanks" : "link"} onClick={() => setOpen(true)}>
+        <span className="heart">♥</span> {t("Поблагодарить автора")}
+      </button>
+      {open && <SupportDialog onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+/**
+ * «Поблагодарить автора» — открывается только по нажатию. Сначала то, что ничего не стоит
  * (звезда, рассказать друзьям), деньги — ниже и только по желанию.
  */
 export function SupportDialog({ onClose }: { onClose: () => void }) {
@@ -40,7 +56,7 @@ export function SupportDialog({ onClose }: { onClose: () => void }) {
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal card support" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
-          <span className="eyebrow accent">{t("Поддержать проект")}</span>
+          <span className="eyebrow accent">{t("Поблагодарить автора")}</span>
           <button className="link" onClick={onClose}>
             {t("Закрыть")}
           </button>

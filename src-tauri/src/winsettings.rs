@@ -227,7 +227,7 @@ impl Change {
                 tr("Включён игровой режим Windows").into()
             }
             Change::Reg { name, .. } if name == "GameDVR_Enabled" => {
-                tr("Выключена фоновая запись Xbox").into()
+                tr("Выключена запись видео игры в фоне").into()
             }
             Change::Reg { .. } => String::new(),
         }
@@ -278,7 +278,7 @@ pub fn apply_game(created_scheme: &mut Option<String>) -> (Vec<Change>, Vec<Stri
         let r = reg_change(&mut changes, GAME_CONFIG, "GameDVR_Enabled", 0)
             .and_then(|_| reg_change(&mut changes, GAME_DVR, "AppCaptureEnabled", 0));
         if r.is_err() {
-            warnings.push(tr("не удалось выключить фоновую запись Xbox").into());
+            warnings.push(tr("не удалось выключить запись видео игры в фоне").into());
         }
     }
 
@@ -353,7 +353,7 @@ pub fn game_status() -> Vec<TweakStatus> {
         },
         TweakStatus {
             id: "gameDvr",
-            title: tr("Фоновая запись Xbox"),
+            title: tr("Запись видео игры в фоне"),
             ok: dvr,
             detail: if dvr {
                 tr("Выключена")

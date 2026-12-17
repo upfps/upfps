@@ -12,6 +12,7 @@ import {
 } from "../api";
 import { locale, t } from "../i18n";
 import { setupLabel, ShareDialog } from "./ShareCard";
+import { ThanksButton } from "./SupportDialog";
 import type { PageId } from "./Sidebar";
 
 type Props = {
@@ -247,6 +248,11 @@ export function FpsCard({ fps, gm, runGameMode, onNavigate }: Props) {
           <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
             <span>{v.text}</span>
             {changed.length > 0 && <span className="small dim">{t("Что изменилось: {list}.", { list: changed.join(", ") })}</span>}
+            {v.tone === "ok" && (
+              <span className="small dim">
+                {t("Помогло?")} <ThanksButton />
+              </span>
+            )}
           </span>
           <button className={`btn ${v.tone === "ok" ? "primary" : "ghost"}`} onClick={() => setSharing(true)}>
             {t("Поделиться результатом")}

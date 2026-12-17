@@ -3,6 +3,7 @@ import { getCs2, getGames } from "../api";
 import { useFps } from "../hooks/useLive";
 import { t } from "../i18n";
 import type { PageId } from "./Sidebar";
+import { ThanksButton } from "./SupportDialog";
 
 const HIDE_KEY = "upfps.steps.hidden";
 
@@ -94,6 +95,11 @@ export function StepsCard({ onNavigate, runningGame }: Props) {
           </div>
         ))}
       </div>
+      {current < 0 && (
+        <span className="small dim">
+          {t("Помогло?")} <ThanksButton />
+        </span>
+      )}
     </section>
   );
 }
