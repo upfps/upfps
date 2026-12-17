@@ -33,6 +33,7 @@ Sin ellos Windows no deja cerrar algunos programas en segundo plano, medir los F
 - Búsqueda de controladores en Windows Update, con las herramientas de Windows.
 - Comprobación de actualizaciones de UpFPS en upfps.com o, si el sitio no responde, en GitHub. Se instalan solo con el botón.
 - La sección «VPN» se conecta a servidores solo si pegas tu propia clave.
+- «Lanzar un reto» no envía nada: la prueba va dentro del enlace que compartes. El botón «Enviar a la tabla» solo abre upfps.com en el navegador; enviar allí un resultado es opcional y se confirma por correo.
 
 Nada más: ni estadísticas, ni identificadores, ni informes.
 
@@ -48,6 +49,7 @@ Windows no da la temperatura del procesador sin un controlador: AIDA64, HWiNFO y
 | [OpenRGB](https://openrgb.org/) 1.1 | iluminación | GPL-2.0 |
 | [HeadsetControl](https://github.com/Sapd/HeadsetControl) 4.3.0 | batería de auriculares | GPL-3.0 |
 | [Xray-core](https://github.com/XTLS/Xray-core) y Wintun | sección «VPN» | MPL-2.0, Wintun — licencia propia |
+| [qrcode](https://github.com/soldair/node-qrcode) 1.5.4 y dijkstrajs 1.0.3 | código QR en la tarjeta del reto | MIT |
 | [PawnIO](https://pawnio.eu/) 2.2.0 y PawnIO.Modules | temperatura del procesador | el instalador se distribuye sin cambios con permiso del autor; módulos — LGPL-2.1 |
 
 Los textos de las licencias y los enlaces al código fuente están en `src-tauri/binaries/` y, tras instalar, en la carpeta `licenses`.

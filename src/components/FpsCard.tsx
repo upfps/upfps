@@ -11,6 +11,7 @@ import {
   type GameModeStatus,
 } from "../api";
 import { locale, t } from "../i18n";
+import { ChallengeButton } from "./ChallengeButton";
 import { setupLabel, ShareDialog } from "./ShareCard";
 import { ThanksButton } from "./SupportDialog";
 import type { PageId } from "./Sidebar";
@@ -254,9 +255,12 @@ export function FpsCard({ fps, gm, runGameMode, onNavigate }: Props) {
               </span>
             )}
           </span>
-          <button className={`btn ${v.tone === "ok" ? "primary" : "ghost"}`} onClick={() => setSharing(true)}>
-            {t("Поделиться результатом")}
-          </button>
+          <span style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+            <ChallengeButton before={before} after={after} />
+            <button className={`btn ${v.tone === "ok" ? "primary" : "ghost"}`} onClick={() => setSharing(true)}>
+              {t("Поделиться результатом")}
+            </button>
+          </span>
         </div>
       )}
       {sharing && before && after && <ShareDialog before={before} after={after} onClose={() => setSharing(false)} />}

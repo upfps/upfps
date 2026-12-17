@@ -33,6 +33,7 @@ Without them Windows won't let it close some background apps, measure FPS (Prese
 - Driver search in Windows Update, done by Windows itself.
 - An UpFPS update check on upfps.com, or on GitHub if the site doesn't respond. Updates are installed only when you press the button.
 - The "VPN" section connects to servers only if you paste your own key.
+- "Challenge a friend" sends nothing: the run is stored in the link you share. The "Submit to leaderboard" button only opens upfps.com in your browser; submitting a score there is optional and confirmed by email.
 
 Nothing else: no statistics, no IDs, no reports.
 
@@ -48,6 +49,7 @@ Windows doesn't expose the CPU temperature without a driver — AIDA64, HWiNFO a
 | [OpenRGB](https://openrgb.org/) 1.1 | lighting | GPL-2.0 |
 | [HeadsetControl](https://github.com/Sapd/HeadsetControl) 4.3.0 | headset battery | GPL-3.0 |
 | [Xray-core](https://github.com/XTLS/Xray-core) and Wintun | "VPN" section | MPL-2.0, Wintun — its own license |
+| [qrcode](https://github.com/soldair/node-qrcode) 1.5.4 and dijkstrajs 1.0.3 | QR code on the challenge card | MIT |
 | [PawnIO](https://pawnio.eu/) 2.2.0 and PawnIO.Modules | CPU temperature | installer redistributed unmodified with the author's permission; modules — LGPL-2.1 |
 
 License texts and source links are in `src-tauri/binaries/`, and in the `licenses` folder after installation.
