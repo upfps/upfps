@@ -14,10 +14,10 @@ Programa gratuito para Windows 10 y 11 que prepara tu PC para jugar. En una sola
 
 ## Qué hace
 
-- **Modo de juego.** Cierra la basura en segundo plano, activa el plan de energía «Alto rendimiento» y el Modo de juego de Windows, apaga la grabación en segundo plano de Xbox. Después de jugar lo devuelve todo y vuelve a abrir los programas cerrados. Puede activarse solo cuando arranca un juego de la lista.
+- **Modo de juego.** Cierra la basura en segundo plano, activa el plan de energía «Alto rendimiento» y el Modo de juego de Windows, apaga la grabación de video del juego en segundo plano (Xbox Game Bar). Después de jugar lo devuelve todo y vuelve a abrir los programas cerrados. Puede activarse solo cuando arranca un juego de la lista.
 - **Procesos.** Muestra los programas pesados. Los procesos del sistema, los anticheats (Vanguard, EAC, BattlEye, FACEIT) y los antivirus nunca se muestran ni se cierran.
 - **Controladores.** Clasifica los dispositivos en «crítico», «recomendado» y «no tocar». Instala controladores desde Windows Update y antes crea un punto de restauración. Para la tarjeta gráfica da un enlace al sitio de NVIDIA, AMD o Intel.
-- **Ajustes de Windows.** Frecuencia del monitor, plan de energía, Modo de juego, grabación de Xbox, programación de GPU acelerada por hardware y más. Cada ajuste explica qué hace de verdad, da un consejo para este PC y tiene un botón «Revertir».
+- **Ajustes de Windows.** Frecuencia del monitor, plan de energía, Modo de juego, grabación de video del juego en segundo plano, programación de GPU acelerada por hardware y más. Cada ajuste explica qué hace de verdad, da un consejo para este PC y tiene un botón «Revertir».
 - **Ajustes de juegos.** Tres niveles — FPS máximos, Equilibrado y Calidad — para CS2, Fortnite, Dota 2, Deadlock, Rust, War Thunder, GTA V y Minecraft. Modifica el archivo de ajustes solo con el juego cerrado y antes guarda una copia. Para Valorant solo aconseja qué poner en el menú: UpFPS no toca los archivos de un juego protegido por Vanguard. En Minecraft avisa de los mods y paquetes de recursos por los que te banean en los servidores.
 - **Dispositivos.** Batería de ratones Logitech, auriculares inalámbricos y dispositivos Bluetooth, DPI y frecuencia de sondeo del ratón, iluminación con OpenRGB.
 - **Monitoreo.** Carga y temperatura de CPU y GPU, memoria, ping a los servidores de juego, medición de FPS «antes y después» con una imagen para compartir.
