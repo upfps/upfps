@@ -1,23 +1,27 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { openUrl, revealItemInDir } from "@tauri-apps/plugin-opener";
 import type { Benchmark } from "../api";
 import { locale } from "../i18n";
-import { buttonTitle, launch } from "../upfps-challenge/app.mjs";
+import { launch } from "../upfps-challenge/app.mjs";
+import { mountSocial } from "../upfps-challenge/social.mjs";
 import "../upfps-challenge/host.css";
 import { copyText } from "./SupportDialog";
+import { destinations, openSocial } from "./UpFPSLinks";
 
-/** Куда модулю «Бросить вызов» можно уходить из программы: поделиться в Telegram и отправить замер в таблицу игроков. */
+/** Куда окну вызова можно уходить из программы: поделиться в Telegram и отправить замер в таблицу игроков. */
 const ALLOWED = /^https:\/\/(?:t\.me\/share\/url\?|upfps\.com\/(?:(?:en|es)\/)?results\/#submit=u1\.)/;
 
 /**
- * «Бросить вызов» — карточка под игру с QR-кодом и ссылкой: друг вписывает свой замер, получается таблица до 6 человек.
- * Модуль `upfps-challenge` (свой язык ru/en/es, свои тексты) — из пакета UpFPS-Challenge; сеть не трогает,
- * всё, что знает о замере, лежит в ссылке после «#».
+ * Под итогом замера: «Ну что, меряемся FPS?» — «Бросить вызов» (карточка с QR и ссылкой, таблица друзей до 6 человек)
+ * и «Рейтинг» (upfps.com/results). Если стало лучше — подсказка «Мне на хлеб?» с крестиком (скрытие — в localStorage).
+ * Модуль `upfps-challenge` (свои тексты ru/en/es) — из пакетов UpFPS-Challenge и UpFPS-Social; сеть не трогает,
+ * замер лежит в ссылке после «#». Только для двух замеров одной игры одной длительности.
  */
 export function ChallengeButton({ before, after }: { before: Benchmark; after: Benchmark }) {
   const [error, setError] = useState("");
   const lang = locale();
+  const ref = useRef<HTMLDivElement>(null);
 
   function show() {
     setError("");
@@ -42,12 +46,35 @@ export function ChallengeButton({ before, after }: { before: Benchmark; after: B
       setError(String((e as Error).message));
     }
   }
+  const open = useRef(show);
+  useEffect(() => {
+    open.current = show;
+  });
+
+  const a = before.avgFps,
+    b = after.avgFps,
+    loA = before.low1Fps,
+    loB = after.low1Fps;
+  const same = before.gameKey === after.gameKey && Math.abs(before.seconds - after.seconds) <= 2;
+  useEffect(() => {
+    if (!ref.current || !same) return;
+    try {
+      return mountSocial(ref.current, {
+        mode: "desktop",
+        lang,
+        author: destinations,
+        open: openSocial,
+        challenge: () => open.current(),
+        run: { before: a, after: b, lowBefore: loA, lowAfter: loB },
+      });
+    } catch {
+      return;
+    }
+  }, [a, b, loA, loB, lang, same]);
 
   return (
     <>
-      <button type="button" className="btn ghost" onClick={show}>
-        {buttonTitle(lang)}
-      </button>
+      <div ref={ref} hidden={!same} style={{ width: "100%", minWidth: 0 }} />
       {error && (
         <span className="small warn" role="alert">
           {error}

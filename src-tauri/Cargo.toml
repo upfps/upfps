@@ -1,6 +1,6 @@
 [package]
 name = "upfps"
-version = "0.1.4"
+version = "0.1.5"
 description = "UpFPS — игровой режим, драйверы и настройки Windows в одном окне"
 authors = ["UpFPS"]
 license = "GPL-3.0-only"

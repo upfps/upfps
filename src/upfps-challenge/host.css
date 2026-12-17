@@ -1,3 +1,4 @@
+.upfps-social-web,.upfps-social-support{margin:clamp(28px,5vw,66px) 0}.upfps-social-foot{margin:5px 0}
 dialog.ufx-dialog{background:#0e1013;color-scheme:dark;box-sizing:border-box;color:#e8eaed;border:1px solid #333b45;border-radius:18px;padding:0;width:min(96vw,1280px);max-width:96vw;max-height:94vh;overflow:auto;overscroll-behavior:contain}
 dialog.ufx-dialog::backdrop{background:#000b;backdrop-filter:blur(8px)}
 body:has(dialog.ufx-dialog[open]){overflow:hidden}

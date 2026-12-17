@@ -13,7 +13,6 @@ import {
 import { locale, t } from "../i18n";
 import { ChallengeButton } from "./ChallengeButton";
 import { setupLabel, ShareDialog } from "./ShareCard";
-import { ThanksButton } from "./SupportDialog";
 import type { PageId } from "./Sidebar";
 
 type Props = {
@@ -249,20 +248,14 @@ export function FpsCard({ fps, gm, runGameMode, onNavigate }: Props) {
           <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
             <span>{v.text}</span>
             {changed.length > 0 && <span className="small dim">{t("Что изменилось: {list}.", { list: changed.join(", ") })}</span>}
-            {v.tone === "ok" && (
-              <span className="small dim">
-                {t("Помогло?")} <ThanksButton />
-              </span>
-            )}
           </span>
-          <span style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-            <ChallengeButton before={before} after={after} />
-            <button className={`btn ${v.tone === "ok" ? "primary" : "ghost"}`} onClick={() => setSharing(true)}>
-              {t("Поделиться результатом")}
-            </button>
-          </span>
+          <button className={`btn ${v.tone === "ok" ? "primary" : "ghost"}`} onClick={() => setSharing(true)}>
+            {t("Поделиться результатом")}
+          </button>
         </div>
       )}
+      {/* «Ну что, меряемся FPS?» (вызов и рейтинг) и, если стало лучше, «Мне на хлеб?» — модуль upfps-challenge/social. */}
+      {!run && v && before && after && <ChallengeButton before={before} after={after} />}
       {sharing && before && after && <ShareDialog before={before} after={after} onClose={() => setSharing(false)} />}
 
       {run ? (

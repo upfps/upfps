@@ -30,7 +30,8 @@ export function mount(root,options={}){
  function init(){
   mode='gain';lastError='';prefill=options.run||{};prior=null;current=null;view='form'
   try{
-   if(options.invite){
+   if(options.preview&&options.demoBoard){current=board({...options.demoBoard,demo:true,lang});view='result'}
+   else if(options.invite){
     prior=decode(options.invite);mode=prior.mode
     if(!options.lang)lang=prior.lang
     current={...prior,lang};view='result'

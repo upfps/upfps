@@ -3,7 +3,7 @@ import { getVersion } from "@tauri-apps/api/app";
 import { checkUpdate, installUpdate, type UpdateInfo } from "../api";
 import { changeLang, getLang, LANGS, t, tk, type Lang } from "../i18n";
 import fantomasAvatar from "../assets/fantomas/avatar.webp";
-import { ThanksButton } from "./SupportDialog";
+import { UpFPSLinks } from "./UpFPSLinks";
 import {
   IconChip,
   IconGamepad,
@@ -115,8 +115,8 @@ export function Sidebar({ page, onNavigate }: Props) {
           </button>
         </div>
       )}
-      {/* Заметно, но спокойно: окно только по нажатию, сами ничего не показываем. */}
-      <ThanksButton nav />
+      {/* upfps.com и «Поблагодарить автора»: окно только по нажатию, сами ничего не показываем. */}
+      <UpFPSLinks />
       <div className="nav-foot">
         <span className="nav-version">{version ? t("Версия {v} · бета", { v: version }) : t("бета")}</span>
         {/* Названия языков — на своём языке, не переводятся. */}
