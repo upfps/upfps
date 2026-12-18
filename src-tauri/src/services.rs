@@ -1,5 +1,6 @@
 //! Службы Windows: узнать состояние, остановить или запустить, поменять тип запуска (через SCM, без PowerShell).
 
+use windows_sys::Win32::Foundation::ERROR_SERVICE_DOES_NOT_EXIST;
 use windows_sys::Win32::System::Services::{
     ChangeServiceConfigW, CloseServiceHandle, ControlService, OpenSCManagerW, OpenServiceW,
     QUERY_SERVICE_CONFIGW, QueryServiceConfigW, QueryServiceStatus, SC_HANDLE, SC_MANAGER_CONNECT,
@@ -31,7 +32,8 @@ fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain([0]).collect()
 }
 
-fn open(name: &str, access: u32) -> Result<Handle, String> {
+// Only OpenServiceW can confirm absence. An SCM or access error is not absence.
+fn try_open(name: &str, access: u32) -> Result<Option<Handle>, String> {
     let n = wide(name);
     // SAFETY: строки с нулём в конце; ручки закрывает Drop.
     unsafe {
@@ -44,14 +46,28 @@ fn open(name: &str, access: u32) -> Result<Handle, String> {
         let h = OpenServiceW(scm.0, n.as_ptr(), access);
         if h.is_null() {
             let e = std::io::Error::last_os_error();
+            if e.raw_os_error() == Some(ERROR_SERVICE_DOES_NOT_EXIST as i32) {
+                return Ok(None);
+            }
             return Err(if e.raw_os_error() == Some(5) {
                 tr("нужны права администратора").into()
             } else {
                 crate::trf!("служба {name}: {e}", name, e)
             });
         }
-        Ok(Handle(h))
+        Ok(Some(Handle(h)))
     }
+}
+
+fn open(name: &str, access: u32) -> Result<Handle, String> {
+    try_open(name, access)?.ok_or_else(|| {
+        let e = std::io::Error::from_raw_os_error(ERROR_SERVICE_DOES_NOT_EXIST as i32);
+        crate::trf!("служба {name}: {e}", name, e)
+    })
+}
+
+pub fn exists(name: &str) -> Result<bool, String> {
+    Ok(try_open(name, SERVICE_QUERY_STATUS)?.is_some())
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -61,7 +77,7 @@ pub struct State {
     pub start_type: u32,
 }
 
-/// Состояние службы; `None` — такой службы нет.
+/// Состояние службы. `None` также возможно при ошибке чтения. Для установки используйте `exists`.
 pub fn query(name: &str) -> Option<State> {
     let h = open(name, SERVICE_QUERY_STATUS | SERVICE_QUERY_CONFIG).ok()?;
     // SAFETY: буферы нужного размера живут до конца вызовов.
@@ -149,6 +165,12 @@ pub fn set(name: &str, start_type: Option<u32>, run: bool) -> Result<(), String>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn presence_needs_no_config_query() {
+        assert_eq!(exists("EventLog"), Ok(true));
+        assert_eq!(exists("UpFPS-нет-такой-службы"), Ok(false));
+    }
 
     #[test]
     fn query_known_and_missing() {

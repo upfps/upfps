@@ -42,16 +42,20 @@ function signed(v: number): string {
 
 const samePreset = (a: Benchmark, b: Benchmark) => (a.preset ?? null) === (b.preset ?? null);
 
+/** Длительность замера, как её выбирали: 30, 60 или 120 с (так же считает рейтинг игроков). */
+export const lengthOf = (b: Benchmark) => DURATIONS.find((d) => Math.abs(b.seconds - d) <= 1) ?? Math.round(b.seconds);
+
 /**
- * Пара «до / после» для одной игры: «после» — последний замер, «до» — последний перед ним,
- * где что-то было иначе (игровой режим или уровень настроек игры). Если ничего не меняли —
- * просто предыдущий замер (повтор покажет погрешность).
+ * Пара «до / после» для одной игры: «после» — последний замер, «до» — последний перед ним
+ * той же длительности, где что-то было иначе (игровой режим или уровень настроек игры). Если
+ * ничего не меняли — просто предыдущий замер той же длительности (повтор покажет погрешность).
+ * Замеры разной длины не сравниваем: в длинный попадают другие сцены, и разница выходит ложной.
  */
 export function pickPair(list: Benchmark[]): { before?: Benchmark; after?: Benchmark } {
   const sorted = [...list].sort((a, b) => a.at - b.at);
   const after = sorted[sorted.length - 1];
   if (!after) return {};
-  const earlier = sorted.slice(0, -1);
+  const earlier = sorted.slice(0, -1).filter((b) => lengthOf(b) === lengthOf(after));
   const before =
     [...earlier].reverse().find((b) => b.gameMode !== after.gameMode || !samePreset(b, after)) ?? earlier[earlier.length - 1];
   return { before, after };
@@ -177,8 +181,13 @@ export function FpsCard({ fps, gm, runGameMode, onNavigate }: Props) {
   const running = gm?.runningGame ?? null;
   // Сравниваем замеры одной игры: запущенной, а если её нет — последней замеренной.
   const game = running ?? results[results.length - 1]?.gameName ?? null;
-  const ofGame = results.filter((r) => r.gameName === game);
+  // По ключу игры: название зависит от языка («Мир танков / World of Tanks»), а ключ — нет.
+  const key = [...results].reverse().find((r) => r.gameName === game)?.gameKey;
+  const ofGame = key ? results.filter((r) => r.gameKey === key) : [];
   const { before, after } = pickPair(ofGame);
+  // Есть прошлые замеры этой игры, но другой длины: подсказать, на сколько секунд мерить.
+  const needLength = !before && after && ofGame.length > 1 ? lengthOf(after) : null;
+  const prevLength = needLength ? lengthOf([...ofGame].sort((a, b) => b.at - a.at)[1]) : null;
   const active = gm?.active ?? false;
   const run = fps?.run ?? null;
   const shownError = error ?? fps?.error ?? null;
@@ -223,12 +232,27 @@ export function FpsCard({ fps, gm, runGameMode, onNavigate }: Props) {
           title={t("После")}
           b={before ? after : undefined}
           other={before}
-          hint={t("Поменяй что-то одно — уровень в «Настройках игр» (при закрытой игре) или игровой режим — и замерь ещё раз")}
+          hint={
+            needLength
+              ? t("Сравниваем только замеры одной длины. Замерь ещё раз на {n} с", { n: needLength })
+              : t("Поменяй что-то одно — уровень в «Настройках игр» (при закрытой игре) или игровой режим — и замерь ещё раз")
+          }
           onForget={(at) => call(forgetFps(at))}
         />
       </div>
 
-      {!before && after && onNavigate && (
+      {needLength && (
+        <div className="banner">
+          <span>
+            {t("Прошлый замер — на {m} с, этот — на {n} с. Сравниваем только замеры одной длины: выбери {n} с и замерь ещё раз.", {
+              m: prevLength ?? 0,
+              n: needLength,
+            })}
+          </span>
+        </div>
+      )}
+
+      {!before && after && !needLength && onNavigate && (
         <div className="banner">
           <span>
             {t("Первый замер есть. Теперь закрой игру, выбери уровень в")}{" "}

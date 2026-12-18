@@ -422,9 +422,13 @@ fn marked(app: &AppHandle) -> bool {
 /// показать (температуру этого процессора читать умеем, драйвера ещё нет), иначе 1.
 pub const CHECK_ARG: &str = "--pawnio-check";
 
+fn can_offer(supported: bool, presence: Result<bool, String>) -> bool {
+    supported && matches!(presence, Ok(false))
+}
+
 pub fn cli_check() -> Option<i32> {
     std::env::args().any(|a| a == CHECK_ARG).then(|| {
-        if supported(&cpu()) && !installed() {
+        if can_offer(supported(&cpu()), installed()) {
             0
         } else {
             1
@@ -433,8 +437,8 @@ pub fn cli_check() -> Option<i32> {
 }
 
 /// Драйвер установлен: есть служба PawnIO.
-fn installed() -> bool {
-    crate::services::query("PawnIO").is_some()
+fn installed() -> Result<bool, String> {
+    crate::services::exists("PawnIO")
 }
 
 fn setup_exe(app: &AppHandle) -> Option<PathBuf> {
@@ -492,7 +496,7 @@ pub fn status(app: &AppHandle) -> SensorsStatus {
         (i.cpu.working(), t)
     })
     .unwrap_or((false, None));
-    let installed = installed();
+    let installed = installed().unwrap_or(working);
     SensorsStatus {
         cpu: crate::hardware::cpu_name(),
         supported: supported(&c),
@@ -517,7 +521,7 @@ pub fn sensors_status(app: AppHandle) -> SensorsStatus {
 #[tauri::command]
 pub async fn sensors_install(app: AppHandle) -> Result<SensorsStatus, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        if installed() {
+        if installed()? {
             let _ = crate::system::with_sys(&app, |i| i.cpu.set_paused(false));
             return Ok(status(&app));
         }
@@ -552,7 +556,7 @@ pub async fn sensors_install(app: AppHandle) -> Result<SensorsStatus, String> {
 pub async fn sensors_uninstall(app: AppHandle) -> Result<SensorsStatus, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let saved = load_saved(&app);
-        if !installed() {
+        if !installed()? {
             store(&app, &Saved::default());
             return Ok(status(&app));
         }
@@ -582,6 +586,14 @@ pub async fn sensors_uninstall(app: AppHandle) -> Result<SensorsStatus, String> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn offer_only_when_absence_is_confirmed() {
+        assert!(can_offer(true, Ok(false)));
+        assert!(!can_offer(true, Ok(true)));
+        assert!(!can_offer(true, Err("access denied".into())));
+        assert!(!can_offer(false, Ok(false)));
+    }
 
     #[test]
     fn amd_decoding() {

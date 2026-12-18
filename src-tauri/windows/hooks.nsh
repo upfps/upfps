@@ -4,6 +4,21 @@
 ; Свойства файла установщика: шаблон Tauri пишет название, версию и авторские права, но не «Компанию».
 VIAddVersionKey "CompanyName" "UpFPS"
 
+; nsExec возвращает на стеке строку с кодом, "error" или "timeout".
+Var UpFPSResult
+Var UpFPSNotice
+
+!macro UpFPSNoticeText RU ES EN
+  ${If} $LANGUAGE = 1049
+    StrCpy $UpFPSNotice "${RU}"
+  ${ElseIf} $LANGUAGE = 1034
+  ${OrIf} $LANGUAGE = 3082
+    StrCpy $UpFPSNotice "${ES}"
+  ${Else}
+    StrCpy $UpFPSNotice "${EN}"
+  ${EndIf}
+!macroend
+
 ; После установки: задача Планировщика «UpFPS Launch», через которую ярлык запускает UpFPS
 ; с правами администратора без окна UAC. Разрешение на это дано сейчас — установщик уже
 ; работает с правами администратора. Задачу создаёт сама программа (`--register-launch`).
@@ -14,6 +29,15 @@ VIAddVersionKey "CompanyName" "UpFPS"
     nsExec::Exec '"$INSTDIR\${MAINBINARYNAME}.exe" --register-launch'
   ${Else}
     nsExec::Exec '"$INSTDIR\${MAINBINARYNAME}.exe" --register-launch --lang=$LANGUAGE'
+  ${EndIf}
+  Pop $UpFPSResult
+  ${If} $UpFPSResult != "0"
+    !insertmacro UpFPSNoticeText "Не удалось создать задачу запуска. При запуске Windows может запросить права администратора." "No se pudo crear la tarea de inicio. Windows podría solicitar permisos de administrador al abrir UpFPS." "The launch task could not be created. Windows may ask for administrator permission when you open UpFPS."
+    DetailPrint "$UpFPSNotice ($UpFPSResult)"
+    ${If} $UpdateMode <> 1
+    ${AndIf} $PassiveMode <> 1
+      MessageBox MB_OK|MB_ICONEXCLAMATION "$UpFPSNotice ($UpFPSResult)" /SD IDOK
+    ${EndIf}
   ${EndIf}
 !macroend
 
@@ -65,7 +89,7 @@ VIAddVersionKey "CompanyName" "UpFPS"
     ${EndIf}
     nsExec::Exec '"$INSTDIR\${MAINBINARYNAME}.exe" --pawnio-check'
     Pop $0
-    ${If} $0 != 0
+    ${If} $0 != "0"
       Abort
     ${EndIf}
     Call UpFPSPawnTexts
@@ -85,16 +109,39 @@ VIAddVersionKey "CompanyName" "UpFPS"
   Function UpFPSPawnLeave
     ${NSD_GetState} $UpFPSPawnBox $0
     ${If} $0 = ${BST_CHECKED}
+      ; Пока страница была открыта, драйвер мог установить другой продукт.
+      nsExec::Exec '"$INSTDIR\${MAINBINARYNAME}.exe" --pawnio-check'
+      Pop $UpFPSResult
+      ${If} $UpFPSResult != "0"
+        !insertmacro UpFPSNoticeText "Установка PawnIO пропущена. Проверьте состояние драйвера в разделе «Мониторинг»." "Se omitió la instalación de PawnIO. Comprueba el controlador en Monitoreo." "PawnIO installation was skipped. Check the driver in Monitoring."
+        MessageBox MB_OK|MB_ICONINFORMATION "$UpFPSNotice" /SD IDOK
+        Return
+      ${EndIf}
       Call UpFPSPawnTexts
       ${NSD_SetText} $UpFPSPawnLabel "$R5"
       EnableWindow $UpFPSPawnBox 0
       GetDlgItem $2 $HWNDPARENT 1
       EnableWindow $2 0
+      ClearErrors
       ExecWait '"$INSTDIR\pawnio\PawnIO_setup.exe" -install -silent' $1
-      ${If} $1 = 0
-      ${OrIf} $1 = 3010
+      ${If} ${Errors}
+        StrCpy $1 "error"
+        ClearErrors
+      ${EndIf}
+      ${If} $1 == "0"
+      ${OrIf} $1 == "3010"
         FileOpen $2 "$INSTDIR\pawnio\installed-by-upfps" w
-        FileClose $2
+        ${If} ${Errors}
+          ClearErrors
+          !insertmacro UpFPSNoticeText "PawnIO установлен, но UpFPS не смогла сохранить отметку для удаления драйвера." "PawnIO se instaló, pero UpFPS no pudo guardar la marca de desinstalación." "PawnIO was installed but UpFPS could not save the driver ownership marker."
+          MessageBox MB_OK|MB_ICONEXCLAMATION "$UpFPSNotice" /SD IDOK
+        ${Else}
+          FileClose $2
+        ${EndIf}
+        ${If} $1 == "3010"
+          !insertmacro UpFPSNoticeText "Чтобы завершить установку PawnIO, перезагрузите Windows." "Reinicia Windows para finalizar la instalación de PawnIO." "Restart Windows to finish installing PawnIO."
+          MessageBox MB_OK|MB_ICONINFORMATION "$UpFPSNotice" /SD IDOK
+        ${EndIf}
       ${Else}
         Call UpFPSPawnTexts
         MessageBox MB_OK|MB_ICONEXCLAMATION "$R6" /SD IDOK
@@ -109,11 +156,18 @@ VIAddVersionKey "CompanyName" "UpFPS"
 ; новая версия встаёт в ту же папку, задачи и драйвер остаются.
 !macro NSIS_HOOK_PREUNINSTALL
   ${If} $UpdateMode <> 1
-    ; Задачи убирает сама программа — через Планировщик напрямую: запуск schtasks антивирус
-    ; может не пустить. schtasks — запасной путь (например, для задач версии 0.1.0).
+    ; --unregister возвращает 0, если обе задачи удалены или уже отсутствуют.
     nsExec::Exec '"$INSTDIR\${MAINBINARYNAME}.exe" --unregister'
-    nsExec::Exec 'schtasks.exe /Delete /TN "UpFPS" /F'
-    nsExec::Exec 'schtasks.exe /Delete /TN "UpFPS Launch" /F'
+    Pop $UpFPSResult
+    ${If} $UpFPSResult != "0"
+      DetailPrint "UpFPS --unregister ($UpFPSResult)"
+      nsExec::Exec '"$SYSDIR\schtasks.exe" /Delete /TN "UpFPS" /F'
+      Pop $UpFPSResult
+      DetailPrint "UpFPS ($UpFPSResult)"
+      nsExec::Exec '"$SYSDIR\schtasks.exe" /Delete /TN "UpFPS Launch" /F'
+      Pop $UpFPSResult
+      DetailPrint "UpFPS Launch ($UpFPSResult)"
+    ${EndIf}
     ; Драйвер датчиков PawnIO, если его ставила UpFPS (метка из pawnio.rs). Спрашиваем:
     ; им могут пользоваться и другие программы. При тихом удалении — не трогаем.
     ; LangString здесь не объявить (хуки подключаются раньше языков), поэтому текст — по $LANGUAGE.
@@ -126,9 +180,24 @@ VIAddVersionKey "CompanyName" "UpFPS"
       ${Else}
         StrCpy $R9 "UpFPS installed the PawnIO CPU sensor driver. Remove it as well?$\n$\nIf other programs use it (LibreHardwareMonitor, FanControl), choose No."
       ${EndIf}
-      ${If} ${Cmd} `MessageBox MB_YESNO|MB_ICONQUESTION "$R9" /SD IDNO IDYES`
-        ExecWait '"$INSTDIR\pawnio\PawnIO_setup.exe" -uninstall -silent'
+      ${If} $PassiveMode <> 1
+      ${AndIfNot} ${Silent}
+      ${AndIf} ${Cmd} `MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "$R9" /SD IDNO IDYES`
+        ClearErrors
+        ExecWait '"$INSTDIR\pawnio\PawnIO_setup.exe" -uninstall -silent' $UpFPSResult
+        ${If} ${Errors}
+          StrCpy $UpFPSResult "error"
+          ClearErrors
+        ${EndIf}
+        ${If} $UpFPSResult == "3010"
+          !insertmacro UpFPSNoticeText "Чтобы завершить удаление PawnIO, перезагрузите Windows." "Reinicia Windows para completar la desinstalación de PawnIO." "Restart Windows to finish removing PawnIO."
+          MessageBox MB_OK|MB_ICONINFORMATION "$UpFPSNotice" /SD IDOK
+        ${ElseIf} $UpFPSResult != "0"
+          !insertmacro UpFPSNoticeText "Не удалось удалить PawnIO. Закройте программы мониторинга и удалите драйвер отдельно." "No se pudo desinstalar PawnIO. Cierra las aplicaciones de monitoreo y desinstala el controlador por separado." "PawnIO could not be removed. Close monitoring applications and uninstall the driver separately."
+          MessageBox MB_OK|MB_ICONEXCLAMATION "$UpFPSNotice ($UpFPSResult)" /SD IDOK
+        ${EndIf}
       ${EndIf}
+      ; Отметка принадлежит этой копии приложения. Не передаём её будущей установке.
       Delete "$INSTDIR\pawnio\installed-by-upfps"
     ${EndIf}
   ${EndIf}

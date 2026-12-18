@@ -1,12 +1,12 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "UpFPS",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "identifier": "app.upfps.desktop",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "npm run build",
+    "beforeBuildCommand": "node scripts/verify-payload.mjs && npm run build",
     "frontendDist": "../dist"
   },
   "app": {

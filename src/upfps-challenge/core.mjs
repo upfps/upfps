@@ -15,7 +15,10 @@ function clean(value,bytes,alias=false){
 const integer=(n,max)=>{check(Number.isInteger(n)&&n>=1&&n<=max,'duration');return n}
 export function normalizeGame(name){
  const s=clean(name,60)
- return /^(cs ?2|counter[ -]strike 2|кс ?2)$/i.test(s)?'CS2':s
+ if(/^(cs ?2|counter[ -]strike 2|кс ?2)$/i.test(s))return 'CS2'
+ // В русском интерфейсе программа пишет «Мир танков / World of Tanks», в таблице игроков — World of Tanks.
+ if(/^(мир танков|world of tanks)( \/ world of tanks)?$/i.test(s))return 'World of Tanks'
+ return s
 }
 export function player(p){
  const f=n=>{check(typeof n==='number'&&Number.isFinite(n)&&n>=0.01&&n<=9999,'numbers');return Math.round(n*100)/100}

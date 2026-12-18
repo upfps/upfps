@@ -10,7 +10,8 @@
 
 ## Каждый выпуск
 
-1. Поднять версию — одинаковую в `package.json`, `src-tauri/tauri.conf.json` и `src-tauri/Cargo.toml`.
+1. Поднять версию — одинаковую в `package.json`, `package-lock.json` (два поля вверху), `src-tauri/tauri.conf.json` и `src-tauri/Cargo.toml`.
+   Если меняли что-то в `src-tauri/binaries` (новая версия xray, OpenRGB и т. п.) — сверить новый файл с официальным выпуском и его лицензию, потом обновить хэш в `scripts/payload-sha256.json`: сборка сверяет все эти файлы (`scripts/verify-payload.mjs`) и не пойдёт, если что-то не совпало.
 2. Закоммитить, поставить тег и отправить:
    ```
    git tag v0.2.0
