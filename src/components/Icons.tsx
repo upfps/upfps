@@ -33,6 +33,13 @@ export const IconHome = (p: P) => (
   </Stroke>
 );
 
+/** Игровой режим в меню — контурная молния, как у остальных пунктов. */
+export const IconBolt = (p: P) => (
+  <Stroke {...p} strokeLinejoin="round">
+    <path d="M13 2 4 14h7l-1 8 9-12h-7z" />
+  </Stroke>
+);
+
 export const IconProcesses = (p: P) => (
   <Stroke {...p}>
     <rect x="3" y="4" width="18" height="16" rx="2" />

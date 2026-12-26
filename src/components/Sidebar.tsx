@@ -5,12 +5,12 @@ import { changeLang, getLang, LANGS, t, tk, type Lang } from "../i18n";
 import fantomasAvatar from "../assets/fantomas/avatar.webp";
 import { UpFPSLinks } from "./UpFPSLinks";
 import {
+  IconBolt,
   IconChip,
   IconGamepad,
   IconGauge,
   IconHome,
   IconMouse,
-  IconProcesses,
   IconPulse,
   IconShield,
   IconSliders,
@@ -27,13 +27,15 @@ export type PageId =
   | "monitoring"
   | "vpn";
 
-// Сначала то, ради чего открывают программу: настроить игру и замерить FPS (дети не находили замер в «Мониторинге»).
-export const NAV: { id: PageId; title: string; icon: ReactNode }[] = [
+// Сначала то, ради чего открывают программу, — в том же порядке, что шаги на главной.
+// «processes» — бывшие «Процессы»: теперь это «Игровой режим» (сам режим и фоновые программы).
+// `more` — с него начинается «Ещё»: разделы, куда новичку заходить не обязательно.
+export const NAV: { id: PageId; title: string; icon: ReactNode; more?: boolean }[] = [
   { id: "home", title: tk("Главная"), icon: <IconHome /> },
   { id: "games", title: tk("Настройки игр"), icon: <IconGamepad /> },
   { id: "fps", title: tk("Замер FPS"), icon: <IconGauge /> },
-  { id: "processes", title: tk("Процессы"), icon: <IconProcesses /> },
-  { id: "drivers", title: tk("Драйверы"), icon: <IconChip /> },
+  { id: "processes", title: tk("Игровой режим"), icon: <IconBolt /> },
+  { id: "drivers", title: tk("Драйверы"), icon: <IconChip />, more: true },
   { id: "settings", title: tk("Настройки Windows"), icon: <IconSliders /> },
   { id: "devices", title: tk("Устройства"), icon: <IconMouse /> },
   { id: "monitoring", title: tk("Мониторинг"), icon: <IconPulse /> },
@@ -78,7 +80,12 @@ export function Sidebar({ page, onNavigate }: Props) {
 
   return (
     <nav className="nav" aria-label={t("Разделы")}>
-      {NAV.map((item) => (
+      {NAV.map((item) => [
+        item.more && (
+          <span key={item.id + "-more"} className="nav-group">
+            {t("Ещё")}
+          </span>
+        ),
         <button
           key={item.id}
           className={"nav-item" + (page === item.id ? " active" : "")}
@@ -87,8 +94,8 @@ export function Sidebar({ page, onNavigate }: Props) {
         >
           {item.icon}
           {t(item.title)}
-        </button>
-      ))}
+        </button>,
+      ])}
 
       <div className="nav-spacer" />
 

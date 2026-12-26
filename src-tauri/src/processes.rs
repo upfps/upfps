@@ -378,6 +378,91 @@ pub(crate) fn process_key(p: &Process) -> String {
         .unwrap_or(name)
 }
 
+/// Понятное название программы — «Описание файла» из свойств exe («Google Chrome» вместо chrome).
+/// Нет описания или оно бесполезное — имя файла без .exe. Описания кэшируются по пути к файлу.
+pub(crate) fn friendly_name(p: &Process) -> String {
+    use std::sync::{Mutex, OnceLock};
+    static CACHE: OnceLock<Mutex<HashMap<std::path::PathBuf, Option<String>>>> = OnceLock::new();
+    let fallback = display_name(p);
+    let Some(path) = p.exe() else {
+        return fallback;
+    };
+    let cache = CACHE.get_or_init(Default::default);
+    let cached = cache.lock().ok().and_then(|c| c.get(path).cloned());
+    let desc = match cached {
+        Some(d) => d,
+        None => {
+            let d = file_description(path);
+            if let Ok(mut c) = cache.lock() {
+                c.insert(path.to_path_buf(), d.clone());
+            }
+            d
+        }
+    };
+    match desc {
+        Some(d) if !d.eq_ignore_ascii_case(&fallback) && !d.eq_ignore_ascii_case(&format!("{fallback}.exe")) => d,
+        _ => fallback,
+    }
+}
+
+/// «FileDescription» (а если оно длинное — «ProductName») из ресурса версии exe.
+fn file_description(path: &std::path::Path) -> Option<String> {
+    use std::ffi::c_void;
+    use std::os::windows::ffi::OsStrExt;
+    use windows_sys::Win32::Storage::FileSystem::{GetFileVersionInfoSizeW, GetFileVersionInfoW, VerQueryValueW};
+
+    let file: Vec<u16> = path.as_os_str().encode_wide().chain(Some(0)).collect();
+    let wide = |s: &str| s.encode_utf16().chain(Some(0)).collect::<Vec<u16>>();
+    unsafe {
+        let mut handle = 0u32;
+        let size = GetFileVersionInfoSizeW(file.as_ptr(), &mut handle);
+        if size == 0 {
+            return None;
+        }
+        let mut buf = vec![0u8; size as usize];
+        if GetFileVersionInfoW(file.as_ptr(), 0, size, buf.as_mut_ptr().cast()) == 0 {
+            return None;
+        }
+        let block = buf.as_ptr().cast::<c_void>();
+        let query = |sub: &str| -> Option<(*const c_void, u32)> {
+            let mut ptr: *mut c_void = std::ptr::null_mut();
+            let mut len = 0u32;
+            let q = wide(sub);
+            (VerQueryValueW(block, q.as_ptr(), &mut ptr, &mut len) != 0 && !ptr.is_null() && len > 0)
+                .then_some((ptr as *const c_void, len))
+        };
+        // Языки ресурса; на всякий случай — самые частые: английский Unicode/1252 и нейтральный.
+        let mut langs: Vec<(u16, u16)> = Vec::new();
+        if let Some((ptr, len)) = query("\\VarFileInfo\\Translation") {
+            let words = std::slice::from_raw_parts(ptr.cast::<u16>(), (len as usize / 4) * 2);
+            langs.extend(words.chunks_exact(2).map(|w| (w[0], w[1])));
+        }
+        langs.extend([(0x0409, 0x04B0), (0x0409, 0x04E4), (0x0000, 0x04B0)]);
+        let text = |key: &str| -> Option<String> {
+            langs.iter().find_map(|(l, c)| {
+                let (ptr, len) = query(&format!("\\StringFileInfo\\{l:04x}{c:04x}\\{key}"))?;
+                let chars = std::slice::from_raw_parts(ptr.cast::<u16>(), len as usize);
+                let s = String::from_utf16_lossy(chars);
+                // Длина бывает с запасом (у NVIDIA за строкой идёт следующая запись ресурса):
+                // берём до первого нуля и первую строку, без управляющих символов.
+                let s = s.split('\0').next().unwrap_or("").lines().next().unwrap_or("");
+                let s: String = s.chars().filter(|c| !c.is_control()).collect();
+                let s = s.trim();
+                (!s.is_empty()).then(|| s.to_string())
+            })
+        };
+        let desc = text("FileDescription");
+        let product = text("ProductName");
+        let short = |s: &String| s.chars().count() <= 40;
+        match (desc, product) {
+            (Some(d), _) if short(&d) => Some(d),
+            (_, Some(p)) if short(&p) => Some(p),
+            (Some(d), _) => Some(d.chars().take(39).collect::<String>() + "…"),
+            _ => None,
+        }
+    }
+}
+
 fn display_name(p: &Process) -> String {
     let name = p.name().to_string_lossy().into_owned();
     match name.len().checked_sub(4) {
@@ -426,7 +511,10 @@ fn own_pids(procs: &HashMap<Pid, Process>) -> HashSet<u32> {
 #[serde(rename_all = "camelCase")]
 pub struct ProcessGroup {
     pub(crate) key: String,
+    /// Понятное название («Google Chrome»), а если его нет — имя файла.
     pub(crate) name: String,
+    /// Имя файла без .exe — мелко рядом с названием.
+    exe: String,
     count: u32,
     pub(crate) ram_bytes: u64,
     /// Загрузка в процентах от всего процессора.
@@ -487,7 +575,8 @@ pub(crate) fn scan(app: &AppHandle) -> Result<ProcessList, String> {
                 continue;
             }
             let g = groups.entry(key.clone()).or_insert_with(|| ProcessGroup {
-                name: display_name(p),
+                name: friendly_name(p),
+                exe: display_name(p),
                 key,
                 count: 0,
                 ram_bytes: 0,
@@ -660,7 +749,7 @@ fn kill(
                 if capture && is_service(p) {
                     return None;
                 }
-                Some((pid.as_u32(), key, display_name(p), p.memory()))
+                Some((pid.as_u32(), key, friendly_name(p), p.memory()))
             })
             .collect();
         if !capture {
@@ -790,6 +879,14 @@ pub async fn kill_processes(app: AppHandle, keys: Vec<String>) -> Result<KillRes
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reads_file_description() {
+        // Описание у Проводника есть на любом языке Windows («Проводник», «Windows Explorer»…).
+        let d = file_description(std::path::Path::new(r"C:\Windows\explorer.exe"));
+        assert!(d.is_some_and(|d| !d.is_empty() && d.chars().count() <= 40), "нет описания");
+        assert!(file_description(std::path::Path::new(r"C:\Windows\no-such-file.exe")).is_none());
+    }
 
     #[test]
     fn junk_is_stage_one() {

@@ -30,6 +30,15 @@ const IMPACT: Record<Impact, { label: string; cls: string }> = {
 
 const TIER: Record<string, string> = { strong: tk("мощная"), mid: tk("средняя"), weak: tk("слабая"), unknown: "" };
 
+/** Одной фразой, без терминов: подробное описание уровня — под «Подробнее». */
+const TAGLINE: Record<GamePreset["id"], string> = {
+  max: tk("Больше всего кадров. Для слабых ПК и ноутбуков."),
+  balanced: tk("Кадров много, картинка хорошая. Подходит почти всем."),
+  quality: tk("Красивее, но кадров меньше. Для мощных ПК."),
+};
+
+const DETAILS_KEY = "upfps.gs.details";
+
 function fmtVram(bytes: number): string {
   return bytes > 0 ? t("{n} ГБ", { n: Math.round(bytes / 2 ** 30) }) : "";
 }
@@ -211,6 +220,12 @@ function GameCard({ m, onApply, onRevert, onNavigate }: CardProps) {
   const [picked, setPicked] = useState<GamePreset["id"] | null>(() => (pending?.key === m.key ? pending.preset : null));
   const [done, setDone] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Таблица настроек свёрнута: новичку хватает трёх уровней и «Применить». Раскрыл — помним.
+  const [details, setDetails] = useState(() => localStorage.getItem(DETAILS_KEY) === "1");
+  const toggleDetails = () => {
+    localStorage.setItem(DETAILS_KEY, details ? "0" : "1");
+    setDetails(!details);
+  };
 
   const recommended = m.recommendation?.preset ?? null;
   const choice = picked ?? recommended ?? "balanced";
@@ -291,55 +306,28 @@ function GameCard({ m, onApply, onRevert, onNavigate }: CardProps) {
             </div>
           )}
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <div className="seg">
-              {m.presets.map((p) => (
-                <button key={p.id} className={choice === p.id ? "on" : ""} onClick={() => setPicked(p.id)}>
-                  {p.name}
-                  {p.id === recommended && " ★"}
-                </button>
-              ))}
-            </div>
-            {preset && (
-              <span className="small">
-                {preset.about}
-                {m.currentPreset === preset.id && <b> {t("Уже стоит.")}</b>}
-              </span>
-            )}
+          {/* Уровни — крупными вариантами, «Применить» сразу под ними: друг владельца терялся в таблице и листал до кнопки. */}
+          <div className="stage-pick preset-pick" role="radiogroup" aria-label={t("Уровень настроек")}>
+            {m.presets.map((p) => (
+              <button
+                key={p.id}
+                role="radio"
+                aria-checked={choice === p.id}
+                className={"stage-opt" + (choice === p.id ? " on" : "")}
+                onClick={() => setPicked(p.id)}
+              >
+                <b>{p.name}</b>
+                <span className="small dim">{t(TAGLINE[p.id])}</span>
+                {(p.id === recommended || m.currentPreset === p.id) && (
+                  <span className="small">
+                    {p.id === recommended && <span className="ok">{t("★ Советуем для твоего ПК")}</span>}
+                    {p.id === recommended && m.currentPreset === p.id && " · "}
+                    {m.currentPreset === p.id && <span className="dim">{t("уже стоит")}</span>}
+                  </span>
+                )}
+              </button>
+            ))}
           </div>
-
-          {m.adviseOnly ? (
-            <AdviceTable m={m} next={next} presetName={preset?.name ?? ""} />
-          ) : (
-            <div className="gs-table">
-              <div className="gs-row gs-head">
-                <span>{t("Настройка")}</span>
-                <span>{t("Сейчас")}</span>
-                <span>{preset?.name ?? ""}</span>
-                <span>{t("Влияние на FPS")}</span>
-              </div>
-              {m.settings.map((x) => {
-                const to = next(x);
-                const diff = to !== null && x.current !== to;
-                return (
-                  <div key={x.id} className={`gs-row${diff ? " diff" : ""}`}>
-                    <span className="gs-name">
-                      {x.title}
-                      <span className="phint">{x.note}</span>
-                    </span>
-                    <span className={diff ? "dim" : undefined}>{x.current ?? t("своё ({raw})", { raw: x.currentRaw })}</span>
-                    <span
-                      className={diff ? "ok" : "dim"}
-                      title={to === null ? t("Значение для этого уровня не удалось точно проверить — не трогаем") : undefined}
-                    >
-                      {to === null ? t("не меняем") : diff ? to : t("не меняется")}
-                    </span>
-                    <span className={IMPACT[x.impact].cls}>{t(IMPACT[x.impact].label)}</span>
-                  </div>
-                );
-              })}
-            </div>
-          )}
 
           {!m.adviseOnly && (
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
@@ -400,17 +388,70 @@ function GameCard({ m, onApply, onRevert, onNavigate }: CardProps) {
           {late && !late.ok && !done && !waiting && <div className="banner warn">{late.text}</div>}
 
           {(done ?? (late?.ok && !waiting ? late.text : null)) && (
-            <div className="banner ok">
+            <div className="banner ok" style={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
               <span>
-                {done ?? late?.text} {t("Запусти игру и проверь меню графики. Чтобы увидеть разницу в цифрах, сделай")}{" "}
-                <button className="link" onClick={() => onNavigate("fps")}>
-                  {t("замер FPS")}
-                </button>{" "}
-                {t("до и после — в одном и том же месте.")}
+                {done ?? late?.text}{" "}
+                {t("Запусти игру, проверь меню графики и замерь FPS ещё раз — на том же месте и той же длины, что и в первый раз.")}
               </span>
+              <button className="btn primary" onClick={() => onNavigate("fps")}>
+                {t("Дальше: замер FPS →")}
+              </button>
             </div>
           )}
           {error && <span className="small warn">{error}</span>}
+
+          {m.adviseOnly ? (
+            <>
+              {preset && <span className="small">{preset.about}</span>}
+              <AdviceTable m={m} next={next} presetName={preset?.name ?? ""} />
+            </>
+          ) : (
+            <>
+              <button className="link small self-start" aria-expanded={details} onClick={toggleDetails}>
+                {details
+                  ? t("▾ Скрыть подробности")
+                  : changes > 0
+                    ? t("▸ Подробнее: что поменяется ({n} изм.)", { n: changes })
+                    : t("▸ Подробнее о настройках")}
+              </button>
+              {details && preset && (
+                <span className="small">
+                  {preset.about}
+                  {m.currentPreset === preset.id && <b> {t("Уже стоит.")}</b>}
+                </span>
+              )}
+              {details && (
+                <div className="gs-table">
+                  <div className="gs-row gs-head">
+                    <span>{t("Настройка")}</span>
+                    <span>{t("Сейчас")}</span>
+                    <span>{preset?.name ?? ""}</span>
+                    <span>{t("Влияние на FPS")}</span>
+                  </div>
+                  {m.settings.map((x) => {
+                    const to = next(x);
+                    const diff = to !== null && x.current !== to;
+                    return (
+                      <div key={x.id} className={`gs-row${diff ? " diff" : ""}`}>
+                        <span className="gs-name">
+                          {x.title}
+                          <span className="phint">{x.note}</span>
+                        </span>
+                        <span className={diff ? "dim" : undefined}>{x.current ?? t("своё ({raw})", { raw: x.currentRaw })}</span>
+                        <span
+                          className={diff ? "ok" : "dim"}
+                          title={to === null ? t("Значение для этого уровня не удалось точно проверить — не трогаем") : undefined}
+                        >
+                          {to === null ? t("не меняем") : diff ? to : t("не меняется")}
+                        </span>
+                        <span className={IMPACT[x.impact].cls}>{t(IMPACT[x.impact].label)}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          )}
 
           {(m.adviseOnly ? m.notes.slice(1) : m.notes).map((n) => (
             <span key={n} className="small">

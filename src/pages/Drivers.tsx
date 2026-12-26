@@ -158,6 +158,9 @@ export function Drivers() {
         <div>
           <h1 className="h1">{t("Драйверы")}</h1>
           <p className="sub">
+            {t("Какие устройства без драйвера или с ошибкой и что с этим сделать. Ставим только из Windows Update, а для видеокарты даём ссылку на сайт производителя.")}
+          </p>
+          <p className="sub" style={{ marginTop: 2 }}>
             {t("Проверено {n} устройств", { n: s.total })} ·{" "}
             {attention > 0 ? t("{n} требуют внимания", { n: attention }) : t("всё важное в порядке")}
           </p>

@@ -52,7 +52,10 @@ export type Category = "junk" | "browser" | "messenger" | "overlay" | "periphera
 export type ProcessGroup = {
   /** Имя без .exe в нижнем регистре — по нему и закрываем. */
   key: string;
+  /** Понятное название из свойств файла («Google Chrome»), а если его нет — имя файла. */
   name: string;
+  /** Имя файла без .exe. */
+  exe: string;
   count: number;
   ramBytes: number;
   /** Загрузка в % от всего процессора. */

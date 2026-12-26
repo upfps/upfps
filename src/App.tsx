@@ -3,7 +3,7 @@ import { TitleBar } from "./components/TitleBar";
 import { Sidebar, type PageId } from "./components/Sidebar";
 import { Home } from "./pages/Home";
 import { Vpn } from "./pages/Vpn";
-import { Processes } from "./pages/Processes";
+import { GameModePage } from "./pages/GameModePage";
 import { Monitoring } from "./pages/Monitoring";
 import { Benchmark } from "./pages/Benchmark";
 import { GameSettings } from "./pages/GameSettings";
@@ -17,7 +17,7 @@ export default function App() {
   let content;
   if (page === "home") content = <Home onNavigate={setPage} />;
   else if (page === "vpn") content = <Vpn />;
-  else if (page === "processes") content = <Processes />;
+  else if (page === "processes") content = <GameModePage />;
   else if (page === "monitoring") content = <Monitoring />;
   else if (page === "fps") content = <Benchmark onNavigate={setPage} />;
   else if (page === "games") content = <GameSettings onNavigate={setPage} />;

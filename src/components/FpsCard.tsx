@@ -173,7 +173,8 @@ function Progress({ run, onCancel }: { run: FpsRun; onCancel: () => void }) {
 }
 
 export function FpsCard({ fps, gm, runGameMode, onNavigate }: Props) {
-  const [seconds, setSeconds] = useState(60);
+  // null — длительность не выбирали: подставляем ту, с которой новый замер будет с чем сравнить.
+  const [picked, setPicked] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
 
@@ -185,9 +186,17 @@ export function FpsCard({ fps, gm, runGameMode, onNavigate }: Props) {
   const key = [...results].reverse().find((r) => r.gameName === game)?.gameKey;
   const ofGame = key ? results.filter((r) => r.gameKey === key) : [];
   const { before, after } = pickPair(ofGame);
-  // Есть прошлые замеры этой игры, но другой длины: подсказать, на сколько секунд мерить.
-  const needLength = !before && after && ofGame.length > 1 ? lengthOf(after) : null;
-  const prevLength = needLength ? lengthOf([...ofGame].sort((a, b) => b.at - a.at)[1]) : null;
+  // Последний замер, где что-то было иначе (режим или уровень настроек), — с ним и хотят сравнить.
+  const differ = after
+    ? [...ofGame].sort((a, b) => b.at - a.at).slice(1).find((b) => b.gameMode !== after.gameMode || !samePreset(b, after))
+    : undefined;
+  // Что-то поменяли, но замерили на другой длине: пары нет — замерить ещё раз на длине того замера.
+  const needLength = !before && after && differ ? lengthOf(differ) : null;
+  const suggested = needLength ?? (after ? lengthOf(after) : 60);
+  const seconds = picked ?? (DURATIONS.includes(suggested) ? suggested : 60);
+  const changed = before && after ? changes(before, after) : [];
+  // Ничего ещё не меняли (первый замер или повтор как есть) — следующий шаг: настройки игры.
+  const nextStep = !!after && !needLength && (!before || changed.length === 0);
   const active = gm?.active ?? false;
   const run = fps?.run ?? null;
   const shownError = error ?? fps?.error ?? null;
@@ -206,7 +215,6 @@ export function FpsCard({ fps, gm, runGameMode, onNavigate }: Props) {
   else if (fps && !fps.isAdmin) blocker = t("Для замера нужны права администратора. Установленная UpFPS всегда запускается с ними.");
 
   const v = before && after ? verdict(before, after) : null;
-  const changed = before && after ? changes(before, after) : [];
 
   return (
     <section className="card" style={{ gap: 18 }}>
@@ -223,7 +231,8 @@ export function FpsCard({ fps, gm, runGameMode, onNavigate }: Props) {
       <div className="fps-cols">
         <Column
           title={t("До")}
-          b={before ?? after}
+          // Пары нет, потому что «после» другой длины: в «До» — замер, с которым и будем сравнивать.
+          b={before ?? (needLength ? differ : after)}
           other={before ? after : undefined}
           hint={t("Сделай первый замер — как сейчас, ничего не меняя")}
           onForget={(at) => call(forgetFps(at))}
@@ -241,26 +250,28 @@ export function FpsCard({ fps, gm, runGameMode, onNavigate }: Props) {
         />
       </div>
 
-      {needLength && (
+      {needLength && after && (
         <div className="banner">
           <span>
-            {t("Прошлый замер — на {m} с, этот — на {n} с. Сравниваем только замеры одной длины: выбери {n} с и замерь ещё раз.", {
-              m: prevLength ?? 0,
-              n: needLength,
+            {t("Прошлый замер был на {m} с, этот — на {n} с. Сравниваем только замеры одной длины: замерь ещё раз на {m} с (уже выбрано).", {
+              m: needLength,
+              n: lengthOf(after),
             })}
           </span>
         </div>
       )}
 
-      {!before && after && !needLength && onNavigate && (
-        <div className="banner">
+      {/* Друг владельца после замера не понял, что дальше, и искал «Настройки игр» наугад — поэтому кнопка, а не ссылка в тексте. */}
+      {nextStep && onNavigate && (
+        <div className="banner" style={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
           <span>
-            {t("Первый замер есть. Теперь закрой игру, выбери уровень в")}{" "}
-            <button className="link" onClick={() => onNavigate("games")}>
-              {t("«Настройках игр»")}
-            </button>{" "}
-            {t("и нажми «Применить». Потом снова запусти игру и замерь — UpFPS покажет разницу.")}
+            {before
+              ? t("Пока ничего не меняли — это повтор замера. Дальше: закрой игру, в «Настройках игр» выбери уровень и нажми «Применить». Потом замерь ещё раз на {n} с.", { n: lengthOf(after!) })
+              : t("FPS «как есть» замерен. Дальше: закрой игру, в «Настройках игр» выбери уровень и нажми «Применить». Потом замерь ещё раз на {n} с.", { n: lengthOf(after!) })}
           </span>
+          <button className="btn primary" onClick={() => onNavigate("games")}>
+            {t("Дальше: Настройки игр →")}
+          </button>
         </div>
       )}
 
@@ -304,7 +315,7 @@ export function FpsCard({ fps, gm, runGameMode, onNavigate }: Props) {
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
             <div className="seg sm">
               {DURATIONS.map((d) => (
-                <button key={d} className={seconds === d ? "on" : ""} onClick={() => setSeconds(d)}>
+                <button key={d} className={seconds === d ? "on" : ""} onClick={() => setPicked(d)}>
                   {t("{n} с", { n: d })}
                 </button>
               ))}
@@ -326,6 +337,14 @@ export function FpsCard({ fps, gm, runGameMode, onNavigate }: Props) {
               </button>
             )}
           </div>
+          {/* Не знали, какую длительность выбрать, и мерили на всех трёх — а сравниваются только одинаковые. */}
+          <span className={"small " + (after && seconds !== suggested ? "warn" : "dim")}>
+            {!after
+              ? t("Сколько мерить: 60 с обычно хватает, 30 с — быстрее, 120 с — точнее. Второй замер делай той же длины.")
+              : seconds === suggested
+                ? t("Длина — {n} с, как у замера, с которым будем сравнивать.", { n: suggested })
+                : t("Сравнивать будет не с чем: прошлый замер — на {n} с. Замеры разной длины не сравниваются.", { n: suggested })}
+          </span>
         </div>
       )}
 
